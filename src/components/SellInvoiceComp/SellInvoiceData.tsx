@@ -1,0 +1,264 @@
+import React, {
+    useRef,
+    useState,
+    useImperativeHandle,
+    forwardRef,
+    useEffect,
+    useMemo,
+} from "react";
+
+/* ---------- Components ---------- */
+import Label from "../form/Label";
+import Input from "../form/input/InputField";
+
+/* ---------- Server ---------- */
+import axios from "axios";
+import { BACKEND_URL } from "../../helper/BaseUrl";
+
+/* ---------- Storage ---------- */
+import Cookies from "js-cookie";
+
+/* ---------- Icons ---------- */
+// Invoice Number Icon
+import { RiNumbersFill } from "react-icons/ri";
+import { MdCalendarToday } from "react-icons/md";
+
+
+/* ---------- Interfaces ---------- */
+/* ---------- Interfaces ---------- */
+interface Invoice {
+    sellOrderNumber: string;
+    warehouseId: string;
+    sellDate: string;
+}
+
+interface InvoiceError {
+    sellOrderNumber: string;
+    warehouseId: string;
+    sellDate: string;
+}
+
+interface Props {
+    onUpdate: (data: Invoice) => void;
+    initialData?: {
+        sellOrderNumber: string;
+        warehouseId?: string;
+        sellDate?: string;
+    };
+}
+
+/* ---------- Generate Invoice ID ---------- */
+const generateInvoiceId = (): string => {
+    const now = Date.now().toString(36).toUpperCase(); // timestamp in base36 (unique per ms)
+    const randomPart = Math.random().toString(36).substring(2, 5).toUpperCase(); // randomness
+    return `MD/SO/${now}-${randomPart}`;
+};
+
+const SellInvoiceData = forwardRef(({ onUpdate, initialData }: Props, ref) => {
+    /* ---------- Refs ---------- */
+    const sellOrderNumberRef = useRef<HTMLInputElement>(null);
+    const warehouseRef = useRef<HTMLSelectElement>(null);
+
+    /* ---------- States ---------- */
+    const [invoice, setInvoice] = useState<Invoice>({
+        sellOrderNumber: "",
+        warehouseId: "",
+        sellDate: new Date().toISOString().split('T')[0],
+    });
+
+    const [invoiceError, setInvoiceError] = useState<InvoiceError>({
+        sellOrderNumber: "",
+        warehouseId: "",
+        sellDate: "",
+    });
+
+    const [warehouses, setWarehouses] = useState<any[]>([]);
+
+    const initializedRef = useRef(false);
+    const initialDataString = useMemo(() => JSON.stringify(initialData), [initialData]);
+
+    /* -------- Fetch Warehouses -------- */
+    useEffect(() => {
+        const fetchWarehouses = async () => {
+            try {
+                const res = await axios.get(`${BACKEND_URL}/warehouses`, {
+                    headers: {
+                        Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
+                    },
+                });
+                if (res.data.success) {
+                    setWarehouses(res.data.data);
+                }
+            } catch (error) {
+                console.error("Error fetching warehouses", error);
+            }
+        };
+        fetchWarehouses();
+    }, []);
+
+    /* -------- Effect -------- */
+    useEffect(() => {
+        if (!initializedRef.current) {
+            let defaultWarehouseId = "";
+            try {
+                const cookie = Cookies.get("CBO-AssignedWarehouse");
+                if (cookie) {
+                    const wh = JSON.parse(cookie);
+                    if (wh && wh._id) defaultWarehouseId = wh._id;
+                }
+            } catch (e) {
+                console.error("Error parsing warehouse cookie", e);
+            }
+
+            const data = {
+                sellOrderNumber: initialData?.sellOrderNumber || generateInvoiceId(),
+                warehouseId: initialData?.warehouseId || defaultWarehouseId,
+                sellDate: initialData?.sellDate || new Date().toISOString().split('T')[0],
+            };
+
+            setInvoice(data);
+            onUpdate(data);
+            initializedRef.current = true;
+        } else if (initialData && initialDataString !== JSON.stringify(invoice)) {
+            setInvoice({
+                sellOrderNumber: initialData.sellOrderNumber,
+                warehouseId: initialData.warehouseId || invoice.warehouseId || "",
+                sellDate: initialData.sellDate || invoice.sellDate,
+            });
+        }
+    }, [initialDataString]);
+
+    /* ------- Input Config (for loop rendering) ------- */
+    // Moved to separate render to handle select vs input
+
+    /* ---------- Handlers ---------- */
+    const handleInvoiceChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+        const { name, value } = e.target;
+
+        if (invoiceError[name as keyof InvoiceError]) {
+            setInvoiceError((prev) => ({ ...prev, [name]: "" }));
+        }
+
+        const updated = { ...invoice, [name]: value };
+        setInvoice(updated);
+        onUpdate(updated);
+    };
+
+    const handleInvoiceBlur = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
+        const { name, value } = e.target;
+        validateField(name, value);
+    };
+
+    const validateField = (name: string, value: string) => {
+        let error = "";
+
+        switch (name) {
+            case "sellOrderNumber":
+                if (!value.trim()) error = "Invoice number is required";
+                break;
+            case "warehouseId":
+                if (!value.trim()) error = "Warehouse is required";
+                break;
+            default:
+                break;
+        }
+
+        setInvoiceError((prev) => ({ ...prev, [name]: error }));
+        return error === "";
+    };
+
+    // Expose validate() to parent
+    useImperativeHandle(ref, () => ({
+        validate: () => {
+            let valid = true;
+
+            // Validate Invoice No
+            if (!validateField("sellOrderNumber", invoice.sellOrderNumber)) {
+                if (valid) sellOrderNumberRef.current?.focus();
+                valid = false;
+            }
+
+            // Validate Warehouse
+            if (!validateField("warehouseId", invoice.warehouseId)) {
+                if (valid) warehouseRef.current?.focus();
+                valid = false;
+            }
+
+            return valid;
+        },
+    }));
+
+    /* ------- Render ------- */
+    return (
+        <div className="p-3">
+            <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-4">
+                {/* Invoice Number */}
+                <div className="md:col-span-1">
+                    <Label>
+                        <RiNumbersFill className="ml-0.5 dark:text-white/90 text-gray-800" size={18} />
+                        Sale Order No.
+                    </Label>
+                    <Input
+                        ref={sellOrderNumberRef}
+                        type="text"
+                        name="sellOrderNumber"
+                        id="sellOrderNumber"
+                        placeholder="Enter Sale Order Number"
+                        value={invoice.sellOrderNumber}
+                        onChange={handleInvoiceChange}
+                        onBlur={handleInvoiceBlur}
+                        className={`px-4 py-1 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 bg-white dark:bg-gray-950 ${invoiceError.sellOrderNumber
+                            ? "border-red-500 focus:ring-red-500"
+                            : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500"
+                            }`}
+                        hint={invoiceError.sellOrderNumber}
+                        error={Boolean(invoiceError.sellOrderNumber)}
+                        readOnly={true}
+                    />
+                </div>
+
+                {/* Sell Date */}
+                <div className="md:col-span-1">
+                    <Label required>
+                        <MdCalendarToday
+                            className="ml-0.5 dark:text-white/90 text-gray-800"
+                            size={18}
+                        />
+                        Sell Date
+                    </Label>
+                    <Input
+                        type="date"
+                        name="sellDate"
+                        id="sellDate"
+                        value={invoice.sellDate}
+                        onChange={handleInvoiceChange}
+                        className={`px-4 py-1 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 bg-white dark:bg-gray-950 border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500`}
+                    />
+                </div>
+
+                <div className="md:col-span-1">
+                    <Label required>Warehouse</Label>
+                    <select
+                        ref={warehouseRef}
+                        name="warehouseId"
+                        value={invoice.warehouseId}
+                        onChange={handleInvoiceChange}
+                        onBlur={handleInvoiceBlur}
+                        className={`w-full px-4 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 bg-white dark:bg-gray-950 border ${invoiceError.warehouseId
+                            ? "border-red-500 focus:ring-red-500"
+                            : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500"
+                            }`}
+                    >
+                        <option value="">Select Warehouse</option>
+                        {warehouses.map(w => (
+                            <option key={w._id} value={w._id}>{w.name}</option>
+                        ))}
+                    </select>
+                    {invoiceError.warehouseId && <p className="text-xs text-red-500 mt-1">{invoiceError.warehouseId}</p>}
+                </div>
+            </div>
+        </div>
+    );
+});
+
+export default SellInvoiceData;

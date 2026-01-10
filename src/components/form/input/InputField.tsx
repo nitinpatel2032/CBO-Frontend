@@ -1,0 +1,97 @@
+import type React from "react";
+import { forwardRef } from "react";
+import { GoInfo } from "react-icons/go";
+
+interface InputProps {
+  type?: "text" | "number" | "email" | "password" | "date" | "time" | string;
+  id?: string;
+  name?: string;
+  placeholder?: string;
+  value?: string | number;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
+  className?: string;
+  min?: string;
+  max?: string;
+  step?: number;
+  maxLength?: number;
+  pattern?: string;
+  title?: string;
+  disabled?: boolean;
+  success?: boolean;
+  error?: boolean;
+  hint?: string;
+  readOnly?: boolean;
+}
+
+const Input = forwardRef<HTMLInputElement, InputProps>(
+  (
+    {
+      type = "text",
+      id,
+      name,
+      placeholder,
+      value,
+      onChange,
+      onBlur,
+      min,
+      max,
+      step,
+      maxLength,
+      pattern,
+      title,
+      success = false,
+      error = false,
+      hint,
+      className = "",
+      disabled,
+      readOnly,
+    },
+    ref
+  ) => {
+    return (
+      <div className="relative">
+        <input
+          ref={ref}
+          type={type}
+          id={id}
+          name={name}
+          placeholder={placeholder}
+          value={value}
+          onChange={onChange}
+          onBlur={onBlur}
+          min={min}
+          max={max}
+          step={step}
+          maxLength={maxLength}
+          pattern={pattern}
+          title={title}
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck="false"
+          className={`mt-1 block w-full border text-md focus:outline-none ${className}`}
+          disabled={disabled}
+          readOnly={readOnly}
+        />
+
+        {hint && (
+          <p
+            className={`mt-1.5 flex items-center gap-1 text-[13px] tracking-wide ${error
+                ? "text-error-500"
+                : success
+                  ? "text-success-500"
+                  : "text-gray-500"
+              }`}
+          >
+            <GoInfo />
+            {hint}
+          </p>
+        )}
+      </div>
+    );
+  }
+);
+
+Input.displayName = "Input"; // Required for debugging with forwardRef
+
+export default Input;

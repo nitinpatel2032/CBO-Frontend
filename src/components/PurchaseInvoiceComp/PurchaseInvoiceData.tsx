@@ -1,0 +1,221 @@
+import React, {
+  useRef,
+  useState,
+  useImperativeHandle,
+  forwardRef,
+  useEffect,
+  useMemo,
+} from "react";
+
+/* ---------- Components ---------- */
+import Label from "../form/Label";
+import Input from "../form/input/InputField";
+
+/* ---------- Icons ---------- */
+// Invoice Number Icon
+import { RiNumbersFill } from "react-icons/ri";
+// Purchase Date Icon
+import { MdCalendarToday } from "react-icons/md";
+
+
+/* ---------- Interfaces ---------- */
+interface Invoice {
+  purchaseOrderNumber: string;
+  type: string;
+  purchaseDate: string;
+}
+
+interface InvoiceError {
+  purchaseOrderNumber: string;
+  type: string;
+  purchaseDate: string;
+}
+
+interface Props {
+  onUpdate: (data: Invoice) => void;
+  initialData?: Invoice;
+  entryMode?: boolean;
+}
+
+/* ---------- Generate Invoice ID ---------- */
+const generateInvoiceId = (): string => {
+  const now = Date.now().toString(36).toUpperCase(); // timestamp in base36 (unique per ms)
+  const randomPart = Math.random().toString(36).substring(2, 5).toUpperCase(); // randomness
+  return `MD/PO/${now}-${randomPart}`;
+};
+
+const PurchaseInvoiceData = forwardRef(({ onUpdate, initialData, entryMode }: Props, ref) => {
+  /* ---------- Refs ---------- */
+  const purchaseOrderNumberRef = useRef<HTMLInputElement>(null);
+  const purchaseDateRef = useRef<HTMLInputElement>(null);
+
+  /* ---------- States ---------- */
+  const [invoice, setInvoice] = useState<Invoice>({
+    purchaseOrderNumber: "",
+    type: "Purchase",
+    purchaseDate: new Date().toISOString().split("T")[0],
+  });
+
+  const [invoiceError, setInvoiceError] = useState<InvoiceError>({
+    purchaseOrderNumber: "",
+    type: "",
+    purchaseDate: "",
+  });
+
+  const initializedRef = useRef(false);
+  const initialDataString = useMemo(() => JSON.stringify(initialData), [initialData]);
+
+  /* -------- Effect -------- */
+  useEffect(() => {
+    if (!initializedRef.current) {
+      const data = initialData || {
+        purchaseOrderNumber: generateInvoiceId(),
+        type: "Purchase",
+        purchaseDate: new Date().toISOString().split("T")[0],
+      };
+
+      setInvoice(data);
+      onUpdate(data);
+      initializedRef.current = true;
+    } else if (initialData && initialDataString !== JSON.stringify(invoice)) {
+      setInvoice(initialData);
+    }
+  }, [initialDataString]);
+
+  /* ------- Input Config (for loop rendering) ------- */
+  const invoiceFields = [
+    {
+      name: "purchaseOrderNumber",
+      label: "Purchase Order No.",
+      placeholder: "Enter Purchase Order Number",
+      type: "text",
+      required: false,
+      ref: purchaseOrderNumberRef,
+      readOnly: true,
+      className: "md:col-span-1",
+      icon: (
+        <RiNumbersFill
+          className="ml-0.5 dark:text-white/90 text-gray-800"
+          size={18}
+        />
+      ),
+    },
+    {
+      name: "purchaseDate",
+      label: "Purchase Date",
+      placeholder: "Select Date",
+      type: "date",
+      required: true,
+      ref: purchaseDateRef,
+      readOnly: false,
+      className: "md:col-span-1",
+      icon: (
+        <MdCalendarToday
+          className="ml-0.5 dark:text-white/90 text-gray-800"
+          size={18}
+        />
+      ),
+    },
+  ] as const;
+
+  /* ---------- Handlers ---------- */
+  const handleInvoiceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+
+    if (invoiceError[name as keyof InvoiceError]) {
+      setInvoiceError((prev) => ({ ...prev, [name]: "" }));
+    }
+
+    const updated = { ...invoice, [name]: value };
+    setInvoice(updated);
+    onUpdate(updated);
+  };
+
+  const handleInvoiceBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    validateField(name, value);
+  };
+
+  const validateField = (name: string, value: string) => {
+    let error = "";
+
+    switch (name) {
+      case "purchaseOrderNumber":
+        if (!value.trim()) error = "Invoice number is required";
+        break;
+      case "type":
+        if (!value.trim()) error = "Type is required";
+        break;
+      case "purchaseDate":
+        if (!value) error = "Purchase date is required";
+        break;
+      case "paymentTerms":
+        // Optional string, no specific validation needed
+        break;
+      default:
+        break;
+    }
+
+    setInvoiceError((prev) => ({ ...prev, [name]: error }));
+    return error === "";
+  };
+
+  // Expose validate() to parent
+  useImperativeHandle(ref, () => ({
+    validate: () => {
+      let valid = true;
+
+      // Check all fields in order
+      for (const field of invoiceFields) {
+        const name = field.name;
+        const value = invoice[name];
+        const isValid = validateField(name, value === undefined ? "" : String(value));
+
+        if (!isValid && valid) {
+          // Focus only the first invalid field
+          field.ref.current?.focus();
+          valid = false;
+        }
+      }
+
+      return valid;
+    },
+  }));
+
+  /* ------- Render ------- */
+  return (
+    <div className="p-3">
+      <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-4">
+        {invoiceFields.map((field) => (
+          <div key={field.name} className={field.className}>
+            <Label required={field.required || false}>
+              {field.icon}
+              {field.label}
+            </Label>
+            <Input
+              ref={field.ref}
+              type={field.type}
+              name={field.name}
+              id={field.name}
+              placeholder={field.placeholder}
+              value={invoice[field.name]}
+              onChange={handleInvoiceChange}
+              onBlur={handleInvoiceBlur}
+              className={`px-4 py-1 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 ${field.readOnly ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed text-black" : "bg-white dark:bg-gray-950"} ${invoiceError[field.name]
+                ? "border-red-500 focus:ring-red-500"
+                : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500"
+                }
+              `}
+              hint={invoiceError[field.name]}
+              error={Boolean(invoiceError[field.name])}
+              readOnly={field.readOnly || entryMode}
+              disabled={entryMode}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+});
+
+export default PurchaseInvoiceData;

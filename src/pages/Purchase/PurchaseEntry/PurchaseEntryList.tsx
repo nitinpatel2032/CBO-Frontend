@@ -1,0 +1,471 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import Cookies from "js-cookie";
+import Swal from "sweetalert2";
+
+/* ---------- Components ---------- */
+import PageBreadcrumb from "../../../components/common/PageBreadCrumb";
+import PageMeta from "../../../components/common/PageMeta";
+import {
+    Table,
+    TableHeader,
+    TableBody,
+    TableRow,
+    TableCell,
+} from "../../../components/ui/table";
+import Pagination from "../../../components/common/Pagination";
+
+/* ---------- Server ---------- */
+import { BACKEND_URL } from "../../../helper/BaseUrl";
+
+/* ---------- Reusable Components ---------- */
+import PurchaseModal from "../../../components/PurchaseInvoiceComp/PurchaseModal";
+
+
+/* ---------- Icons ---------- */
+import { FiEye, FiPlus, FiEdit } from "react-icons/fi";
+import { RiResetLeftFill } from "react-icons/ri";
+
+/* ---------- Interfaces ---------- */
+interface PurchaseItem {
+    productId: {
+        _id: string;
+        brandName: string;
+        category?: string;
+    };
+    packSize: string;
+    quantity: number;
+    mrp: number;
+    purchasePrice: number;
+    gstPercent: number;
+    gstAmount: number;
+    totalAmount: number;
+    deliveryDate: string;
+    batchNo: string;
+    expiryDate: string;
+    itemCode?: string;
+    manufacturingDate?: string;
+    _id: string;
+}
+
+
+interface Purchase {
+    _id: string;
+    invoiceNo: string;
+    purchaseEntryNo?: string;
+    receivedAmount?: number;
+    invoiceDate: string;
+    deliveryInfo?: {
+        name: string;
+        contactPerson: string;
+        email: string;
+        phone: string;
+        address: string;
+        gstin: string;
+        dlNo1: string;
+        dlNo2: string;
+        cin: string;
+    };
+    paymentTerms?: string;
+    supplierId: {
+        _id: string;
+        name: string;
+        gstin?: string;
+        address?: string;
+        drugLicenseNo?: string;
+        contactPersons: { name: string; phone?: string; email?: string }[];
+    };
+    warehouseId: {
+        _id: string;
+        name: string;
+        code?: string;
+    };
+    items: PurchaseItem[];
+    grossAmount: number;
+    totalGST: number;
+    netAmount: number;
+    status: string;
+    createdAt: string;
+    updatedAt: string;
+}
+
+// Response Interface
+interface PurchaseHistoryResponse {
+    success: boolean;
+    data: Purchase[];
+    pagination: {
+        page: number;
+        limit: number;
+        total: number;
+        pages: number;
+    };
+}
+
+const PurchaseEntryList = () => {
+    const navigate = useNavigate();
+
+    /* ---------- States ---------- */
+    const [purchases, setPurchases] = useState<Purchase[]>([]);
+    const [loading, setLoading] = useState(false);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [totalItems, setTotalItems] = useState(0);
+    const [selectedPurchase, setSelectedPurchase] = useState<Purchase | null>(
+        null
+    );
+    const [showViewModal, setShowViewModal] = useState(false);
+
+    // Pending POs for creating new entry
+    const [pendingPOs, setPendingPOs] = useState<{ value: string; label: string }[]>([]);
+    const [selectedPendingPO, setSelectedPendingPO] = useState("");
+
+    /* ---------- Fetch Pending POs ---------- */
+    const fetchPendingPOs = async () => {
+        try {
+            const response = await axios.get(
+                `${BACKEND_URL}/purchases?status=PENDING&limit=100`, // PENDING = Waiting for Entry
+                {
+                    headers: {
+                        Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
+                    },
+                }
+            );
+            const options = response.data.data.map((po: Purchase) => ({
+                value: po._id,
+                label: `${po.invoiceNo} - ${formatDate(po.invoiceDate)}`
+            }));
+            setPendingPOs(options);
+        } catch (error) {
+            console.error("Error fetching pending POs", error);
+        }
+    };
+
+    /* ---------- Fetch Purchase History (Completed Entries) ---------- */
+    const fetchPurchaseHistory = async (page: number = 1) => {
+        setLoading(true);
+        try {
+            // Only fetch COMPLETED (Entry Done)
+            const response = await axios.get<PurchaseHistoryResponse>(
+                `${BACKEND_URL}/purchases?page=${page}&limit=10&status=COMPLETED`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
+                    },
+                }
+            );
+
+            setPurchases(response.data.data);
+            setCurrentPage(response.data.pagination.page);
+            setTotalPages(response.data.pagination.pages);
+            setTotalItems(response.data.pagination.total);
+        } catch (error: any) {
+            Swal.fire({
+                text:
+                    error?.response?.data?.message ||
+                    "Error while fetching purchase list",
+                icon: "error",
+            });
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleCreateEntry = () => {
+        if (!selectedPendingPO) {
+            Swal.fire("Error", "Please select a Purchase Order first", "warning");
+            return;
+        }
+        navigate(`/purchase-invoice?entry=true&id=${selectedPendingPO}`);
+    };
+
+
+
+    /* ---------- Handle View ---------- */
+
+    const handleView = async (purchase: Purchase) => {
+        try {
+            setLoading(true);
+            const res = await axios.get(`${BACKEND_URL}/purchases/${purchase._id}`, {
+                headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
+            });
+            if (res.data.success) {
+                setSelectedPurchase(res.data.data);
+                setShowViewModal(true);
+            }
+        } catch (err) {
+            Swal.fire("Error", "Failed to fetch purchase details", "error");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    /* ---------- Format Date ---------- */
+    const formatDate = (dateString: string) => {
+        return new Date(dateString)
+            .toLocaleDateString("en-GB", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+            })
+            .replace(/\//g, "-");
+    };
+
+    /* ---------- Format Currency ---------- */
+    const formatCurrency = (amount: number) => {
+        return new Intl.NumberFormat("en-IN", {
+            style: "currency",
+            currency: "INR",
+        }).format(amount);
+    };
+
+    /* ---------- Initial Load ---------- */
+    useEffect(() => {
+        fetchPurchaseHistory(1);
+        fetchPendingPOs();
+    }, []);
+
+    /* ---------- Handle Page Change ---------- */
+    const handlePageChange = (page: number) => {
+        fetchPurchaseHistory(page);
+    };
+
+    const handleEdit = (purchase: Purchase) => {
+        navigate(`/purchase-invoice?edit=true&id=${purchase._id}`);
+    };
+
+    return (
+        <>
+            <PageMeta title="Purchase Entry | CBO - MANMED" description="" />
+            <PageBreadcrumb pageTitle="Purchase Entry" />
+
+            <div className="rounded-lg border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+                {/* Header with Create Entry Controls */}
+                <div className="w-full bg-blue-600 dark:bg-blue-800 px-4 py-2 rounded-tl-lg rounded-tr-lg text-white flex flex-col sm:flex-row justify-between items-center gap-4">
+                    <span className="text-lg font-semibold dark:text-gray-100">
+                        Purchase Entry List
+                    </span>
+
+                    <div className="flex gap-2 items-center w-full sm:w-auto">
+                        <select
+                            value={selectedPendingPO}
+                            onChange={(e) => setSelectedPendingPO(e.target.value)}
+                            className="bg-white text-gray-800 text-sm rounded-md px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-300 w-full sm:w-64"
+                        >
+                            <option value="">Select Pending PO...</option>
+                            {pendingPOs.map((po) => (
+                                <option key={po.value} value={po.value}>
+                                    {po.label}
+                                </option>
+                            ))}
+                        </select>
+                        <button
+                            onClick={handleCreateEntry}
+                            disabled={!selectedPendingPO}
+                            className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-blue-600 bg-white transition font-medium text-sm hover:bg-gray-100
+                             ${!selectedPendingPO ? "opacity-50 cursor-not-allowed" : ""}`}
+                        >
+                            <FiPlus size={16} />
+                            Create Entry
+                        </button>
+                    </div>
+                </div>
+
+                {/* Table Content */}
+                <div className="p-4">
+                    {loading ? (
+                        <div className="flex justify-center items-center py-20">
+                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+                        </div>
+                    ) : purchases.length === 0 ? (
+                        <div className="text-center py-20 text-gray-500 dark:text-gray-400">
+                            No purchase found
+                        </div>
+                    ) : (
+                        <>
+                            <div className="overflow-x-auto">
+                                <Table className="border-collapse min-w-full">
+                                    <TableHeader className="bg-gray-50 dark:bg-gray-800/50">
+                                        <TableRow>
+                                            <TableCell
+                                                isHeader
+                                                className="px-4 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
+                                            >
+                                                S.No
+                                            </TableCell>
+                                            <TableCell
+                                                isHeader
+                                                className="px-4 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
+                                            >
+                                                Entry No
+                                            </TableCell>
+                                            <TableCell
+                                                isHeader
+                                                className="px-4 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
+                                            >
+                                                PO Number
+                                            </TableCell>
+                                            <TableCell
+                                                isHeader
+                                                className="px-4 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
+                                            >
+                                                Purchase Date
+                                            </TableCell>
+                                            <TableCell
+                                                isHeader
+                                                className="px-4 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
+                                            >
+                                                Supplier
+                                            </TableCell>
+                                            <TableCell
+                                                isHeader
+                                                className="px-4 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
+                                            >
+                                                Items
+                                            </TableCell>
+                                            <TableCell
+                                                isHeader
+                                                className="px-4 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
+                                            >
+                                                Amount
+                                            </TableCell>
+                                            <TableCell
+                                                isHeader
+                                                className="px-4 py-2 text-center text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
+                                            >
+                                                Actions
+                                            </TableCell>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {purchases.map((purchase, index) => (
+                                            <TableRow
+                                                key={purchase._id}
+                                                className="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition"
+                                            >
+                                                <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 whitespace-nowrap">
+                                                    {(currentPage - 1) * 10 + index + 1}
+                                                </TableCell>
+                                                <TableCell className="px-4 py-2 text-xs dark:text-gray-300 border-b dark:border-gray-700 font-bold text-blue-600 whitespace-nowrap">
+                                                    {purchase.purchaseEntryNo || "-"}
+                                                </TableCell>
+                                                <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 font-medium whitespace-nowrap">
+                                                    {purchase.invoiceNo}
+                                                </TableCell>
+                                                <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 whitespace-nowrap">
+                                                    {formatDate(purchase.invoiceDate)}
+                                                </TableCell>
+                                                <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 whitespace-nowrap">
+                                                    <div>
+                                                        <div className="font-medium whitespace-nowrap">
+                                                            {purchase.supplierId.name}
+                                                        </div>
+                                                        <div className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                                                            {purchase.supplierId.contactPersons?.[0]?.name || "N/A"}
+                                                        </div>
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 whitespace-nowrap">
+                                                    <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 px-2 py-1 rounded-full text-xs font-medium">
+                                                        {purchase.items.length} item
+                                                        {purchase.items.length > 1 ? "s" : ""}
+                                                    </span>
+                                                </TableCell>
+                                                <TableCell className="px-4 py-2 text-xs font-semibold text-gray-900 dark:text-gray-100 border-b dark:border-gray-700 whitespace-nowrap">
+                                                    {formatCurrency(purchase.receivedAmount || purchase.netAmount)}
+                                                </TableCell>
+                                                <TableCell className="px-4 py-2 text-xs border-b dark:border-gray-700">
+                                                    <div className="flex justify-center gap-2">
+                                                        <button
+                                                            onClick={() => handleView(purchase)}
+                                                            className="p-1 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md transition"
+                                                            title="View Details"
+                                                        >
+                                                            <FiEye size={16} />
+                                                        </button>
+
+                                                        {/* Edit Entry Button */}
+                                                        <button
+                                                            onClick={() => navigate(`/purchase-invoice?entry=true&id=${purchase._id}&editEntry=true`)}
+                                                            className="p-1 text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/20 rounded-md transition"
+                                                            title="Edit Entry"
+                                                        >
+                                                            <FiEdit size={16} />
+                                                        </button>
+
+                                                        {/* Undo Entry Button */}
+                                                        <button
+                                                            onClick={() => {
+                                                                Swal.fire({
+                                                                    title: "Undo Entry?",
+                                                                    text: "This will revert the stock and delete this entry. You can enter details again.",
+                                                                    icon: "warning",
+                                                                    showCancelButton: true,
+                                                                    confirmButtonColor: "#d33",
+                                                                    cancelButtonColor: "#3085d6",
+                                                                    confirmButtonText: "Yes, Undo it!"
+                                                                }).then(async (result) => {
+                                                                    if (result.isConfirmed) {
+                                                                        try {
+                                                                            setLoading(true);
+                                                                            await axios.delete(`${BACKEND_URL}/purchases/${purchase._id}/entry`, {
+                                                                                headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` }
+                                                                            });
+                                                                            Swal.fire("Reverted!", "Purchase entry has been reverted.", "success");
+                                                                            fetchPurchaseHistory(currentPage);
+                                                                            fetchPendingPOs();
+                                                                        } catch (err: any) {
+                                                                            Swal.fire("Error", err?.response?.data?.message || "Failed to revert entry", "error");
+                                                                        } finally {
+                                                                            setLoading(false);
+                                                                        }
+                                                                    }
+                                                                });
+                                                            }}
+                                                            className="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition"
+                                                            title="Undo / Revert Entry"
+                                                        >
+                                                            <RiResetLeftFill size={16} />
+                                                        </button>
+                                                    </div>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                            </div>
+
+                            {/* Pagination */}
+                            {totalPages > 1 && (
+                                <div className="mt-4 flex justify-between items-center">
+                                    <div className="text-sm text-gray-600 dark:text-gray-400">
+                                        Showing {(currentPage - 1) * 10 + 1} to{" "}
+                                        {Math.min(currentPage * 10, totalItems)} of {totalItems}{" "}
+                                        entries
+                                    </div>
+                                    <Pagination
+                                        currentPage={currentPage}
+                                        totalPages={totalPages}
+                                        onPageChange={handlePageChange}
+                                    />
+                                </div>
+                            )}
+                        </>
+                    )}
+                </div>
+            </div>
+
+            {/* View Modal */}
+            {showViewModal && selectedPurchase && (
+                <PurchaseModal
+                    purchase={selectedPurchase as any}
+                    onClose={() => setShowViewModal(false)}
+                    onEdit={handleEdit}
+                    viewType="entry"
+                />
+            )}
+        </>
+    );
+};
+
+export default PurchaseEntryList;

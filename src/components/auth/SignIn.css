@@ -1,0 +1,9 @@
+.loginTitle {
+  font-size: 2rem;
+  font-weight: 800;
+  background: var(--main-backGradient-color);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-align: center;
+  letter-spacing: 1px;
+}
