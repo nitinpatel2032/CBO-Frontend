@@ -23,6 +23,10 @@ import { MdDelete } from "react-icons/md";
 import { RiResetLeftFill } from "react-icons/ri";
 import { IoDuplicate } from "react-icons/io5";
 
+/* ---------- Helper ---------- */
+import { autoFormatMonthYear, isValidMonthYear } from "../../helper/dateUtils";
+
+
 /* ---------- Components ---------- */
 import PurchaseCheckout from "./PurchaseCheckout";
 
@@ -102,9 +106,11 @@ interface Props {
   initialItems?: MedicineInfo[];
   paymentTerms?: string;
   onPaymentTermsChange?: (value: string) => void;
+  editEntryMode?: boolean;
+  purchaseStatus?: string;
 }
 
-const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(({ onUpdate, loading, entryMode, initialItems, paymentTerms, onPaymentTermsChange }, ref) => {
+const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(({ onUpdate, loading, entryMode, initialItems, paymentTerms, onPaymentTermsChange, editEntryMode, purchaseStatus }, ref) => {
   /* ---------- States ---------- */
   const [medicines, setMedicines] = useState<MedicineInfo[]>(initialItems || []);
   const [medicineErrors, setMedicineErrors] = useState<MedicineInfoError[]>([]);
@@ -182,14 +188,14 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(({ onUpd
     {
       name: "manufacturingDate",
       label: "Mfg Date",
-      placeholder: "Select mfg date",
-      type: "date",
+      placeholder: "MM/YYYY",
+      type: "text",
     },
     {
       name: "expiryDate",
       label: "Expiry Date",
-      placeholder: "Select expiry date",
-      type: "date",
+      placeholder: "MM/YYYY",
+      type: "text",
     },
     {
       name: "mrp",
@@ -419,6 +425,12 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(({ onUpd
     const current = { ...updated[index] };
 
     let value: MedicineInfo[K] = rawValue;
+
+    // Auto-format month/year fields
+    if (field === "manufacturingDate" || field === "expiryDate") {
+      value = autoFormatMonthYear(rawValue as string) as MedicineInfo[K];
+    }
+
     if (
       ["mrp", "purchasePrice", "gstRate", "quantity"].includes(field as string)
     ) {
@@ -645,7 +657,21 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(({ onUpd
             errors.expiryDate = "Expiry Date is required";
             errorSummary.push(`Row ${index + 1}: Expiry Date is required`);
             if (!firstInvalidKey) firstInvalidKey = `${index}-expiryDate`;
+          } else if (!isValidMonthYear(med.expiryDate.toString())) {
+            errors.expiryDate = "Format: MM/YYYY";
+            errorSummary.push(`Row ${index + 1}: Invalid Expiry Date format (use MM/YYYY)`);
+            if (!firstInvalidKey) firstInvalidKey = `${index}-expiryDate`;
           }
+
+          // Validate Mfg Date if present
+          if (med.manufacturingDate && med.manufacturingDate.toString().trim()) {
+            if (!isValidMonthYear(med.manufacturingDate.toString())) {
+              errors.manufacturingDate = "Format: MM/YYYY";
+              errorSummary.push(`Row ${index + 1}: Invalid Mfg Date format (use MM/YYYY)`);
+              if (!firstInvalidKey) firstInvalidKey = `${index}-manufacturingDate`;
+            }
+          }
+
         }
 
         newErrors.push(errors as MedicineInfoError);
@@ -728,7 +754,7 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(({ onUpd
     <div className="w-full">
       {/* Sticky Part */}
       <div className="w-full p-3 sticky top-16 bg-gray-50 dark:bg-slate-900 z-10 border-b border-gray-200 dark:border-gray-700 shadow-sm">
-        {!entryMode && (
+        {!entryMode && purchaseStatus !== "COMPLETED" && (
           <>
             {/* Medicine Search Details*/}
             <div className="flex gap-2 flex-col w-full mb-3">
@@ -871,85 +897,89 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(({ onUpd
                     {/* Buttons Section */}
                     <div className="flex items-center gap-2">
                       {!entryMode ? (
-                        [
-                          {
-                            icon: IoDuplicate,
-                            color: "indigo",
-                            label: "Add Duplicate",
-                            action: handleAddDuplicateMedicine,
-                          },
-                          {
-                            icon: RiResetLeftFill,
-                            color: "green",
-                            label: "Reset Form",
-                            action: hanldeResetMedicineForm,
-                          },
-                          {
-                            icon: MdDelete,
-                            color: "red",
-                            label: "Delete",
-                            action: handleRemoveMedicine,
-                          },
-                        ].map(({ icon: Icon, color, label, action }, i) => (
-                          <div key={i} className="relative flex items-center group">
-                            <Icon
-                              size={18}
-                              className={`${colorMap[color]
-                                } transition bg-white dark:bg-gray-100 rounded-md w-7 h-7 p-1 shadow-sm hover:shadow ${loading
-                                  ? "cursor-not-allowed opacity-60"
-                                  : "cursor-pointer opacity-100"
-                                }`}
-                              onClick={() => !loading && action(index)}
-                            />
-                            <span
-                              className={`absolute top-full mt-2 left-1/2 -translate-x-1/2 shadow rounded px-2 py-1 opacity-0 pointer-events-none transition-all duration-200 group-hover:opacity-100 font-semibold text-center text-sm select-none w-max min-w-[50px] max-w-[120px] ${colorMap[color]}`}
-                            >
-                              {label}
-                            </span>
-                          </div>
-                        ))
+                        purchaseStatus !== "COMPLETED" && (
+                          [
+                            {
+                              icon: IoDuplicate,
+                              color: "indigo",
+                              label: "Add Duplicate",
+                              action: handleAddDuplicateMedicine,
+                            },
+                            {
+                              icon: RiResetLeftFill,
+                              color: "green",
+                              label: "Reset Form",
+                              action: hanldeResetMedicineForm,
+                            },
+                            {
+                              icon: MdDelete,
+                              color: "red",
+                              label: "Delete",
+                              action: handleRemoveMedicine,
+                            },
+                          ].map(({ icon: Icon, color, label, action }, i) => (
+                            <div key={i} className="relative flex items-center group">
+                              <Icon
+                                size={18}
+                                className={`${colorMap[color]
+                                  } transition bg-white dark:bg-gray-100 rounded-md w-7 h-7 p-1 shadow-sm hover:shadow ${loading
+                                    ? "cursor-not-allowed opacity-60"
+                                    : "cursor-pointer opacity-100"
+                                  }`}
+                                onClick={() => !loading && action(index)}
+                              />
+                              <span
+                                className={`absolute top-full mt-2 left-1/2 -translate-x-1/2 shadow rounded px-2 py-1 opacity-0 pointer-events-none transition-all duration-200 group-hover:opacity-100 font-semibold text-center text-sm select-none w-max min-w-[50px] max-w-[120px] ${colorMap[color]}`}
+                              >
+                                {label}
+                              </span>
+                            </div>
+                          ))
+                        )
                       ) : (
                         // Entry Mode Actions (Split Batch & Delete)
-                        <div className="flex gap-2">
-                          <div className="relative flex items-center group">
-                            <IoDuplicate
-                              size={18}
-                              className={`text-orange-500 hover:text-orange-600 bg-orange-100 hover:bg-orange-200 transition rounded-md w-7 h-7 p-1 shadow-sm hover:shadow cursor-pointer`}
-                              onClick={() => {
-                                // Split Batch Logic: Duplicate current row but clear batch details
-                                const duplicate = { ...medicines[index], batchNumber: "", expiryDate: "", quantity: 1 };
-                                setMedicines((prev) => {
-                                  const updated = [...prev];
-                                  updated.splice(index + 1, 0, duplicate);
-                                  return updated;
-                                });
-                                setMedicineErrors((prev) => {
-                                  const updated = [...prev];
-                                  updated.splice(index + 1, 0, {});
-                                  return updated;
-                                });
-                              }}
-                            />
-                            <span
-                              className={`absolute top-full mt-2 left-1/2 -translate-x-1/2 shadow rounded px-2 py-1 opacity-0 pointer-events-none transition-all duration-200 group-hover:opacity-100 font-semibold text-center text-sm select-none w-max text-orange-700 bg-orange-100`}
-                            >
-                              Split Batch
-                            </span>
-                          </div>
+                        !editEntryMode && (
+                          <div className="flex gap-2">
+                            <div className="relative flex items-center group">
+                              <IoDuplicate
+                                size={18}
+                                className={`text-orange-500 hover:text-orange-600 bg-orange-100 hover:bg-orange-200 transition rounded-md w-7 h-7 p-1 shadow-sm hover:shadow cursor-pointer`}
+                                onClick={() => {
+                                  // Split Batch Logic: Duplicate current row but clear batch details
+                                  const duplicate = { ...medicines[index], batchNumber: "", expiryDate: "", quantity: 1 };
+                                  setMedicines((prev) => {
+                                    const updated = [...prev];
+                                    updated.splice(index + 1, 0, duplicate);
+                                    return updated;
+                                  });
+                                  setMedicineErrors((prev) => {
+                                    const updated = [...prev];
+                                    updated.splice(index + 1, 0, {});
+                                    return updated;
+                                  });
+                                }}
+                              />
+                              <span
+                                className={`absolute top-full mt-2 left-1/2 -translate-x-1/2 shadow rounded px-2 py-1 opacity-0 pointer-events-none transition-all duration-200 group-hover:opacity-100 font-semibold text-center text-sm select-none w-max text-orange-700 bg-orange-100`}
+                              >
+                                Split Batch
+                              </span>
+                            </div>
 
-                          <div className="relative flex items-center group">
-                            <MdDelete
-                              size={18}
-                              className={`text-red-500 hover:text-red-600 bg-red-100 hover:bg-red-200 transition rounded-md w-7 h-7 p-1 shadow-sm hover:shadow cursor-pointer`}
-                              onClick={() => handleRemoveMedicine(index)}
-                            />
-                            <span
-                              className={`absolute top-full mt-2 left-1/2 -translate-x-1/2 shadow rounded px-2 py-1 opacity-0 pointer-events-none transition-all duration-200 group-hover:opacity-100 font-semibold text-center text-sm select-none w-max text-red-700 bg-red-100`}
-                            >
-                              Delete
-                            </span>
+                            <div className="relative flex items-center group">
+                              <MdDelete
+                                size={18}
+                                className={`text-red-500 hover:text-red-600 bg-red-100 hover:bg-red-200 transition rounded-md w-7 h-7 p-1 shadow-sm hover:shadow cursor-pointer`}
+                                onClick={() => handleRemoveMedicine(index)}
+                              />
+                              <span
+                                className={`absolute top-full mt-2 left-1/2 -translate-x-1/2 shadow rounded px-2 py-1 opacity-0 pointer-events-none transition-all duration-200 group-hover:opacity-100 font-semibold text-center text-sm select-none w-max text-red-700 bg-red-100`}
+                              >
+                                Delete
+                              </span>
+                            </div>
                           </div>
-                        </div>
+                        )
                       )}
                     </div>
                   </div>
@@ -1084,28 +1114,30 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(({ onUpd
                                     : undefined
                               }
                               readOnly={
-                                entryMode
-                                  ? !["hsnCode", "batchNumber", "deliveryDate", "expiryDate", "itemCode", "manufacturingDate"].includes(field.name)
-                                  : (med.isFromSearch && ["name", "composition", "category", "packSize"].includes(field.name)) ||
-                                  ["hsnCode", "batchNumber", "deliveryDate", "expiryDate", "itemCode", "manufacturingDate"].includes(field.name)
+                                (entryMode && editEntryMode && ["mrp", "purchasePrice", "gstRate", "gstPercent"].includes(field.name)) ||
+                                (entryMode && !["hsnCode", "batchNumber", "deliveryDate", "expiryDate", "itemCode", "manufacturingDate"].includes(field.name)) ||
+                                (!entryMode && (med.isFromSearch && ["name", "composition", "category", "packSize"].includes(field.name))) ||
+                                (!entryMode && ["hsnCode", "batchNumber", "deliveryDate", "expiryDate", "itemCode", "manufacturingDate"].includes(field.name)) ||
+                                (!entryMode && purchaseStatus === "COMPLETED")
                               }
                               disabled={
-                                entryMode
-                                  ? !["hsnCode", "batchNumber", "deliveryDate", "expiryDate", "itemCode", "manufacturingDate"].includes(field.name)
-                                  : ["hsnCode", "batchNumber", "deliveryDate", "expiryDate", "itemCode", "manufacturingDate"].includes(field.name)
+                                (entryMode && editEntryMode && ["mrp", "purchasePrice", "gstRate", "gstPercent"].includes(field.name)) ||
+                                (entryMode && !["hsnCode", "batchNumber", "deliveryDate", "expiryDate", "itemCode", "manufacturingDate"].includes(field.name)) ||
+                                (!entryMode && ["hsnCode", "batchNumber", "deliveryDate", "expiryDate", "itemCode", "manufacturingDate"].includes(field.name)) ||
+                                (!entryMode && purchaseStatus === "COMPLETED")
                               }
-                              className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 ${entryMode
-                                ? !["hsnCode", "batchNumber", "deliveryDate", "expiryDate", "itemCode", "manufacturingDate"].includes(field.name)
+                              className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 ${
+                                (entryMode && editEntryMode && ["mrp", "purchasePrice", "gstRate", "gstPercent"].includes(field.name)) ||
+                                (entryMode && !["hsnCode", "batchNumber", "deliveryDate", "expiryDate", "itemCode", "manufacturingDate"].includes(field.name)) ||
+                                (!entryMode && (med.isFromSearch && ["name", "composition", "category", "packSize"].includes(field.name))) ||
+                                (!entryMode && ["hsnCode", "batchNumber", "deliveryDate", "expiryDate", "itemCode", "manufacturingDate"].includes(field.name)) ||
+                                (!entryMode && purchaseStatus === "COMPLETED")
                                   ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed"
                                   : "bg-white dark:bg-gray-950"
-                                : (med.isFromSearch && ["name", "composition", "category", "packSize"].includes(field.name)) ||
-                                  ["hsnCode", "batchNumber", "deliveryDate", "expiryDate", "itemCode", "manufacturingDate"].includes(field.name)
-                                  ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed"
-                                  : "bg-white dark:bg-gray-950"
-                                } ${medicineErrors[index]?.[field.name]
+                              } ${medicineErrors[index]?.[field.name]
                                   ? "border-red-500 focus:ring-red-500"
                                   : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500"
-                                }`}
+                              }`}
                               value={
                                 med[field.name as keyof MedicineInfo]?.toString() ??
                                 ""
@@ -1137,7 +1169,12 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(({ onUpd
                       <div className="flex items-center justify-between gap-2">
                         {/* Decrease button */}
                         <button
-                          className="px-3 py-2 bg-gray-200 rounded hover:bg-gray-300"
+                          className={`px-3 py-2 bg-gray-200 rounded transition ${
+                            (entryMode && editEntryMode) || (!entryMode && purchaseStatus === "COMPLETED")
+                              ? "cursor-not-allowed opacity-50"
+                              : "hover:bg-gray-300"
+                          }`}
+                          disabled={(entryMode && editEntryMode) || (!entryMode && purchaseStatus === "COMPLETED")}
                           onClick={() =>
                             handleChange(
                               index,
@@ -1155,7 +1192,11 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(({ onUpd
                             inputRefs.current[`${index}-quantity`] = el;
                           }}
                           type="number"
-                          className={`text-center px-2 py-1 rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 ${medicineErrors[index]?.quantity
+                          readOnly={(entryMode && editEntryMode) || (!entryMode && purchaseStatus === "COMPLETED")}
+                          disabled={(entryMode && editEntryMode) || (!entryMode && purchaseStatus === "COMPLETED")}
+                          className={`text-center px-2 py-1 rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 ${
+                            (entryMode && editEntryMode) || (!entryMode && purchaseStatus === "COMPLETED") ? "bg-gray-100 dark:bg-gray-800" : ""
+                          } ${medicineErrors[index]?.quantity
                             ? "border-red-500 focus:ring-red-500"
                             : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500"
                             }`}
@@ -1192,7 +1233,12 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(({ onUpd
 
                         {/* Increase button */}
                         <button
-                          className="px-3 py-2 bg-gray-200 rounded hover:bg-gray-300"
+                          className={`px-3 py-2 bg-gray-200 rounded transition ${
+                            (entryMode && editEntryMode) || (!entryMode && purchaseStatus === "COMPLETED")
+                              ? "cursor-not-allowed opacity-50"
+                              : "hover:bg-gray-300"
+                          }`}
+                          disabled={(entryMode && editEntryMode) || (!entryMode && purchaseStatus === "COMPLETED")}
                           onClick={() =>
                             handleChange(index, "quantity", Number(med.quantity) + 1)
                           }

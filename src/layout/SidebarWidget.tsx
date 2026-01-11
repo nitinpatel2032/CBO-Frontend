@@ -11,6 +11,7 @@ export default function SidebarWidget() {
         <Link
           to={"https://nitinpatel.me"}
           className="text-blue-600 hover:underline"
+          target="_blank"
         >
           Nitin
         </Link>

@@ -53,7 +53,7 @@ export const sampleProduct = {
   specification: "Analgesic and Antipyretic",
   category: "Tablet",
   packingType: "Strip",
-  composition: [{ saltName: "Paracetamol", strength: "500mg" }],
+  composition: "Paracetamol 500mg",
   packSize: "10x10",
   gstPercent: 5,
   isActive: true,

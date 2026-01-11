@@ -1,6 +1,8 @@
 import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/renderer";
 import logo from "../../../logo/logo_light.png";
 
+
+
 const formatDate = (dateInput: any) => {
     if (!dateInput || dateInput === "" || dateInput === "null" || dateInput === undefined) return "-";
     try {
@@ -64,7 +66,7 @@ const styles = StyleSheet.create({
     page: {
         padding: 10,
         fontSize: 7,
-        fontFamily: 'Helvetica',
+
         backgroundColor: '#fff',
         height: '100%',
     },
@@ -94,7 +96,7 @@ const styles = StyleSheet.create({
         borderBottom: '1px solid #000',
     },
     titleText: {
-        fontSize: 18,
+        fontSize: 14,
         fontWeight: 'bold',
         letterSpacing: 1,
     },
@@ -216,13 +218,13 @@ const styles = StyleSheet.create({
     colBatch: { width: '8.5%' },
     colMfg: { width: '5.5%' },
     colExp: { width: '5.5%' },
-    colMRP: { width: '6.5%' },
-    colRate: { width: '6.5%' },
+    colMRP: { width: '6%' },
+    colRate: { width: '6%' },
     colDis: { width: '3.5%' },
     colSGST: { width: '3.5%' },
     colCGST: { width: '3.5%' },
     colVal: { width: '5.5%' },
-    colNet: { width: '4.5%' },
+    colNet: { width: '5.5%' },
 
     // Filler View for extending table
     fillerColumn: {
@@ -271,13 +273,13 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         height: '100%',
     },
-    gstCellCLASS: { width: '18%' },
-    gstCellSUB: { width: '18%' },
+    gstCellCLASS: { width: '17.14%' },
+    gstCellSUB: { width: '13%' },
     gstCellSCH: { width: '13%' },
     gstCellDIS: { width: '13%' },
-    gstCellSGST: { width: '11%' },
-    gstCellCGST: { width: '11%' },
-    gstCellEMPTY: { width: '16%', borderRightWidth: 0 },
+    gstCellSGST: { width: '13%' },
+    gstCellCGST: { width: '13%' },
+    gstCellEMPTY: { width: '35%', borderRightWidth: 0 },
 
     countsBox: {
         paddingLeft: 5,
@@ -333,7 +335,6 @@ const styles = StyleSheet.create({
         width: '50%',
         fontSize: 7.5,
         paddingLeft: 6,
-        borderRight: '1px solid #000',
         height: '100%',
         paddingTop: 3,
     },
@@ -351,12 +352,12 @@ const styles = StyleSheet.create({
         padding: 12,
     },
     grandTotalLabel: {
-        fontSize: 14,
+        fontSize: 12,
         fontWeight: 'bold',
-        marginBottom: 25,
+        marginBottom: 10,
     },
     grandTotalVal: {
-        fontSize: 24,
+        fontSize: 12,
         fontWeight: 'bold',
     },
     finalRow: {
@@ -396,6 +397,7 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
 
     const totalQty = items.reduce((acc: number, i: any) => acc + Number(i.quantity), 0);
 
+    
     return (
         <Document>
             <Page size="A4" orientation="landscape" style={styles.page}>
@@ -406,12 +408,12 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                             <Image src={logo} style={styles.logo} />
                             <Text style={styles.companyName}>MANMED HEALTH PVT. LTD.</Text>
                             <Text style={styles.companyDetail}><Text style={styles.bold}>Registred Office: </Text>H. No.A-29, Ground Floor, H-1 Block B, Sector-Pi/2,Alpha, Greater Noida,Noida,Gautam Buddha Nagar-201310,Uttar Pradesh</Text>
-                            <Text style={styles.companyDetail}><Text style={styles.bold}>Warehouse Address: Near MUKHYALAY GATE PHARENDA ROAD, KHASRA NO 444, CHAUPARIYA ,SADAR, Maharajganj, Uttar Pradesh,India-273303</Text></Text>
+                            <Text style={styles.companyDetail}><Text style={styles.bold}>Warehouse Address: </Text>{data.companyInfo.address}</Text>
                             <Text style={styles.companyDetail}><Text style={styles.bold}>Contact No.: </Text>7703070895, 9310337574</Text>
                             <Text style={styles.companyDetail}><Text style={styles.bold}>Email Id: </Text>purchase@manmedhealth.com, contact@manmedhealth.com</Text>
-                            <Text style={styles.companyDetail}><Text style={styles.bold}>GSTIN No.: </Text>09AATCM5824C1Z7</Text>
-                            <Text style={styles.companyDetail}><Text style={styles.bold}>CIN No.: </Text>U21001UP2025PTC227613</Text>
-                            <Text style={styles.companyDetail}><Text style={styles.bold}>DL No.: </Text>WLF20B2025UP009270, WLF21B2025UP009242</Text>
+                            <Text style={styles.companyDetail}><Text style={styles.bold}>GSTIN No.: </Text>{data.companyInfo.gstin}</Text>
+                            <Text style={styles.companyDetail}><Text style={styles.bold}>CIN No.: </Text>{data.companyInfo.cin}</Text>
+                            <Text style={styles.companyDetail}><Text style={styles.bold}>DL No.: </Text>{data.companyInfo.dlNo1}, {data.companyInfo.dlNo2}</Text>
                         </View>
                         <View style={styles.rightSideContainer}>
                             <View style={styles.titleBox}>
@@ -428,23 +430,23 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                                         <View style={{width: '40%', flexDirection: 'row'}}><Text style={styles.metaLabel}>Order Date:- </Text><Text style={styles.metaValue}>{formatDate(data.sellDate)}</Text></View>
                                     </View>
                                     <View style={styles.metaLine}>
-                                        <View style={{width: '60%', flexDirection: 'row'}}><Text style={styles.metaLabel}>L.R. NO:- </Text><Text style={styles.metaValue}>-</Text></View>
-                                        <View style={{width: '40%', flexDirection: 'row'}}><Text style={styles.metaLabel}>L.R. Date</Text></View>
+                                        <View style={{width: '60%', flexDirection: 'row'}}><Text style={styles.metaLabel}>L.R. NO:- </Text><Text style={styles.metaValue}>{data.lrNo}</Text></View>
+                                        <View style={{width: '40%', flexDirection: 'row'}}><Text style={styles.metaLabel}>L.R. Date</Text><Text style={styles.metaValue}>{formatDate(data.lrDate)}</Text></View>
                                     </View>
                                     <View style={styles.metaLine}>
-                                        <Text style={styles.metaLabel}>Cases:- </Text><Text style={styles.metaValue}>-</Text>
+                                        <Text style={styles.metaLabel}>Cases:- </Text><Text style={styles.metaValue}>{data.noOfCases}</Text>
                                     </View>
                                     <View style={styles.metaLine}>
-                                        <Text style={styles.metaLabel}>Transport :- </Text><Text style={styles.metaValue}>Local</Text>
+                                        <Text style={styles.metaLabel}>Transport :- </Text><Text style={styles.metaValue}>{data.transportation}</Text>
                                     </View>
                                     <View style={styles.metaLine}>
-                                        <View style={{width: '74%', flexDirection: 'row'}}><Text style={styles.metaLabel}>Issue Date & Time :- </Text><Text style={styles.metaValue}>{formatDate(data.sellDate)}, 2:00 PM</Text></View>
-                                        <View style={{width: '26%', flexDirection: 'row'}}><Text style={styles.metaLabel}>Delivery :- </Text><Text style={styles.metaValue}>-</Text></View>
+                                        <View style={{width: '60%', flexDirection: 'row'}}><Text style={styles.metaLabel}>Issue Date & Time :- </Text><Text style={styles.metaValue}>{formatDate(data.sellDate)} & {new Date(data.sellDate).toLocaleTimeString()}</Text></View>
+                                        <View style={{width: '40%', flexDirection: 'row'}}><Text style={styles.metaLabel}>Delivery :- </Text><Text style={styles.metaValue}>-</Text></View>
                                     </View>
                                     <View style={styles.metaLine}>
-                                        <Text style={styles.metaLabel}>Eway Bill No :- </Text><Text style={styles.metaValue}>-</Text>
+                                        <Text style={styles.metaLabel}>Eway Bill No :- </Text><Text style={styles.metaValue}>{data.eWayBillNo}</Text>
                                     </View>
-                                    <Text style={styles.noteText}>NOTE:-STORE IN A COOL,DRY AND DARK PLACE.WE ARE NOT LIABLE FOR ANY DETERIORATION OR DAMAGE OCCURRING AFTER DISPATCH DUE TO IMPROPER STORAGE.</Text>
+                                    <Text style={styles.noteText}><Text style={styles.bold}>NOTE:- </Text>{data.note}</Text>
                                 </View>
                                 <View style={styles.partyCol}>
                                     <Text style={styles.partyName}>Party Name : {data.customerInfo.name}</Text>
@@ -453,13 +455,13 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                                         <Text style={styles.partyLabel}>GSTIN / PAN: </Text><Text style={styles.partyValue}>{data.customerInfo.gstin}</Text>
                                     </View>
                                     <View style={styles.partyRow}>
-                                        <Text style={styles.partyLabel}>D.L.No. : </Text><Text style={styles.partyValue}>{(data.customerInfo as any).drugLicenseNo || "-"}</Text>
+                                        <Text style={styles.partyLabel}>D.L No. : </Text><Text style={styles.partyValue}>{(data.customerInfo as any).drugLicenseNo || "-"}</Text>
                                     </View>
                                     <View style={styles.partyRow}>
-                                        <Text style={styles.partyLabel}>PHONE: </Text><Text style={styles.partyValue}>{data.customerInfo.phone}</Text>
+                                        <Text style={styles.partyLabel}>Phone: </Text><Text style={styles.partyValue}>{data.customerInfo.phone}</Text>
                                     </View>
                                     <View style={styles.partyRow}>
-                                        <Text style={styles.partyLabel}>Delivery Att: </Text><Text style={styles.partyValue}>{data.deliveryInfo?.address || data.customerInfo.address}</Text>
+                                        <Text style={styles.partyLabel}>Delivery Address: </Text><Text style={styles.partyValue}>{data.deliveryInfo?.address || data.customerInfo.address}</Text>
                                     </View>
                                 </View>
                             </View>
@@ -495,10 +497,10 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                                 <View key={i} style={styles.row}>
                                     <Text style={[styles.cell, styles.colSN, styles.textCenter]}>{i + 1}</Text>
                                     <Text style={[styles.cell, styles.colHSN, styles.textCenter]}>{item.hsn || "-"}</Text>
-                                    <Text style={[styles.cell, styles.colProd]}>{item.name}</Text>
+                                    <Text style={[styles.cell, styles.colProd]}>{item.name} ({item.category})</Text>
                                     <Text style={[styles.cell, styles.colPack, styles.textCenter]}>{item.packSize}</Text>
                                     <Text style={[styles.cell, styles.colQty, styles.textCenter]}>{item.quantity}</Text>
-                                    <Text style={[styles.cell, styles.colFree, styles.textCenter]}></Text>
+                                    <Text style={[styles.cell, styles.colFree, styles.textCenter]}>-</Text>
                                     <Text style={[styles.cell, styles.colBatch, styles.textCenter]}>{item.batchNumber}</Text>
                                     <Text style={[styles.cell, styles.colMfg, styles.textCenter]}>{mfg}</Text>
                                     <Text style={[styles.cell, styles.colExp, styles.textCenter]}>{exp}</Text>
@@ -555,8 +557,8 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                                         <Text style={[styles.gstCell, styles.gstCellSGST]}>{cls.sgst}</Text>
                                         <Text style={[styles.gstCell, styles.gstCellCGST]}>{cls.cgst}</Text>
                                         <View style={[styles.gstCellEMPTY, styles.countsBox]}>
-                                            {i === 0 && <Text style={styles.countsText}>TOTAL ITEMS:- {items.length}</Text>}
-                                            {i === 1 && <Text style={styles.countsText}>TOTAL QTY:- {totalQty}</Text>}
+                                            {i === 0 && <Text style={styles.countsText}>TOTAL ITEMS :- {items.length}</Text>}
+                                            {i === 1 && <Text style={styles.countsText}>TOTAL QTY :- {totalQty}</Text>}
                                         </View>
                                     </View>
                                 ))}
@@ -574,8 +576,8 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                                 </View>
                                 <View style={styles.leftBottomBox}>
                                     <Text style={[styles.boldText, {marginBottom: 2}]}>BANK DETAILS</Text>
-                                    <Text style={{fontSize: 7.2}}>Beneficiary: MANMED HEALTH PVT.LTD.</Text>
-                                    <Text style={{fontSize: 7.2}}>Account No: 50200110850560    IFSC: HDFC0001909    Branch: Manakpur Chauraha Farendra Road, Maharajganj, U.P- 273303</Text>
+                                    <Text style={{fontSize: 7.2}}>Beneficiary: {data.selectedBanks[0].beneficiary}</Text>
+                                    <Text style={{fontSize: 7.2}}>Account No: {data.selectedBanks[0].accountNo}    IFSC: {data.selectedBanks[0].ifsc}    Branch: {data.selectedBanks[0].branch}</Text>
                                 </View>
                                 <View style={styles.termsSignatoryRow}>
                                     <View style={styles.termsBox}>
@@ -594,7 +596,7 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                             <View style={styles.footerRightCol}>
                                 <View style={styles.taxStackRow}>
                                     <Text style={styles.taxStackLabel}>TOTAL</Text>
-                                    <Text style={styles.taxStackVal}>{subtotal.toFixed(2)}</Text>
+                                    <Text style={[styles.taxStackVal, styles.boldText]}>{subtotal.toFixed(2)}</Text>
                                 </View>
                                 <View style={styles.breakdownRow}>
                                     <Text style={styles.breakdownLabel}>Disc Amt.</Text>

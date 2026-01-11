@@ -145,7 +145,7 @@ const PurchaseInvoice = () => {
           setLoadedItems((purchaseData.items || []).map((item: any) => ({
             productId: item.productId?._id,
             name: item.productId?.brandName,
-            composition: item.productId?.composition?.map((c: any) => `${c.saltName} ${c.strength}`).join(" + ") || "",
+            composition: item.productId?.composition || "",
             category: item.productId?.category,
             hsnCode: item.hsnCode || item.productId?.hsnCode || "",
             packSize: item.productId?.packSize,
@@ -210,8 +210,9 @@ const PurchaseInvoice = () => {
         ...payload,
         items: finalItems.map(item => ({
           ...item,
-          // InvoicePDF uses 'category' field for Composition column
+          realCategory: item.category || "",
           category: item.composition || item.category || "",
+          composition: item.composition || "",
           packSize: item.packSize || "",
           expiryDate: formatPDFDate(item.expiryDate),
           deliveryDate: formatPDFDate(item.deliveryDate),
@@ -388,31 +389,12 @@ const PurchaseInvoice = () => {
         setLoading(true);
         // Create products sequentially to handle potential errors per item
         for (const item of newItems) {
-          // Parse Composition
-          let compositionArray = [];
-          if (item.composition) {
-            compositionArray = item.composition.split('+').map(part => {
-              const trimmed = part.trim();
-              // Simple heuristic: try to split by last space for strength
-              const lastSpaceIndex = trimmed.lastIndexOf(' ');
-              if (lastSpaceIndex > 0) {
-                return {
-                  saltName: trimmed.substring(0, lastSpaceIndex),
-                  strength: trimmed.substring(lastSpaceIndex + 1)
-                };
-              }
-              return { saltName: trimmed, strength: "-" };
-            });
-          } else {
-            compositionArray = [{ saltName: item.name, strength: "-" }];
-          }
-
           const productPayload = {
             brandName: item.name,
             category: item.category || "Tablet",
             packSize: item.packSize,
             gstPercent: item.gstRate || 0,
-            composition: compositionArray,
+            composition: item.composition,
             specification: ""
           };
 
@@ -452,7 +434,15 @@ const PurchaseInvoice = () => {
             // Entry Mode: Create or Update Purchase Entry
             const entryPayload = {
               purchaseEntryNo: payload.purchaseEntryNo,
-              entryDate: new Date(),
+              entryDate: payload.purchaseDate,
+              // Header Info (Sync back to PO if needed)
+              invoiceNo: payload.purchaseOrderNumber,
+              invoiceDate: payload.purchaseDate,
+              supplierId: finalSupplierId,
+              paymentTerms: payload.paymentTerms,
+              deliveryInfo: payload.deliveryInfo,
+              supplierInfo: payload.supplierInfo,
+              warehouseId: payload.warehouseId,
               items: payload.items.map(item => ({
                 productId: item.productId,
                 // Batch info
@@ -573,6 +563,7 @@ const PurchaseInvoice = () => {
           <PurchaseInvoiceData
             ref={invoiceRef}
             entryMode={entryMode}
+            editEntryMode={editEntryMode}
             initialData={(!fetchingData && payload.purchaseOrderNumber) ? {
               purchaseOrderNumber: payload.purchaseOrderNumber,
               type: payload.type,
@@ -592,6 +583,7 @@ const PurchaseInvoice = () => {
           <SupplierData
             ref={supplierRef}
             entryMode={entryMode}
+            editEntryMode={editEntryMode}
             initialData={(editMode || entryMode) && payload.supplierInfo?.name ? payload.supplierInfo : undefined}
             onUpdate={(data) =>
               setPayload((prev) => ({
@@ -608,6 +600,7 @@ const PurchaseInvoice = () => {
           <DeliveryData
             ref={deliveryRef}
             entryMode={entryMode}
+            editEntryMode={editEntryMode}
             initialData={(editMode || entryMode) && payload.deliveryInfo?.name ? payload.deliveryInfo : undefined}
             onUpdate={(data) =>
               setPayload((prev) => ({
@@ -625,6 +618,8 @@ const PurchaseInvoice = () => {
             ref={medicineRef}
             loading={loading}
             entryMode={entryMode}
+            editEntryMode={editEntryMode}
+            purchaseStatus={payload.status}
             initialItems={loadedItems.length > 0 ? loadedItems : undefined}
             paymentTerms={payload.paymentTerms}
             onPaymentTermsChange={(value) => setPayload((prev) => ({ ...prev, paymentTerms: value }))}

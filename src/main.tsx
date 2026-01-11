@@ -1,3 +1,7 @@
+import { Buffer } from "buffer";
+// @ts-ignore
+window.Buffer = Buffer;
+
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";

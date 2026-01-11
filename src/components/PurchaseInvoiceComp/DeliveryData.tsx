@@ -53,9 +53,10 @@ interface Props {
   onUpdate: (data: DeliveryInfo) => void;
   initialData?: DeliveryInfo;
   entryMode?: boolean;
+  editEntryMode?: boolean;
 }
 
-const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode }: Props, ref) => {
+const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMode }: Props, ref) => {
   /* ---------- Refs ---------- */
   const nameRef = useRef<HTMLInputElement>(null);
   const contactRef = useRef<HTMLInputElement>(null);
@@ -466,8 +467,8 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode }: Props, re
                 value={deliveryInfo[field.name as keyof DeliveryInfo] as string}
                 onChange={handleChange}
                 onBlur={handleBlur}
-                readOnly={entryMode}
-                disabled={entryMode}
+                readOnly={entryMode && !editEntryMode}
+                disabled={entryMode && !editEntryMode}
                 hint={deliveryInfoError[field.name as keyof DeliveryInfoError]}
                 error={Boolean(deliveryInfoError[field.name as keyof DeliveryInfoError])}
                 className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 w-full ${entryMode ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${deliveryInfoError[field.name as keyof DeliveryInfoError]
@@ -483,8 +484,8 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode }: Props, re
                 value={deliveryInfo[field.name as keyof DeliveryInfo] as string}
                 onChange={handleChange}
                 onBlur={handleBlur}
-                readOnly={entryMode}
-                disabled={entryMode}
+                readOnly={entryMode && !editEntryMode}
+                disabled={entryMode && !editEntryMode}
                 hint={deliveryInfoError[field.name as keyof DeliveryInfoError]}
                 error={Boolean(deliveryInfoError[field.name as keyof DeliveryInfoError])}
                 className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 ${entryMode ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${deliveryInfoError[field.name as keyof DeliveryInfoError]

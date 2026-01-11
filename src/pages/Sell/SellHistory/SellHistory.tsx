@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Cookies from "js-cookie";
@@ -23,6 +23,7 @@ import { BACKEND_URL } from "../../../helper/BaseUrl";
 import { FiEdit, FiEye, FiTrash2, FiDownload } from "react-icons/fi";
 import { pdf } from "@react-pdf/renderer";
 import SellInvoiceCreditPDF from "../SellInvoice/SellInvoiceCreditPDF";
+import SearchableSelect, { SearchableSelectOption } from "../../../components/common/SearchableSelect";
 
 /* ---------- Reusable Components ---------- */
 import SellModal from "../../../components/SellInvoiceComp/SellModal";
@@ -142,12 +143,16 @@ const SellHistory = () => {
     const [showPDFModal, setShowPDFModal] = useState(false);
     const [sellForPDF, setSellForPDF] = useState<Sell | null>(null);
 
+    // Search State
+    const [searchQuery, setSearchQuery] = useState("");
+    const [searchOptions, setSearchOptions] = useState<SearchableSelectOption[]>([]);
+
     /* ---------- Fetch Sell History ---------- */
-    const fetchSellHistory = async (page: number = 1) => {
+    const fetchSellHistory = async (page: number = 1, searchStr: string = "") => {
         setLoading(true);
         try {
             const response = await axios.get<SellHistoryResponse>(
-                `${BACKEND_URL}/sells?page=${page}&limit=10`,
+                `${BACKEND_URL}/sells?page=${page}&limit=10${searchStr ? `&search=${searchStr}` : ""}`,
                 {
                     headers: {
                         Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
@@ -210,7 +215,7 @@ const SellHistory = () => {
                     });
 
                     // Refresh the list
-                    fetchSellHistory(currentPage);
+                    fetchSellHistory(currentPage, searchQuery);
                 } catch (error: any) {
                     Swal.fire({
                         text:
@@ -257,7 +262,7 @@ const SellHistory = () => {
             });
 
             // Refresh local data so if they open it again immediately it's there
-            fetchSellHistory(currentPage);
+            fetchSellHistory(currentPage, searchQuery);
 
             const pdfData = {
                 sellOrderNumber: sellForPDF.invoiceNo || sellForPDF.sellOrderNumber,
@@ -346,13 +351,51 @@ const SellHistory = () => {
 
     /* ---------- Initial Load ---------- */
     useEffect(() => {
-        fetchSellHistory(1);
+        // Initial load without search
+        fetchSellHistory(1, "");
     }, []);
 
     /* ---------- Handle Page Change ---------- */
     const handlePageChange = (page: number) => {
-        fetchSellHistory(page);
+        fetchSellHistory(page, searchQuery);
     };
+
+    /* ---------- Handle Search ---------- */
+    // Debounce search
+    const debounceTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const handleSearch = (query: string) => {
+        setSearchQuery(query);
+        
+        if (debounceTimeout.current) {
+            clearTimeout(debounceTimeout.current);
+        }
+
+        debounceTimeout.current = setTimeout(() => {
+            fetchSellHistory(1, query);
+        }, 500);
+    };
+
+    const handleSelectInvoice = (val: string) => {
+        // Clear timeout if user selects an option immediately
+        if (debounceTimeout.current) {
+            clearTimeout(debounceTimeout.current);
+        }
+        
+        setSearchQuery(val);
+        fetchSellHistory(1, val);
+    };
+
+    // Update options when sells change, so the dropdown reflects current table results
+    useEffect(() => {
+        if (sells) {
+            const opts = sells.map(s => ({
+                label: s.invoiceNo || s.sellOrderNumber || "Unknown",
+                value: s.invoiceNo || s.sellOrderNumber || ""
+            })).filter(o => o.value);
+            setSearchOptions(opts);
+        }
+    }, [sells]);
 
     return (
         <>
@@ -365,12 +408,24 @@ const SellHistory = () => {
                     <span className="text-lg font-semibold dark:text-gray-100">
                         Sell History
                     </span>
-                    <button
-                        onClick={() => navigate("/sell-invoice")}
-                        className="bg-white text-green-600 px-4 py-1.5 text-sm rounded-md hover:bg-gray-100 transition font-medium"
-                    >
-                        + New Sale
-                    </button>
+                    <div className="flex items-center gap-3">
+                         <div className="w-64">
+                            <SearchableSelect
+                                placeholder="Search Invoice No..."
+                                value={searchQuery}
+                                onChange={handleSelectInvoice}
+                                onSearch={handleSearch}
+                                options={searchOptions}
+                                className="text-gray-900" 
+                            />
+                        </div>
+                        <button
+                            onClick={() => navigate("/sell-invoice")}
+                            className="bg-white text-green-600 px-4 py-1.5 text-sm rounded-md hover:bg-gray-100 transition font-medium"
+                        >
+                            + New Sale
+                        </button>
+                    </div>
                 </div>
 
                 {/* Table Content */}

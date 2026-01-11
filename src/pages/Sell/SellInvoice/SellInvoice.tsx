@@ -158,7 +158,7 @@ const SellInvoice = () => {
                             batchId: item.batchId?._id,
                             name: item.productId?.brandName || "",
                             category: item.productId?.category || "",
-                            composition: item.productId?.composition?.map((c: any) => `${c.saltName} ${c.strength ? `(${c.strength})` : ''}`).join(', ') || "",
+                            composition: item.productId?.composition || "",
                             packSize: item.productId?.packSize || "",
                             quantity: item.quantity,
                             mrp: item.mrp,

@@ -35,6 +35,8 @@ import Spinner from "../ui/Spinner/Spinner";
 import Swal from "sweetalert2";
 import Textarea from "../form/input/TextArea";
 
+
+
 /* ---------- Interfaces ---------- */
 interface MedicineInfo {
     _id?: string;
@@ -278,9 +280,9 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
                 const products = rawProducts.map((item: any) => ({
                     ...item,
                     name: item.brandName,
-                    genericName: item.composition?.map((c: any) => `${c.saltName} ${c.strength ? `(${c.strength})` : ''}`).join(', '),
+                    genericName: item.composition || "",
                     gstRate: item.gstPercent,
-                    composition: item.composition?.map((c: any) => `${c.saltName} ${c.strength ? `(${c.strength})` : ''}`).join(', '),
+                    composition: item.composition || "",
                     specification: item.specification,
                     medicineCode: item.hsnCode,
                 }));

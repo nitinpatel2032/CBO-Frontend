@@ -221,13 +221,14 @@ const styles = StyleSheet.create({
   cell: {
     borderRightWidth: 1,
     borderColor: "#1E88E5",
-    padding: 3,
-    fontSize: 8,
+    padding: 2,
+    fontSize: 7,
     textAlign: "center",
   },
   headerCell: {
     color: "white",
     fontWeight: 700,
+    fontSize: 7.5,
   },
   gstGroup: {
     borderColor: "#fff",
@@ -255,7 +256,7 @@ const styles = StyleSheet.create({
   },
   subHeader: {
     backgroundColor: "#1E88E5",
-    fontSize: 6,
+    fontSize: 5.5,
   },
   footer: {
     marginTop: 30,
@@ -285,18 +286,24 @@ const styles = StyleSheet.create({
   },
 });
 
-const colWidths = [
-  40, // SN
-  300, // Name
-  200, // Spec
-  60, // Date
-  50, // Pack
-  35, // MRP
-  50, // Purchase Price
-  45, // GST Rate
-  50, // GST Amt
-  30, // Qty
-];
+const COL = {
+  SN: 20,
+  DESC: 200,
+  COMP: 240,
+  DEL: 45,
+  PACK: 40,
+  MRP: 45,
+  RATE: 45,
+  GSTR: 40,
+  TAXA: 65,
+  QTY: 35,
+  GSTR_SUB: 35,
+  GSTA_SUB: 45,
+  TOTAL: 55,
+};
+
+// Calculated widths for groups
+const GST_GROUP_WIDTH = COL.GSTR_SUB + COL.GSTA_SUB;
 
 const generateBarcode = (text: string): string => {
   const canvas = document.createElement("canvas");
@@ -428,117 +435,96 @@ const InvoicePDF = ({ data }: { data: PurchasePayload }) => {
             <View style={styles.tableWrapper}>
               {/* ===== Header ===== */}
               <View style={[styles.tableRow, styles.headerRow]}>
-                {/* Simple Headers */}
-                {[
-                  "SN.",
-                  "Description of Goods",
-                  "Composition",
-                  "Delivery",
-                  "Pack",
-                  "MRP",
-                  "Rate",
-                  "GST %",
-                  "Tax Amt",
-                  "Qty",
-                ].map((h, i) => (
-                  <Text
-                    key={i}
-                    style={[
-                      styles.cell,
-                      styles.headerCell,
-                      { width: colWidths[i] },
-                    ]}
-                  >
-                    {h}
-                  </Text>
-                ))}
+                <Text style={[styles.cell, styles.headerCell, { width: COL.SN }]}>SN.</Text>
+                <Text style={[styles.cell, styles.headerCell, { width: COL.DESC, textAlign: "left" }]}>Description of Goods</Text>
+                <Text style={[styles.cell, styles.headerCell, { width: COL.COMP, textAlign: "left" }]}>Composition</Text>
+                <Text style={[styles.cell, styles.headerCell, { width: COL.DEL }]}>Delivery</Text>
+                <Text style={[styles.cell, styles.headerCell, { width: COL.PACK }]}>Pack</Text>
+                <Text style={[styles.cell, styles.headerCell, { width: COL.MRP }]}>MRP</Text>
+                <Text style={[styles.cell, styles.headerCell, { width: COL.RATE }]}>Rate</Text>
+                <Text style={[styles.cell, styles.headerCell, { width: COL.GSTR }]}>GST%</Text>
+                <Text style={[styles.cell, styles.headerCell, { width: COL.TAXA }]}>Taxable</Text>
+                <Text style={[styles.cell, styles.headerCell, { width: COL.QTY }]}>Qty</Text>
 
-                {/* GST Groups */}
                 {["CGST", "SGST", "IGST"].map((group, gIndex) => (
-                  <View key={gIndex} style={[styles.gstGroup]}>
+                  <View key={gIndex} style={[styles.gstGroup, { width: GST_GROUP_WIDTH }]}>
                     <Text style={styles.gstGroupTitle}>{group}</Text>
                     <View style={styles.gstSubRow}>
-                      <Text
-                        style={[
-                          styles.headerCell,
-                          styles.subHeader,
-                          { width: 40 },
-                        ]}
-                      >
-                        Rate(%)
-                      </Text>
-                      <Text
-                        style={[
-                          styles.headerCell,
-                          styles.subHeader,
-                          { width: 50 },
-                        ]}
-                      >
-                        Amount
-                      </Text>
+                      <Text style={[styles.cell, styles.headerCell, styles.subHeader, { width: COL.GSTR_SUB }]}>Rate</Text>
+                      <Text style={[styles.cell, styles.headerCell, styles.subHeader, { width: COL.GSTA_SUB }]}>Amount</Text>
                     </View>
                   </View>
                 ))}
 
-                <Text style={[styles.cell, styles.headerCell, { width: 100 }]}>
-                  Total Amount
-                </Text>
+                <Text style={[styles.cell, styles.headerCell, { width: COL.TOTAL, borderRightWidth: 0 }]}>Total Amount</Text>
               </View>
 
               {/* ===== Body ===== */}
               {data?.items?.map((item, i) => (
                 <View key={i} style={[styles.tableRow]}>
-                  <Text style={[styles.cell, { width: colWidths[0] }]}>
-                    {i + 1}
+                  <Text style={[styles.cell, { width: COL.SN }]}>{i + 1}</Text>
+                  <Text style={[styles.cell, { width: COL.DESC, textAlign: "left", paddingLeft: 4 }]}>
+                    {item.name} {item.realCategory ? `(${item.realCategory})` : ""}
                   </Text>
-                  <Text
-                    style={[
-                      styles.cell,
-                      { width: colWidths[1], textAlign: "left", paddingLeft: 4 },
-                    ]}
-                  >
-                    {item.name}
+                  <Text style={[styles.cell, { width: COL.COMP, textAlign: "left", paddingLeft: 4 }]}>
+                    {item.category || "-"}
                   </Text>
-                  <Text
-                    style={[
-                      styles.cell,
-                      { width: colWidths[2], textAlign: "left", paddingLeft: 4 },
-                    ]}
-                  >
-                    {item.category}
-                  </Text>
-                  <Text style={[styles.cell, { width: colWidths[3] }]}>
-                    {item.deliveryDate}
-                  </Text>
-                  <Text style={[styles.cell, { width: colWidths[4] }]}>
-                    {item.packSize}
-                  </Text>
-                  <Text style={[styles.cell, { width: colWidths[5], textAlign: "right", paddingRight: 4 }]}>
+                  <Text style={[styles.cell, { width: COL.DEL }]}>{item.deliveryDate}</Text>
+                  <Text style={[styles.cell, { width: COL.PACK }]}>{item.packSize}</Text>
+                  <Text style={[styles.cell, { width: COL.MRP, textAlign: "right", paddingRight: 4 }]}>
                     {Number(item.mrp || 0).toFixed(2)}
                   </Text>
-                  <Text style={[styles.cell, { width: colWidths[6], textAlign: "right", paddingRight: 4 }]}>
+                  <Text style={[styles.cell, { width: COL.RATE, textAlign: "right", paddingRight: 4 }]}>
                     {Number(item.purchasePrice || 0).toFixed(2)}
                   </Text>
-                  <Text style={[styles.cell, { width: colWidths[7], textAlign: "right", paddingRight: 4 }]}>
+                  <Text style={[styles.cell, { width: COL.GSTR, textAlign: "right", paddingRight: 4 }]}>
                     {Number(item.gstRate) || 0}%
                   </Text>
-                  <Text style={[styles.cell, { width: colWidths[8], textAlign: "right", paddingRight: 4 }]}>
-                    {Number(item.gstAmount || 0).toFixed(2)}
+                  <Text style={[styles.cell, { width: COL.TAXA, textAlign: "right", paddingRight: 4 }]}>
+                    {(Number(item.purchasePrice || 0) * Number(item.quantity || 0)).toFixed(2)}
                   </Text>
-                  <Text style={[styles.cell, { width: colWidths[9] }]}>
-                    {Number(item.quantity) || 0}
-                  </Text>
-
+                  <Text style={[styles.cell, { width: COL.QTY }]}>{Number(item.quantity) || 0}</Text>
+ 
                   {/* CGST / SGST / IGST */}
-                  {[0, 1, 2].map((tax) => (
-                    <View key={tax} style={styles.gstGroupBody}>
-                      <Text style={[styles.cell, { width: 40 }]}>{""}</Text>
-                      <Text style={[styles.cell, { width: 50 }]}>{""}</Text>
-                    </View>
-                  ))}
-
-                  <Text style={[styles.cell, { width: 100, fontWeight: 700, textAlign: "right", paddingRight: 4 }]}>
-                    {((Number(item.totalPrice) || 0) * (Number(item.quantity) || 0)).toFixed(2)}
+                  {(() => {
+                    const gstRate = Number(item.gstRate) || 0;
+                    const taxableAmt = Number(item.purchasePrice || 0) * Number(item.quantity || 0);
+                    
+                    const supplierGST = data.supplierInfo.gstin || "";
+                    const deliveryGST = data.deliveryInfo.gstin || "";
+                    const isIntraState = supplierGST.substring(0, 2) === deliveryGST.substring(0, 2);
+ 
+                    const cgstRate = isIntraState ? (gstRate / 2) : 0;
+                    const sgstRate = isIntraState ? (gstRate / 2) : 0;
+                    const igstRate = !isIntraState ? gstRate : 0;
+ 
+                    const cgstAmt = (taxableAmt * cgstRate) / 100;
+                    const sgstAmt = (taxableAmt * sgstRate) / 100;
+                    const igstAmt = (taxableAmt * igstRate) / 100;
+ 
+                    return (
+                      <>
+                        {/* CGST */}
+                        <View style={styles.gstGroupBody}>
+                          <Text style={[styles.cell, { width: COL.GSTR_SUB }]}>{cgstRate > 0 ? `${cgstRate}%` : ""}</Text>
+                          <Text style={[styles.cell, { width: COL.GSTA_SUB }]}>{cgstAmt > 0 ? cgstAmt.toFixed(2) : ""}</Text>
+                        </View>
+                        {/* SGST */}
+                        <View style={styles.gstGroupBody}>
+                          <Text style={[styles.cell, { width: COL.GSTR_SUB }]}>{sgstRate > 0 ? `${sgstRate}%` : ""}</Text>
+                          <Text style={[styles.cell, { width: COL.GSTA_SUB }]}>{sgstAmt > 0 ? sgstAmt.toFixed(2) : ""}</Text>
+                        </View>
+                        {/* IGST */}
+                        <View style={styles.gstGroupBody}>
+                          <Text style={[styles.cell, { width: COL.GSTR_SUB }]}>{igstRate > 0 ? `${igstRate}%` : ""}</Text>
+                          <Text style={[styles.cell, { width: COL.GSTA_SUB }]}>{igstAmt > 0 ? igstAmt.toFixed(2) : ""}</Text>
+                        </View>
+                      </>
+                    );
+                  })()}
+ 
+                  <Text style={[styles.cell, { width: COL.TOTAL, fontWeight: 700, textAlign: "right", paddingRight: 4, borderRightWidth: 0 }]}>
+                    {(Number(item.totalPrice) * Number(item.quantity)).toFixed(2)}
                   </Text>
                 </View>
               ))}

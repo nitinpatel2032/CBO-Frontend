@@ -35,6 +35,7 @@ interface Props {
   onUpdate: (data: Invoice) => void;
   initialData?: Invoice;
   entryMode?: boolean;
+  editEntryMode?: boolean;
 }
 
 /* ---------- Generate Invoice ID ---------- */
@@ -44,7 +45,7 @@ const generateInvoiceId = (): string => {
   return `MD/PO/${now}-${randomPart}`;
 };
 
-const PurchaseInvoiceData = forwardRef(({ onUpdate, initialData, entryMode }: Props, ref) => {
+const PurchaseInvoiceData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMode }: Props, ref) => {
   /* ---------- Refs ---------- */
   const purchaseOrderNumberRef = useRef<HTMLInputElement>(null);
   const purchaseDateRef = useRef<HTMLInputElement>(null);
@@ -208,8 +209,8 @@ const PurchaseInvoiceData = forwardRef(({ onUpdate, initialData, entryMode }: Pr
               `}
               hint={invoiceError[field.name]}
               error={Boolean(invoiceError[field.name])}
-              readOnly={field.readOnly || entryMode}
-              disabled={entryMode}
+              readOnly={field.name === "purchaseOrderNumber" ? (field.readOnly || entryMode) : (entryMode && !editEntryMode)}
+              disabled={field.name === "purchaseOrderNumber" ? entryMode : false}
             />
           </div>
         ))}

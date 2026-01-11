@@ -34,6 +34,7 @@ export interface PurchasePayload {
     name: string;
     composition?: string; // Added
     category?: string;
+    realCategory?: string; // Added for PDF
     hsnCode?: string; // Added
     specification?: string;
     packSize: string;

@@ -85,6 +85,7 @@ interface Purchase {
     totalGST: number;
     netAmount: number;
     status: string;
+    hasSales?: boolean;
     createdAt: string;
     updatedAt: string;
 }
@@ -188,8 +189,13 @@ const PurchaseHistory = () => {
 
     /* ---------- Handle Edit ---------- */
     const handleEdit = (purchase: Purchase) => {
-        // Navigate to purchase invoice with edit mode and ID in URL
-        navigate(`/purchase-invoice?edit=true&id=${purchase._id}`);
+        // If entry is already done, go to Entry Edit mode
+        if (purchase.status === "COMPLETED") {
+            navigate(`/purchase-invoice?entry=true&id=${purchase._id}&editEntry=true`);
+        } else {
+            // Otherwise go to PO Edit mode
+            navigate(`/purchase-invoice?edit=true&id=${purchase._id}`);
+        }
     };
 
 
@@ -294,8 +300,9 @@ const PurchaseHistory = () => {
             paymentTerms: purchase.paymentTerms || "",
             items: purchase.items.map(item => ({
                 name: item.productId?.brandName || "",
-                // InvoicePDF displays 'category' field in the Composition column
-                category: (item.productId as any)?.composition?.map((c: any) => `${c.saltName} ${c.strength}`).join(" + ") || "",
+                realCategory: item.productId?.category || "",
+                category: (item.productId as any)?.composition || item.productId?.category || "",
+                composition: (item.productId as any)?.composition || "",
                 packSize: item.packSize || (item.productId as any)?.packSize || "",
                 mrp: item.mrp,
                 purchasePrice: item.purchasePrice,
@@ -463,20 +470,24 @@ const PurchaseHistory = () => {
                                                             <FiEye size={16} />
                                                         </button>
 
-                                                        <button
-                                                            onClick={() => handleEdit(purchase)}
-                                                            className="p-1 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-md transition"
-                                                            title="Edit Purchase"
-                                                        >
-                                                            <FiEdit size={16} />
-                                                        </button>
-                                                        <button
-                                                            onClick={() => handleDelete(purchase._id)}
-                                                            className="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition"
-                                                            title="Cancel Purchase"
-                                                        >
-                                                            <MdCancel size={18} />
-                                                        </button>
+                                                        {purchase.status !== "COMPLETED" && (
+                                                            <>
+                                                                <button
+                                                                    onClick={() => handleEdit(purchase)}
+                                                                    className="p-1 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-md transition"
+                                                                    title="Edit Purchase"
+                                                                >
+                                                                    <FiEdit size={16} />
+                                                                </button>
+                                                                <button
+                                                                    onClick={() => handleDelete(purchase._id)}
+                                                                    className="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition"
+                                                                    title="Cancel Purchase"
+                                                                >
+                                                                    <MdCancel size={18} />
+                                                                </button>
+                                                            </>
+                                                        )}
                                                     </div>
                                                 </TableCell>
                                             </TableRow>

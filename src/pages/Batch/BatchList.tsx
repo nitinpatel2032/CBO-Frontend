@@ -9,6 +9,8 @@ import { BACKEND_URL } from "../../helper/BaseUrl";
 import { usePermission } from "../../context/PermissionContext";
 import Swal from "sweetalert2";
 import BatchEditModal from "./BatchEditModal";
+import { formatMonthYear } from "../../helper/dateUtils";
+
 
 interface Batch {
     _id: string;
@@ -165,16 +167,7 @@ const BatchList = () => {
         return { label: "Active", color: "bg-green-100 text-green-800" };
     };
 
-    /* ---------- Format Date ---------- */
-    const formatDate = (dateString: string) => {
-        return new Date(dateString)
-            .toLocaleDateString("en-GB", {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric",
-            })
-            .replace(/\//g, "-");
-    };
+
 
     return (
         <>
@@ -260,8 +253,8 @@ const BatchList = () => {
                                                 <td className="px-6 py-4">
                                                     <div className="font-medium text-gray-900 dark:text-white">{batch.productId?.brandName}</div>
                                                 </td>
-                                                <td className="px-6 py-4">{batch.manufacturingDate ? formatDate(batch.manufacturingDate) : "-"}</td>
-                                                <td className="px-6 py-4">{formatDate(batch.expiryDate)}</td>
+                                                <td className="px-6 py-4">{batch.manufacturingDate ? formatMonthYear(batch.manufacturingDate) : "-"}</td>
+                                                <td className="px-6 py-4">{formatMonthYear(batch.expiryDate)}</td>
                                                 <td className="px-6 py-4 text-center font-semibold">{batch.quantityAvailable}</td>
                                                 <td className="px-6 py-4 text-right">₹{batch.mrp}</td>
                                                 <td className="px-6 py-4 text-center">

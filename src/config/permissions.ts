@@ -21,13 +21,24 @@ export type Permission =
   | "warehouse.delete"
   | "purchase.create"
   | "purchase.read"
+  | "purchase.update"
+  | "purchase.delete"
   | "sales.create"
   | "sales.read"
+  | "sales.update"
+  | "sales.delete"
   | "report.read"
   | "role.create"
   | "role.read"
   | "role.update"
-  | "role.delete";
+  | "role.delete"
+  | "dashboard.read"
+  | "batch.read"
+  | "batch.update"
+  | "batch.delete"
+  | "stock.read"
+  | "company.read"
+  | "company.update";
 
 export type Role =
   | "SUPER_ADMIN"
@@ -60,13 +71,24 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "warehouse.delete",
     "purchase.create",
     "purchase.read",
+    "purchase.update",
+    "purchase.delete",
     "sales.create",
     "sales.read",
+    "sales.update",
+    "sales.delete",
     "report.read",
     "role.create",
     "role.read",
     "role.update",
     "role.delete",
+    "dashboard.read",
+    "batch.read",
+    "batch.update",
+    "batch.delete",
+    "stock.read",
+    "company.read",
+    "company.update",
   ],
   ADMIN: [
     "user.create",
@@ -98,6 +120,13 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "role.read",
     "role.update",
     "role.delete",
+    "dashboard.read",
+    "batch.read",
+    "batch.update",
+    "batch.delete",
+    "stock.read",
+    "company.read",
+    "company.update",
   ],
   PURCHASE_USER: [
     "supplier.create",
@@ -110,6 +139,12 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "warehouse.read",
     "purchase.create",
     "purchase.read",
+    "purchase.update",
+    "purchase.delete",
+    "batch.read",
+    "batch.update",
+    "stock.read",
+    "dashboard.read",
   ],
   SALES_USER: [
     "customer.create",
@@ -120,6 +155,11 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "warehouse.read",
     "sales.create",
     "sales.read",
+    "sales.update",
+    "sales.delete",
+    "batch.read",
+    "stock.read",
+    "dashboard.read",
   ],
   VIEWER: [
     "user.read",
@@ -130,5 +170,9 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "purchase.read",
     "sales.read",
     "report.read",
+    "batch.read",
+    "stock.read",
+    "dashboard.read",
+    "company.read",
   ],
 };

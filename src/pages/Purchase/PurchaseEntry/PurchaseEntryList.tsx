@@ -21,6 +21,7 @@ import { BACKEND_URL } from "../../../helper/BaseUrl";
 
 /* ---------- Reusable Components ---------- */
 import PurchaseModal from "../../../components/PurchaseInvoiceComp/PurchaseModal";
+import { formatMonthYear } from "../../../helper/dateUtils";
 
 
 /* ---------- Icons ---------- */
@@ -86,6 +87,7 @@ interface Purchase {
     totalGST: number;
     netAmount: number;
     status: string;
+    hasSales?: boolean;
     createdAt: string;
     updatedAt: string;
 }
@@ -133,7 +135,7 @@ const PurchaseEntryList = () => {
             );
             const options = response.data.data.map((po: Purchase) => ({
                 value: po._id,
-                label: `${po.invoiceNo} - ${formatDate(po.invoiceDate)}`
+                label: `${po.invoiceNo} - ${formatMonthYear(po.invoiceDate)}`
             }));
             setPendingPOs(options);
         } catch (error) {
@@ -231,7 +233,7 @@ const PurchaseEntryList = () => {
     };
 
     const handleEdit = (purchase: Purchase) => {
-        navigate(`/purchase-invoice?edit=true&id=${purchase._id}`);
+        navigate(`/purchase-invoice?entry=true&id=${purchase._id}&editEntry=true`);
     };
 
     return (
@@ -384,49 +386,53 @@ const PurchaseEntryList = () => {
                                                             <FiEye size={16} />
                                                         </button>
 
-                                                        {/* Edit Entry Button */}
-                                                        <button
-                                                            onClick={() => navigate(`/purchase-invoice?entry=true&id=${purchase._id}&editEntry=true`)}
-                                                            className="p-1 text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/20 rounded-md transition"
-                                                            title="Edit Entry"
-                                                        >
-                                                            <FiEdit size={16} />
-                                                        </button>
+                                                        {!purchase.hasSales && (
+                                                            <>
+                                                                {/* Edit Entry Button */}
+                                                                <button
+                                                                    onClick={() => navigate(`/purchase-invoice?entry=true&id=${purchase._id}&editEntry=true`)}
+                                                                    className="p-1 text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/20 rounded-md transition"
+                                                                    title="Edit Entry"
+                                                                >
+                                                                    <FiEdit size={16} />
+                                                                </button>
 
-                                                        {/* Undo Entry Button */}
-                                                        <button
-                                                            onClick={() => {
-                                                                Swal.fire({
-                                                                    title: "Undo Entry?",
-                                                                    text: "This will revert the stock and delete this entry. You can enter details again.",
-                                                                    icon: "warning",
-                                                                    showCancelButton: true,
-                                                                    confirmButtonColor: "#d33",
-                                                                    cancelButtonColor: "#3085d6",
-                                                                    confirmButtonText: "Yes, Undo it!"
-                                                                }).then(async (result) => {
-                                                                    if (result.isConfirmed) {
-                                                                        try {
-                                                                            setLoading(true);
-                                                                            await axios.delete(`${BACKEND_URL}/purchases/${purchase._id}/entry`, {
-                                                                                headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` }
-                                                                            });
-                                                                            Swal.fire("Reverted!", "Purchase entry has been reverted.", "success");
-                                                                            fetchPurchaseHistory(currentPage);
-                                                                            fetchPendingPOs();
-                                                                        } catch (err: any) {
-                                                                            Swal.fire("Error", err?.response?.data?.message || "Failed to revert entry", "error");
-                                                                        } finally {
-                                                                            setLoading(false);
-                                                                        }
-                                                                    }
-                                                                });
-                                                            }}
-                                                            className="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition"
-                                                            title="Undo / Revert Entry"
-                                                        >
-                                                            <RiResetLeftFill size={16} />
-                                                        </button>
+                                                                {/* Undo Entry Button */}
+                                                                <button
+                                                                    onClick={() => {
+                                                                        Swal.fire({
+                                                                            title: "Undo Entry?",
+                                                                            text: "This will revert the stock and delete this entry. You can enter details again.",
+                                                                            icon: "warning",
+                                                                            showCancelButton: true,
+                                                                            confirmButtonColor: "#d33",
+                                                                            cancelButtonColor: "#3085d6",
+                                                                            confirmButtonText: "Yes, Undo it!"
+                                                                        }).then(async (result) => {
+                                                                            if (result.isConfirmed) {
+                                                                                try {
+                                                                                    setLoading(true);
+                                                                                    await axios.delete(`${BACKEND_URL}/purchases/${purchase._id}/entry`, {
+                                                                                        headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` }
+                                                                                    });
+                                                                                    Swal.fire("Reverted!", "Purchase entry has been reverted.", "success");
+                                                                                    fetchPurchaseHistory(currentPage);
+                                                                                    fetchPendingPOs();
+                                                                                } catch (err: any) {
+                                                                                    Swal.fire("Error", err?.response?.data?.message || "Failed to revert entry", "error");
+                                                                                } finally {
+                                                                                    setLoading(false);
+                                                                                }
+                                                                            }
+                                                                        });
+                                                                    }}
+                                                                    className="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition"
+                                                                    title="Undo / Revert Entry"
+                                                                >
+                                                                    <RiResetLeftFill size={16} />
+                                                                </button>
+                                                            </>
+                                                        )}
                                                     </div>
                                                 </TableCell>
                                             </TableRow>

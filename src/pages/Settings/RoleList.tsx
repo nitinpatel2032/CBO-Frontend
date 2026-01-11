@@ -162,13 +162,7 @@ export default function RoleList() {
         });
     };
 
-    const handleSelectAll = () => {
-        if (formData.permissions.length === allPermissions.length) {
-            setFormData(prev => ({ ...prev, permissions: [] }));
-        } else {
-            setFormData(prev => ({ ...prev, permissions: [...allPermissions] }));
-        }
-    };
+
 
     const handleCloseForm = () => {
         setShowForm(false);
@@ -245,32 +239,78 @@ export default function RoleList() {
                             />
                         </div>
 
-                        <div className="border border-slate-200 dark:border-slate-700 rounded-md p-4">
-                            <div className="flex justify-between items-center mb-3 border-b pb-2">
-                                <h3 className="font-medium">Permissions</h3>
-                                <button
-                                    type="button"
-                                    onClick={handleSelectAll}
-                                    className="text-xs text-blue-600 hover:underline"
-                                >
-                                    {formData.permissions.length === allPermissions.length ? "Deselect All" : "Select All"}
-                                </button>
-                            </div>
+                            <div className="border rounded-md overflow-hidden">
+                                <table className="w-full text-sm text-left">
+                                    <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                        <tr>
+                                            <th className="px-4 py-3">Module</th>
+                                            <th className="px-4 py-3 text-center">Read</th>
+                                            <th className="px-4 py-3 text-center">Create</th>
+                                            <th className="px-4 py-3 text-center">Update</th>
+                                            <th className="px-4 py-3 text-center">Delete</th>
+                                            <th className="px-4 py-3 text-center">All</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                                        {(() => {
+                                            // Group permissions by resource
+                                            const groups: Record<string, Record<string, string>> = {};
+                                            allPermissions.forEach(perm => {
+                                                const [resource, action] = perm.split(".");
+                                                if (!groups[resource]) groups[resource] = {};
+                                                groups[resource][action] = perm;
+                                            });
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 max-h-60 overflow-y-auto">
-                                {allPermissions.map(perm => (
-                                    <label key={perm} className="flex items-center gap-2 text-sm cursor-pointer hover:bg-slate-50 p-1 rounded">
-                                        <input
-                                            type="checkbox"
-                                            checked={formData.permissions.includes(perm)}
-                                            onChange={() => togglePermission(perm)}
-                                            className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                                        />
-                                        <span className="text-slate-700 dark:text-slate-300">{perm}</span>
-                                    </label>
-                                ))}
+                                            return Object.entries(groups).map(([resource, actions]) => {
+                                                const rowPerms = Object.values(actions);
+                                                const isRowSelected = rowPerms.every(p => formData.permissions.includes(p));
+
+                                                const toggleRow = () => {
+                                                    setFormData(prev => {
+                                                        const newPerms = new Set(prev.permissions);
+                                                        if (isRowSelected) {
+                                                            rowPerms.forEach(p => newPerms.delete(p));
+                                                        } else {
+                                                            rowPerms.forEach(p => newPerms.add(p));
+                                                        }
+                                                        return { ...prev, permissions: Array.from(newPerms) };
+                                                    });
+                                                };
+
+                                                return (
+                                                    <tr key={resource} className="bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700">
+                                                        <td className="px-4 py-3 font-medium text-gray-900 dark:text-white capitalize">
+                                                            {resource}
+                                                        </td>
+                                                        {["read", "create", "update", "delete"].map(actionType => (
+                                                            <td key={actionType} className="px-4 py-3 text-center">
+                                                                {actions[actionType] ? (
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        checked={formData.permissions.includes(actions[actionType])}
+                                                                        onChange={() => togglePermission(actions[actionType])}
+                                                                        className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                                                    />
+                                                                ) : (
+                                                                    <span className="text-gray-300">-</span>
+                                                                )}
+                                                            </td>
+                                                        ))}
+                                                        <td className="px-4 py-3 text-center">
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={isRowSelected}
+                                                                onChange={toggleRow}
+                                                                className="w-4 h-4 text-purple-600 bg-gray-100 border-gray-300 rounded focus:ring-purple-500 dark:focus:ring-purple-600 focus:ring-2"
+                                                            />
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            });
+                                        })()}
+                                    </tbody>
+                                </table>
                             </div>
-                        </div>
 
                         <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-700 mt-4">
                             <button

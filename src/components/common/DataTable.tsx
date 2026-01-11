@@ -15,6 +15,7 @@ interface DataTableProps<T> {
     onEdit?: (item: T) => void;
     onDelete?: (item: T) => void;
     onToggleStatus?: (item: T) => void;
+    canDelete?: (item: T) => boolean;
     actions?: boolean;
 }
 
@@ -25,6 +26,7 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
     onEdit,
     onDelete,
     onToggleStatus,
+    canDelete,
     actions = true
 }: DataTableProps<T>) {
     if (loading) {
@@ -113,7 +115,7 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
                                                     {item.isActive ? <FaToggleOn size={22} /> : <FaToggleOff size={22} />}
                                                 </button>
                                             )}
-                                            {onDelete && (
+                                            {onDelete && (canDelete ? canDelete(item) : true) && (
                                                 <button
                                                     onClick={() => onDelete(item)}
                                                     className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded transition-colors flex-shrink-0"
@@ -182,7 +184,7 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
                                                 {item.isActive ? <FaToggleOn size={24} /> : <FaToggleOff size={24} />}
                                             </button>
                                         )}
-                                        {onDelete && (
+                                        {onDelete && (canDelete ? canDelete(item) : true) && (
                                             <button
                                                 onClick={() => onDelete(item)}
                                                 className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded transition-colors"

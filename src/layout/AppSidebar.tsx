@@ -46,6 +46,7 @@ const navItems: NavItem[] = [
     icon: <LuLayoutDashboard size={20} />,
     name: "Dashboard",
     path: "/dashboard",
+    permission: "dashboard.read"
   },
   {
     icon: <BiPurchaseTagAlt size={20} />,
@@ -95,7 +96,7 @@ const navItems: NavItem[] = [
   {
     icon: <FaLayerGroup size={20} />,
     name: "Batches",
-    permission: "product.read",
+    permission: "batch.read",
     path: "/batches",
   },
   {

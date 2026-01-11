@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { FaPlus, FaFlask, FaTrash } from "react-icons/fa";
+import { FaPlus, FaFlask } from "react-icons/fa";
 import PageMeta from "../../components/common/PageMeta";
 import DataTable from "../../components/common/DataTable";
 import CollapsibleForm from "../../components/common/CollapsibleForm";
@@ -10,21 +10,19 @@ import { useCrud } from "../../hooks/useCrud";
 import { usePermission } from "../../context/PermissionContext";
 import { sampleProduct } from "../../data/sampleData"; // DEV ONLY
 
-interface Composition {
-    saltName: string;
-    strength: string;
-}
+// Composition is now a single string field
 
 interface Product {
     _id: string;
     brandName: string;
     category: string;
-    composition: Composition[];
+    composition: string;
     specification?: string;
     packSize?: string;
     packingType?: string;
     gstPercent: number;
     isActive: boolean;
+    totalStock?: number;
 }
 
 export default function ProductList() {
@@ -33,7 +31,7 @@ export default function ProductList() {
     const [formData, setFormData] = useState({
         brandName: "",
         category: "",
-        composition: [{ saltName: "", strength: "" }],
+        composition: "",
         specification: "",
         packSize: "",
         packingType: "",
@@ -102,9 +100,7 @@ export default function ProductList() {
         setFormData({
             brandName: product.brandName,
             category: product.category,
-            composition: product.composition.length > 0
-                ? product.composition
-                : [{ saltName: "", strength: "" }],
+            composition: product.composition || "",
             specification: product.specification || "",
             packSize: product.packSize || "",
             packingType: product.packingType || "",
@@ -160,7 +156,7 @@ export default function ProductList() {
         setFormData({
             brandName: "",
             category: "",
-            composition: [{ saltName: "", strength: "" }],
+            composition: "",
             specification: "",
             packSize: "",
             packingType: "",
@@ -177,11 +173,7 @@ export default function ProductList() {
         }));
     };
 
-    const handleCompositionChange = (index: number, field: keyof Composition, value: string) => {
-        const newComposition = [...formData.composition];
-        newComposition[index] = { ...newComposition[index], [field]: value };
-        setFormData(prev => ({ ...prev, composition: newComposition }));
-    };
+    // handleCompositionChange removed as it's now a single field handled by handleChange
 
     const columns = [
         { key: "brandName", header: "Brand Name", className: "font-medium text-slate-900 dark:text-white" },
@@ -189,24 +181,13 @@ export default function ProductList() {
         {
             key: "composition",
             header: "Composition",
-            render: (p: Product) => {
-                if (!p.composition || p.composition.length === 0) return "-";
-                const firstComp = p.composition[0].saltName;
-                const additionalCount = p.composition.length - 1;
-
-                return (
-                    <div className="flex items-center gap-1.5">
-                        <span className="truncate" title={p.composition.map(c => c.saltName).join(", ")}>
-                            {firstComp}
-                        </span>
-                        {additionalCount > 0 && (
-                            <span className="inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400 rounded-full flex-shrink-0">
-                                +{additionalCount}
-                            </span>
-                        )}
-                    </div>
-                );
-            }
+            render: (p: Product) => (
+                <div className="flex items-center gap-1.5" title={p.composition}>
+                    <span className="truncate max-w-[200px]">
+                        {p.composition || "-"}
+                    </span>
+                </div>
+            )
         },
         { key: "gstPercent", header: "GST%", render: (p: Product) => `${p.gstPercent}%` },
         {
@@ -330,85 +311,25 @@ export default function ProductList() {
                         </div>
 
                         <div className="border-t border-slate-200 dark:border-slate-600 pt-3">
-                            <h3 className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
-                                Composition
-                            </h3>
-                            <div className="overflow-x-auto border border-slate-200 dark:border-slate-600 rounded-md">
-                                <table className="w-full text-xs sm:text-sm text-left">
-                                    <thead className="bg-slate-50 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium">
-                                        <tr>
-                                            <th className="px-2 sm:px-3 py-2 border-b dark:border-slate-600">Salt Name <span className="text-red-500">*</span></th>
-                                            <th className="px-2 sm:px-3 py-2 border-b dark:border-slate-600">Strength <span className="text-red-500">*</span></th>
-                                            <th className="px-2 sm:px-3 py-2 border-b dark:border-slate-600 w-20 sm:w-24 text-center">Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-slate-200 dark:divide-slate-600 bg-white dark:bg-slate-800">
-                                        {formData.composition.map((comp, index) => (
-                                            <tr key={index}>
-                                                <td className="p-1.5 sm:p-2">
-                                                    <input
-                                                        type="text"
-                                                        value={comp.saltName}
-                                                        onChange={(e) => handleCompositionChange(index, "saltName", e.target.value)}
-                                                        placeholder="Paracetamol"
-                                                        className="w-full px-2 sm:px-3 py-1.5 text-xs sm:text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-                                                        required
-                                                    />
-                                                </td>
-                                                <td className="p-1.5 sm:p-2">
-                                                    <input
-                                                        type="text"
-                                                        value={comp.strength}
-                                                        onChange={(e) => handleCompositionChange(index, "strength", e.target.value)}
-                                                        placeholder="500mg"
-                                                        className="w-full px-2 sm:px-3 py-1.5 text-xs sm:text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-                                                        required
-                                                    />
-                                                </td>
-                                                <td className="p-1.5 sm:p-2 text-center">
-                                                    <div className="flex items-center justify-center gap-1 sm:gap-2">
-                                                        {index === formData.composition.length - 1 && (
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => setFormData(prev => ({
-                                                                    ...prev,
-                                                                    composition: [...prev.composition, { saltName: "", strength: "" }]
-                                                                }))}
-                                                                className="p-1.5 text-green-600 hover:text-green-800 hover:bg-green-50 dark:hover:bg-green-900/20 rounded transition-colors"
-                                                                title="Add Salt"
-                                                            >
-                                                                <FaPlus size={14} />
-                                                            </button>
-                                                        )}
-                                                        {formData.composition.length > 1 && (
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => setFormData(prev => ({
-                                                                    ...prev,
-                                                                    composition: prev.composition.filter((_, i) => i !== index)
-                                                                }))}
-                                                                className="p-1.5 text-red-600 hover:text-red-800 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors"
-                                                                title="Remove"
-                                                            >
-                                                                <FaTrash size={14} />
-                                                            </button>
-                                                        )}
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
+                            <FormField
+                                label="Composition"
+                                name="composition"
+                                value={formData.composition}
+                                onChange={handleChange}
+                                required
+                                placeholder="Enter composition (e.g., Paracetamol 500mg)"
+                            />
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-1 gap-3">
                             <FormField
                                 label="Specification"
                                 name="specification"
+                                type="textarea"
                                 value={formData.specification}
                                 onChange={handleChange}
                                 placeholder="Enter specification"
+                                rows={2}
                             />
                         </div>
 
@@ -439,6 +360,7 @@ export default function ProductList() {
                         onEdit={hasPermission("product.update") ? handleEdit : undefined}
                         onDelete={hasPermission("product.delete") ? handleDelete : undefined}
                         onToggleStatus={hasPermission("product.update") ? handleToggleStatus : undefined}
+                        canDelete={(p) => (p.totalStock || 0) === 0}
                     />
                 </div>
             </div>

@@ -1,5 +1,7 @@
 import React from 'react';
 import { Modal, SectionCard, Button, Badge } from '../common';
+import { formatMonthYear } from '../../helper/dateUtils';
+
 
 interface PurchaseItem {
     productId: {
@@ -64,6 +66,7 @@ interface Purchase {
     totalGST: number;
     netAmount: number;
     status: string;
+    hasSales?: boolean;
     paymentTerms?: string; // Added top-level paymentTerms
     createdAt: string;
     updatedAt: string;
@@ -82,16 +85,7 @@ interface Props {
 }
 
 const PurchaseModal: React.FC<Props> = ({ purchase, onClose, onEdit, viewType = 'order' }) => {
-    const formatDate = (dateString: string) => {
-        if (!dateString) return "-";
-        return new Date(dateString)
-            .toLocaleDateString("en-GB", {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric",
-            })
-            .replace(/\//g, "-");
-    };
+
 
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat("en-IN", {
@@ -117,15 +111,39 @@ const PurchaseModal: React.FC<Props> = ({ purchase, onClose, onEdit, viewType = 
                     <Button variant="secondary" onClick={onClose}>
                         Close
                     </Button>
-                    <Button
-                        variant="primary"
-                        onClick={() => {
-                            onClose();
-                            onEdit(purchase);
-                        }}
-                    >
-                        {isEntryView ? "View Entry Log" : "Edit Purchase"}
-                    </Button>
+                    {!isEntryView ? (
+                        purchase.status !== 'COMPLETED' ? (
+                            <Button
+                                variant="primary"
+                                onClick={() => {
+                                    onClose();
+                                    onEdit(purchase);
+                                }}
+                            >
+                                Edit Purchase
+                            </Button>
+                        ) : !purchase.hasSales ? (
+                            <Button
+                                variant="primary"
+                                onClick={() => {
+                                    onClose();
+                                    onEdit(purchase);
+                                }}
+                            >
+                                Edit Entry
+                            </Button>
+                        ) : null
+                    ) : !purchase.hasSales ? (
+                        <Button
+                            variant="primary"
+                            onClick={() => {
+                                onClose();
+                                onEdit(purchase);
+                            }}
+                        >
+                            Edit Entry
+                        </Button>
+                    ) : null}
                 </>
             }
         >
@@ -157,7 +175,7 @@ const PurchaseModal: React.FC<Props> = ({ purchase, onClose, onEdit, viewType = 
                             {isEntryView ? "PO Invoice Number" : "Invoice Date"}
                         </label>
                         <p className="text-sm font-bold text-gray-800 dark:text-gray-100 break-all font-mono">
-                            {isEntryView ? purchase.invoiceNo : formatDate(purchase.invoiceDate)}
+                            {isEntryView ? purchase.invoiceNo : new Date(purchase.invoiceDate).toLocaleDateString('en-GB').replace(/\//g, "-")}
                         </p>
                     </div>
 
@@ -174,7 +192,7 @@ const PurchaseModal: React.FC<Props> = ({ purchase, onClose, onEdit, viewType = 
                                 Entry Date
                             </label>
                             <p className="text-sm font-bold text-gray-800 dark:text-gray-100">
-                                {formatDate(purchase.entryDate || purchase.updatedAt)}
+                                {new Date(purchase.entryDate || purchase.updatedAt).toLocaleDateString('en-GB').replace(/\//g, "-")}
                             </p>
                         </div>
                     )}
@@ -407,7 +425,7 @@ const PurchaseModal: React.FC<Props> = ({ purchase, onClose, onEdit, viewType = 
                                                 {item.productId?.brandName || "Unknown"}
                                             </div>
                                             <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-2">
-                                                {item.productId?.genericName}
+                                                {(item.productId as any)?.composition}
                                             </div>
                                         </td>
                                         <td className="px-3 py-2 text-xs text-center">
@@ -417,9 +435,9 @@ const PurchaseModal: React.FC<Props> = ({ purchase, onClose, onEdit, viewType = 
                                             {item.itemCode || "-"}
                                         </td>
                                         <td className="px-3 py-2 text-xs text-center text-gray-600 dark:text-gray-300">
-                                            {item.manufacturingDate && <div>Mfg: {formatDate(item.manufacturingDate)}</div>}
-                                            <div>Exp: {formatDate(item.expiryDate)}</div>
-                                            <div className="text-[10px] text-gray-400">Del: {formatDate(item.deliveryDate)}</div>
+                                            {item.manufacturingDate && <div>Mfg: {formatMonthYear(item.manufacturingDate)}</div>}
+                                            <div>Exp: {formatMonthYear(item.expiryDate)}</div>
+                                            <div className="text-[10px] text-gray-400">Del: {new Date(item.deliveryDate).toLocaleDateString('en-GB').replace(/\//g, "-")}</div>
                                         </td>
                                         <td className="px-3 py-2 text-sm text-center">
                                             <Badge variant="blue" size="sm">
