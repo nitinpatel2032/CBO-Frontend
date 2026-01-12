@@ -452,10 +452,10 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                                     <Text style={styles.partyName}>Party Name : {data.customerInfo.name}</Text>
                                     <Text style={styles.partyAddr}>{data.customerInfo.address}</Text>
                                     <View style={styles.partyRow}>
-                                        <Text style={styles.partyLabel}>GSTIN / PAN: </Text><Text style={styles.partyValue}>{data.customerInfo.gstin}</Text>
+                                        <Text style={styles.partyLabel}>GSTIN / PAN: </Text><Text style={styles.partyValue}>{([data.customerInfo.gstin, data.customerInfo.panNo].filter(Boolean).join(" / ")) || "-"}</Text>
                                     </View>
                                     <View style={styles.partyRow}>
-                                        <Text style={styles.partyLabel}>D.L No. : </Text><Text style={styles.partyValue}>{(data.customerInfo as any).drugLicenseNo || "-"}</Text>
+                                        <Text style={styles.partyLabel}>D.L No. : </Text><Text style={styles.partyValue}>{(data.customerInfo as any).drugLicenseNo || (data.customerInfo as any).dlNo || "-"}</Text>
                                     </View>
                                     <View style={styles.partyRow}>
                                         <Text style={styles.partyLabel}>Phone: </Text><Text style={styles.partyValue}>{data.customerInfo.phone}</Text>
