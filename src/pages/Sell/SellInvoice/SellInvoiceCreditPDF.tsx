@@ -82,12 +82,12 @@ const styles = StyleSheet.create({
         borderBottom: '1px solid #000',
     },
     companyCol: {
-        width: '28%',
+        width: '30.95%',
         padding: 5,
         borderRight: '1px solid #000',
     },
     rightSideContainer: {
-        width: '72%',
+        width: '69.05%',
     },
     titleBox: {
         height: 28,
@@ -104,12 +104,12 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
     },
     metaCol: {
-        width: '56%',
+        width: '59.9%',
         padding: 5,
         borderRight: '1px solid #000',
     },
     partyCol: {
-        width: '44%',
+        width: '40.1%',
         padding: 5,
     },
     logo: {
@@ -210,21 +210,21 @@ const styles = StyleSheet.create({
 
     // Column Widths
     colSN: { width: '3.5%' },
-    colHSN: { width: '8.5%' },
-    colProd: { width: '22%' },
-    colPack: { width: '6.5%' },
-    colQty: { width: '4%' },
-    colFree: { width: '4%' },
-    colBatch: { width: '8.5%' },
-    colMfg: { width: '5.5%' },
-    colExp: { width: '5.5%' },
-    colMRP: { width: '6%' },
-    colRate: { width: '6%' },
-    colDis: { width: '3.5%' },
-    colSGST: { width: '3.5%' },
-    colCGST: { width: '3.5%' },
-    colVal: { width: '5.5%' },
-    colNet: { width: '5.5%' },
+    colHSN: { width: '6.5%' },
+    colProd: { width: '15%' },
+    colPack: { width: '6.25%' },
+    colQty: { width: '6.25%' },
+    colFree: { width: '6.25%' },
+    colBatch: { width: '6.25%' },
+    colMfg: { width: '5.25%' },
+    colExp: { width: '5.25%' },
+    colMRP: { width: '6.25%' },
+    colRate: { width: '6.25%' },
+    colDis: { width: '5.25%' },
+    colSGST: { width: '5.25%' },
+    colCGST: { width: '5%' },
+    colVal: { width: '6.25%' },
+    colNet: { width: '6.25%' },
 
     // Filler View for extending table
     fillerColumn: {
@@ -240,11 +240,11 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
     },
     footerLeftCol: {
-        width: '69%',
+        width: '66.1%',
         borderRight: '1px solid #000',
     },
     footerRightCol: {
-        width: '31%',
+        width: '33.9%',
     },
     gstHeader: {
         flexDirection: 'row',
@@ -273,13 +273,13 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         height: '100%',
     },
-    gstCellCLASS: { width: '17.14%' },
-    gstCellSUB: { width: '13%' },
-    gstCellSCH: { width: '13%' },
-    gstCellDIS: { width: '13%' },
-    gstCellSGST: { width: '13%' },
-    gstCellCGST: { width: '13%' },
-    gstCellEMPTY: { width: '35%', borderRightWidth: 0 },
+    gstCellCLASS: { width: '15%' },
+    gstCellSUB: { width: '22.5%' },
+    gstCellSCH: { width: '9.4%' },
+    gstCellDIS: { width: '9.4%' },
+    gstCellSGST: { width: '9.4%' },
+    gstCellCGST: { width: '9.4%' },
+    gstCellEMPTY: { width: '25%', borderRightWidth: 0 },
 
     countsBox: {
         paddingLeft: 5,
@@ -367,6 +367,22 @@ const styles = StyleSheet.create({
     textRight: { textAlign: 'right' },
     textCenter: { textAlign: 'center' },
     boldText: { fontWeight: 'bold' },
+    watermarkContainer: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        height: '100%',
+        width: '100%',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    watermarkText: {
+        fontSize: 100,
+        color: 'red',
+        opacity: 0.2,
+        transform: 'rotate(-45deg)',
+        fontWeight: 'bold',
+    },
 });
 
 const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
@@ -401,6 +417,11 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
     return (
         <Document>
             <Page size="A4" orientation="landscape" style={styles.page}>
+                {data.status === "CANCELLED" && (
+                    <View style={styles.watermarkContainer} fixed>
+                        <Text style={styles.watermarkText}>CANCELLED</Text>
+                    </View>
+                )}
                 <View style={styles.container}>
                     {/* Header */}
                     <View style={styles.headerRow}>
@@ -461,7 +482,10 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                                         <Text style={styles.partyLabel}>Phone: </Text><Text style={styles.partyValue}>{data.customerInfo.phone}</Text>
                                     </View>
                                     <View style={styles.partyRow}>
-                                        <Text style={styles.partyLabel}>Delivery Address: </Text><Text style={styles.partyValue}>{data.deliveryInfo?.address || data.customerInfo.address}</Text>
+                                        <Text style={styles.partyLabel}>Delivery Address: </Text>
+                                        <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap' }}>
+                                            <Text style={styles.partyValue}>{data.deliveryInfo?.address || data.customerInfo.address}</Text>
+                                        </View>
                                     </View>
                                 </View>
                             </View>
@@ -576,8 +600,8 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                                 </View>
                                 <View style={styles.leftBottomBox}>
                                     <Text style={[styles.boldText, {marginBottom: 2}]}>BANK DETAILS</Text>
-                                    <Text style={{fontSize: 7.2}}>Beneficiary: {data.selectedBanks[0].beneficiary}</Text>
-                                    <Text style={{fontSize: 7.2}}>Account No: {data.selectedBanks[0].accountNo}    IFSC: {data.selectedBanks[0].ifsc}    Branch: {data.selectedBanks[0].branch}</Text>
+                                    <Text style={{fontSize: 7.2}}>Beneficiary: {(data.selectedBanks && data.selectedBanks.length > 0 && data.selectedBanks[0].beneficiary) ? data.selectedBanks[0].beneficiary : "-"}</Text>
+                                    <Text style={{fontSize: 7.2}}>Account No: {(data.selectedBanks && data.selectedBanks.length > 0 && data.selectedBanks[0].accountNo) ? data.selectedBanks[0].accountNo : "-"}    IFSC: {(data.selectedBanks && data.selectedBanks.length > 0 && data.selectedBanks[0].ifsc) ? data.selectedBanks[0].ifsc : "-"}    Branch: {(data.selectedBanks && data.selectedBanks.length > 0 && data.selectedBanks[0].branch) ? data.selectedBanks[0].branch : "-"}</Text>
                                 </View>
                                 <View style={styles.termsSignatoryRow}>
                                     <View style={styles.termsBox}>

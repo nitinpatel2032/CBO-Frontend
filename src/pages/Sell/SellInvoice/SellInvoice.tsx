@@ -358,7 +358,8 @@ const SellInvoice = () => {
 
                             // Navigate back to sell history
                             setTimeout(() => {
-                                navigate("/sell-history");
+                                // navigate("/sell-history");
+                                window.location.href = "/sell-history";
                             }, 1000);
                         })
                         .catch((err) => {
@@ -468,7 +469,7 @@ const SellInvoice = () => {
 
                     <div className="flex justify-end m-4 gap-2">
                         <button
-                            onClick={() => navigate("/sell-history")}
+                            onClick={() => window.location.href = "/sell-history"}
                             className="bg-gray-600 text-white px-4 py-1.5 text-sm rounded-md hover:bg-gray-700 transition"
                         >
                             {editMode ? "Cancel" : "Back to History"}

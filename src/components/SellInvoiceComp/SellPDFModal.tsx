@@ -38,6 +38,7 @@ interface PDFModalProps {
     };
     availableBanks?: BankDetails[];
     customerName: string;
+    readOnly?: boolean;
 }
 
 export interface PDFExtraData {
@@ -60,9 +61,11 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
     initialDeliveryInfo,
     initialExtraData,
     availableBanks = [],
-    customerName
+    customerName,
+    readOnly = false
 }) => {
     const [extraData, setExtraData] = useState<PDFExtraData>({
+        // ... (state init)
         eWayBillNo: initialExtraData?.eWayBillNo || "",
         eWayBillDate: initialExtraData?.eWayBillDate ? new Date(initialExtraData.eWayBillDate).toISOString().split('T')[0] : "",
         note: initialExtraData?.note || "STORE IN A COOL, DRY AND DARK PLACE. WE ARE NOT LIABLE FOR ANY\nDETERIORATION OR DAMAGE OCCURRING AFTER DISPATCH DUE TO IMPROPER\nSTORAGE.",
@@ -78,6 +81,7 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
     if (!isOpen) return null;
 
     const handleBankToggle = (bank: BankDetails) => {
+        if (readOnly) return;
         const isSelected = extraData.selectedBanks.some(b => b.accountNo === bank.accountNo);
         if (isSelected) {
             setExtraData(prev => ({
@@ -93,6 +97,7 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
     };
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        if (readOnly) return;
         const { name, value } = e.target;
         if (name.startsWith("delivery.")) {
             const field = name.split(".")[1];
@@ -105,7 +110,7 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
         }
     };
 
-    const inputClass = "px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all shadow-sm w-full outline-none";
+    const inputClass = `px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all shadow-sm w-full outline-none ${readOnly ? 'opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-800' : ''}`;
 
     return (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fadeIn">
@@ -114,7 +119,7 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
                 <div className="bg-green-600 px-6 py-4 flex justify-between items-center text-white">
                     <div className="flex items-center gap-2">
                         <MdLocalShipping size={24} />
-                        <h2 className="text-xl font-bold italic underline">Invoice Details: {customerName}</h2>
+                        <h2 className="text-xl font-bold italic underline">Invoice Details: {customerName} {readOnly && "(Read Only)"}</h2>
                     </div>
                     <button onClick={onClose} className="hover:bg-white/20 p-1 rounded-full transition-colors">
                         <MdClose size={24} />
@@ -133,6 +138,7 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
                                 onChange={handleChange}
                                 placeholder="E-way bill number"
                                 className={inputClass}
+                                disabled={readOnly}
                             />
                         </div>
                         <div>
@@ -143,6 +149,7 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
                                 value={extraData.eWayBillDate}
                                 onChange={handleChange}
                                 className={inputClass}
+                                disabled={readOnly}
                             />
                         </div>
                     </div>
@@ -156,6 +163,7 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
                                 onChange={handleChange}
                                 placeholder="e.g. 5 Boxes"
                                 className={inputClass}
+                                disabled={readOnly}
                             />
                         </div>
                         <div>
@@ -166,6 +174,7 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
                                 onChange={handleChange}
                                 placeholder="e.g. 25 Kg"
                                 className={inputClass}
+                                disabled={readOnly}
                             />
                         </div>
                     </div>
@@ -180,6 +189,7 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
                             onChange={handleChange}
                             placeholder="Add any additional notes for the invoice..."
                             className={`${inputClass} h-20 resize-none`}
+                            disabled={readOnly}
                         />
                     </div>
 
@@ -188,12 +198,13 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
                         <div className="space-y-2">
                             {availableBanks.length > 0 ? (
                                 availableBanks.map((bank, idx) => (
-                                    <label key={idx} className="flex items-start gap-3 p-3 border border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors group">
+                                    <label key={idx} className={`flex items-start gap-3 p-3 border border-slate-200 dark:border-slate-700 rounded-lg ${!readOnly ? 'cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50' : ''} transition-colors group`}>
                                         <input
                                             type="checkbox"
                                             className="mt-1 w-4 h-4 text-green-600 rounded border-slate-300 focus:ring-green-500 transition-all cursor-pointer"
                                             checked={extraData.selectedBanks.some(b => b.accountNo === bank.accountNo)}
                                             onChange={() => handleBankToggle(bank)}
+                                            disabled={readOnly}
                                         />
                                         <div className="flex-1">
                                             <div className="text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-green-600 transition-colors">{bank.bankName} - {bank.accountNo}</div>
@@ -220,6 +231,7 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
                                     value={extraData.deliveryInfo.contactPerson}
                                     onChange={handleChange}
                                     className={inputClass}
+                                    disabled={readOnly}
                                 />
                             </div>
                             <div>
@@ -229,6 +241,7 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
                                     value={extraData.deliveryInfo.phone}
                                     onChange={handleChange}
                                     className={inputClass}
+                                    disabled={readOnly}
                                 />
                             </div>
                             <div className="md:col-span-2">
@@ -238,6 +251,7 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
                                     value={extraData.deliveryInfo.email}
                                     onChange={handleChange}
                                     className={inputClass}
+                                    disabled={readOnly}
                                 />
                             </div>
                             <div className="md:col-span-2">
@@ -247,6 +261,7 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
                                     value={extraData.deliveryInfo.address}
                                     onChange={handleChange}
                                     className={`${inputClass} h-20 resize-none`}
+                                    disabled={readOnly}
                                 />
                             </div>
                         </div>
@@ -260,6 +275,7 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
                                     onChange={handleChange}
                                     placeholder="Carrier Name"
                                     className={inputClass}
+                                    disabled={readOnly}
                                 />
                             </div>
                             <div>
@@ -270,6 +286,7 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
                                     onChange={handleChange}
                                     placeholder="LR Number"
                                     className={inputClass}
+                                    disabled={readOnly}
                                 />
                             </div>
                             <div>
@@ -280,6 +297,7 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
                                     value={extraData.lrDate}
                                     onChange={handleChange}
                                     className={inputClass}
+                                    disabled={readOnly}
                                 />
                             </div>
                         </div>
@@ -292,13 +310,13 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
                         onClick={onClose}
                         className="px-4 py-2 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors text-sm font-medium"
                     >
-                        Cancel
+                        Close
                     </button>
                     <button
                         onClick={() => onGenerate(extraData)}
                         className="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-bold shadow-lg shadow-green-500/30 transition-all flex items-center gap-2 text-sm"
                     >
-                        Generate & Download PDF
+                        {readOnly ? "Download Only" : "Generate & Download PDF"}
                     </button>
                 </div>
             </div>

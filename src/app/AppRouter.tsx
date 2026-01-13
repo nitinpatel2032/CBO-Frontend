@@ -13,6 +13,7 @@ import PurchaseHistory from "../pages/Purchase/PurchaseHistory/PurchaseHistory";
 import PurchaseEntryList from "../pages/Purchase/PurchaseEntry/PurchaseEntryList";
 import SellInvoice from "../pages/Sell/SellInvoice/SellInvoice";
 import SellHistory from "../pages/Sell/SellHistory/SellHistory";
+import SellInvoicePDFPreview from "../pages/Sell/SellInvoice/SellInvoicePDFPreview";
 import Reports from "../pages/Reports/Reports";
 import WarehouseList from "../pages/Warehouse/WarehouseList";
 import SupplierList from "../pages/Supplier/SupplierList";
@@ -76,6 +77,8 @@ const AppRouter = () => {
             <Route path="/users" index element={<UserList />} />
             <Route path="/profile" index element={<Profile />} />
             <Route path="/roles" index element={<RoleList />} />
+            {/* Development PDF Preview Route */}
+            <Route path="/pdf-test" element={<SellInvoicePDFPreview />} />
           </Route>
           {/* Fallback */}
           <Route path="*" element={<NotFound />} />

@@ -20,7 +20,8 @@ import Pagination from "../../../components/common/Pagination";
 import { BACKEND_URL } from "../../../helper/BaseUrl";
 
 /* ---------- Icons ---------- */
-import { FiEdit, FiEye, FiTrash2, FiDownload } from "react-icons/fi";
+import { FiEdit, FiEye, FiDownload } from "react-icons/fi";
+import { MdCancel, MdRestore } from "react-icons/md";
 import { pdf } from "@react-pdf/renderer";
 import SellInvoiceCreditPDF from "../SellInvoice/SellInvoiceCreditPDF";
 import SearchableSelect, { SearchableSelectOption } from "../../../components/common/SearchableSelect";
@@ -187,21 +188,22 @@ const SellHistory = () => {
         }
     };
 
-    /* ---------- Delete Sell ---------- */
-    const handleDelete = async (sellId: string) => {
+    /* ---------- Cancel Sell ---------- */
+    const handleCancel = async (sellId: string) => {
         Swal.fire({
-            title: "Are you sure?",
-            text: "You won't be able to revert this!",
+            title: "Cancel Sale?",
+            text: "This will reverse the stock. You won't be able to revert this!",
             icon: "warning",
             showCancelButton: true,
             confirmButtonColor: "#d33",
             cancelButtonColor: "#3085d6",
-            confirmButtonText: "Yes, delete it!",
+            confirmButtonText: "Yes, cancel it!",
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {
-                    await axios.delete(
-                        `${BACKEND_URL}/sells/sell-medicine/${sellId}`,
+                    await axios.put(
+                        `${BACKEND_URL}/sells/${sellId}/cancel`,
+                        {},
                         {
                             headers: {
                                 Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
@@ -210,7 +212,7 @@ const SellHistory = () => {
                     );
 
                     Swal.fire({
-                        text: "Sale deleted successfully!",
+                        text: "Sale cancelled successfully!",
                         icon: "success",
                     });
 
@@ -219,7 +221,48 @@ const SellHistory = () => {
                 } catch (error: any) {
                     Swal.fire({
                         text:
-                            error?.response?.data?.message || "Error while deleting sale",
+                            error?.response?.data?.message || "Error while cancelling sale",
+                        icon: "error",
+                    });
+                }
+            }
+        });
+    };
+
+    /* ---------- Uncancel Sell ---------- */
+    const handleUncancel = async (sellId: string) => {
+        Swal.fire({
+            title: "Uncancel Sale?",
+            text: "This will restore the stock deduction. Make sure you have enough stock!",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Yes, uncancel it!",
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    await axios.put(
+                        `${BACKEND_URL}/sells/${sellId}/uncancel`,
+                        {},
+                        {
+                            headers: {
+                                Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
+                            },
+                        }
+                    );
+
+                    Swal.fire({
+                        text: "Sale uncancelled successfully!",
+                        icon: "success",
+                    });
+
+                    // Refresh the list
+                    fetchSellHistory(currentPage, searchQuery);
+                } catch (error: any) {
+                    Swal.fire({
+                        text:
+                            error?.response?.data?.message || "Error while uncancelling sale",
                         icon: "error",
                     });
                 }
@@ -244,22 +287,25 @@ const SellHistory = () => {
 
         try {
             // Update the sale record with these new details so they persist
-            await axios.put(`${BACKEND_URL}/sells/${sellForPDF._id}`, {
-                deliveryInfo: extraData.deliveryInfo,
-                eWayBillNo: extraData.eWayBillNo,
-                eWayBillDate: extraData.eWayBillDate,
-                noOfCases: extraData.noOfCases,
-                weight: extraData.weight,
-                lrNo: extraData.lrNo,
-                lrDate: extraData.lrDate,
-                transportation: extraData.transportation,
-                note: extraData.note,
-                selectedBanks: extraData.selectedBanks
-            }, {
-                headers: {
-                    Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-                }
-            });
+            // SKIP update if cancelled, as backend forbids it
+            if (sellForPDF.status !== "CANCELLED") {
+                await axios.put(`${BACKEND_URL}/sells/${sellForPDF._id}`, {
+                    deliveryInfo: extraData.deliveryInfo,
+                    eWayBillNo: extraData.eWayBillNo,
+                    eWayBillDate: extraData.eWayBillDate,
+                    noOfCases: extraData.noOfCases,
+                    weight: extraData.weight,
+                    lrNo: extraData.lrNo,
+                    lrDate: extraData.lrDate,
+                    transportation: extraData.transportation,
+                    note: extraData.note,
+                    selectedBanks: extraData.selectedBanks
+                }, {
+                    headers: {
+                        Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
+                    }
+                });
+            }
 
             // Refresh local data so if they open it again immediately it's there
             fetchSellHistory(currentPage, searchQuery);
@@ -301,7 +347,8 @@ const SellHistory = () => {
                 discountRate: 0,
                 discountAmount: 0,
                 finalAmount: sellForPDF.netAmount || sellForPDF.finalAmount || 0,
-                paymentTerms: sellForPDF.paymentTerms || ""
+                paymentTerms: sellForPDF.paymentTerms || "",
+                status: sellForPDF.status, // Pass status for watermark
             };
 
             // Use the new pixel-optmized GST Invoice Credit format
@@ -545,17 +592,17 @@ const SellHistory = () => {
                                                 <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 whitespace-nowrap">
                                                     <div>
                                                         <div className="font-medium whitespace-nowrap">
-                                                            {sell.customerInfo.name}
+                                                            {sell.customerInfo?.name || "-"}
                                                         </div>
                                                         <div className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                                                            {sell.customerInfo.contactPerson}
+                                                            {sell.customerInfo?.contactPerson || "-"}
                                                         </div>
                                                     </div>
                                                 </TableCell>
                                                 <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 whitespace-nowrap">
                                                     <span className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 px-2 py-1 rounded-full text-xs font-medium">
-                                                        {sell.items.length} item
-                                                        {sell.items.length > 1 ? "s" : ""}
+                                                        {sell.items?.length || 0} item
+                                                        {(sell.items?.length || 0) > 1 ? "s" : ""}
                                                     </span>
                                                 </TableCell>
                                                 <TableCell className="px-4 py-2 text-xs font-semibold text-gray-900 dark:text-gray-100 border-b dark:border-gray-700 whitespace-nowrap">
@@ -570,26 +617,39 @@ const SellHistory = () => {
                                                         >
                                                             <FiEye size={16} />
                                                         </button>
-                                                        <button
-                                                            onClick={() => handleEdit(sell)}
-                                                            className="p-1 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-md transition"
-                                                            title="Edit Sale"
-                                                        >
-                                                            <FiEdit size={16} />
-                                                        </button>
+                                                        {sell.status !== "CANCELLED" && (
+                                                            <>
+                                                                <button
+                                                                    onClick={() => handleEdit(sell)}
+                                                                    className="p-1 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-md transition"
+                                                                    title="Edit Sale"
+                                                                >
+                                                                    <FiEdit size={16} />
+                                                                </button>
+                                                                <button
+                                                                    onClick={() => handleCancel(sell._id)}
+                                                                    className="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition"
+                                                                    title="Cancel Sale"
+                                                                >
+                                                                    <MdCancel size={16} />
+                                                                </button>
+                                                            </>
+                                                        )}
+                                                        {sell.status === "CANCELLED" && (
+                                                            <button
+                                                                onClick={() => handleUncancel(sell._id)}
+                                                                className="p-1 text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded-md transition"
+                                                                title="Uncancel Sale"
+                                                            >
+                                                                <MdRestore size={16} />
+                                                            </button>
+                                                        )}
                                                         <button
                                                             onClick={() => handleDownload(sell)}
                                                             className="p-1 text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-900/20 rounded-md transition"
                                                             title="Download Invoice"
                                                         >
                                                             <FiDownload size={16} />
-                                                        </button>
-                                                        <button
-                                                            onClick={() => handleDelete(sell._id)}
-                                                            className="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition"
-                                                            title="Delete Sale"
-                                                        >
-                                                            <FiTrash2 size={16} />
                                                         </button>
                                                     </div>
                                                 </TableCell>
@@ -655,6 +715,7 @@ const SellHistory = () => {
                     }}
                     availableBanks={sellForPDF.warehouseId?.bankDetails || []}
                     customerName={sellForPDF.customerInfo.name}
+                    readOnly={sellForPDF.status === "CANCELLED"}
                 />
             )}
         </>

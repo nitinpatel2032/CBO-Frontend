@@ -284,6 +284,23 @@ const styles = StyleSheet.create({
     borderTop: "1px solid #1E88E5",
     paddingTop: 5,
   },
+  watermarkContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: -1, // Ensure it's behind content or use opacity appropriately
+  },
+  watermarkText: {
+    fontSize: 100,
+    color: 'red',
+    opacity: 0.2, // Light opacity
+    transform: 'rotate(-45deg)',
+    fontWeight: 'bold',
+  },
 });
 
 const COL = {
@@ -323,6 +340,13 @@ const InvoicePDF = ({ data }: { data: PurchasePayload }) => {
   return (
     <Document>
       <Page size={[1000, 1200]} orientation="landscape" style={styles.page}>
+         {/* Watermark Overlay */}
+        {data.status === "CANCELLED" && (
+          <View style={styles.watermarkContainer}>
+            <Text style={styles.watermarkText}>CANCELLED</Text>
+          </View>
+        )}
+
         <View style={styles.main}>
           {/* Header Part */}
           <View style={styles.header}>
