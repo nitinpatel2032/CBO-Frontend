@@ -4,7 +4,7 @@ import SellInvoiceCreditPDF from "./SellInvoiceCreditPDF";
 const SellInvoicePDFPreview = () => {
     // Comprehensive dummy data matching the structure expected by SellInvoiceCreditPDF
     const dummyData = {
-        sellOrderNumber: "SO/24-25/0001",
+        sellOrderNumber: "MMH24-25/0001",
         sellDate: new Date().toISOString(),
         warehouseId: "dummy_warehouse_id",
         companyInfo: {

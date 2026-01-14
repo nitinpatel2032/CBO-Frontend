@@ -123,24 +123,6 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
 
             setMedicines(recalculatedItems);
             initializedRef.current = true;
-        } else if (initialItems && initialItems.length > 0 && initializedRef.current && JSON.stringify(initialItems) !== JSON.stringify(medicines)) {
-            // Recalculate for updates as well
-            const recalculatedItems = initialItems.map(item => {
-                const gstRate = Number(item.gstRate) || 0;
-                const sellPrice = Number(item.sellPrice) || 0;
-                const quantity = Number(item.quantity) || 0;
-                const taxableAmount = sellPrice * quantity;
-                const gstAmount = (taxableAmount * gstRate) / 100;
-                const totalPrice = taxableAmount + gstAmount;
-
-                return {
-                    ...item,
-                    gstAmount: Number(gstAmount.toFixed(2)),
-                    totalPrice: Number(totalPrice.toFixed(2))
-                };
-            });
-
-            setMedicines(recalculatedItems);
         }
     }, [initialItems]);
 
@@ -466,6 +448,7 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
             }
         }
 
+
         current[field] = value;
 
         if (field === "gstRate" || field === "sellPrice" || field === "quantity") {
@@ -475,6 +458,7 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
             const taxableAmount = sellPrice * quantity;
             const gstAmount = (taxableAmount * gstRate) / 100;
             const totalPrice = taxableAmount + gstAmount;
+            
             current.gstAmount = Number(gstAmount.toFixed(2));
             current.totalPrice = Number(totalPrice.toFixed(2));
         }

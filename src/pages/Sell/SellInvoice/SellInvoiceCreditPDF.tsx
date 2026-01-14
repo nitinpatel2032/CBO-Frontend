@@ -1,8 +1,6 @@
 import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/renderer";
 import logo from "../../../logo/logo_light.png";
 
-
-
 const formatDate = (dateInput: any) => {
     if (!dateInput || dateInput === "" || dateInput === "null" || dateInput === undefined) return "-";
     try {
@@ -19,7 +17,7 @@ const formatDate = (dateInput: any) => {
 
 const numberToWords = (num: any): string => {
     const amount = Number(num);
-    if (isNaN(amount) || amount === 0) return ":-Zero rupees only.";
+    if (isNaN(amount) || amount === 0) return " :- Zero rupees only.";
 
     const a = ['', 'One ', 'Two ', 'Three ', 'Four ', 'Five ', 'Six ', 'Seven ', 'Eight ', 'Nine ', 'Ten ', 'Eleven ', 'Twelve ', 'Thirteen ', 'Fourteen ', 'Fifteen ', 'Sixteen ', 'Seventeen ', 'Eighteen ', 'Nineteen '];
     const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
@@ -59,13 +57,13 @@ const numberToWords = (num: any): string => {
     if (fraction > 0) {
         result += " and " + inWords(fraction).trim() + " Paisa";
     }
-    return `:-${result} rupees only.`;
+    return ` :- ${result} rupees only.`;
 };
 
 const styles = StyleSheet.create({
     page: {
         padding: 10,
-        fontSize: 7,
+        fontSize: 8,
 
         backgroundColor: '#fff',
         height: '100%',
@@ -96,9 +94,9 @@ const styles = StyleSheet.create({
         borderBottom: '1px solid #000',
     },
     titleText: {
-        fontSize: 14,
+        fontSize: 13,
         fontWeight: 'bold',
-        letterSpacing: 1,
+        // letterSpacing: 1,
     },
     splitRow: {
         flexDirection: 'row',
@@ -124,7 +122,7 @@ const styles = StyleSheet.create({
         marginBottom: 2,
     },
     companyDetail: {
-        fontSize: 6.2,
+        fontSize: 7.2,
         lineHeight: 1.25,
         marginBottom: 1,
     },
@@ -137,14 +135,14 @@ const styles = StyleSheet.create({
     },
     metaLabel: {
         fontWeight: 'bold',
-        fontSize: 7.5,
+        fontSize: 8,
     },
     metaValue: {
-        fontSize: 7.5,
+        fontSize: 8,
         marginLeft: 2,
     },
     noteText: {
-        fontSize: 6.5,
+        fontSize: 7,
         marginTop: 6,
         lineHeight: 1.2,
     },
@@ -156,7 +154,7 @@ const styles = StyleSheet.create({
         marginBottom: 3,
     },
     partyAddr: {
-        fontSize: 7,
+        fontSize: 7.5,
         marginBottom: 3,
         lineHeight: 1.2,
     },
@@ -166,10 +164,10 @@ const styles = StyleSheet.create({
     },
     partyLabel: {
         fontWeight: 'bold',
-        fontSize: 7.5,
+        fontSize: 8,
     },
     partyValue: {
-        fontSize: 7.5,
+        fontSize: 8,
     },
 
     // Table Setup
@@ -181,7 +179,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     headerCell: {
-        fontSize: 7.2,
+        fontSize: 8,
         fontWeight: 'bold',
         borderRight: '1px solid #000',
         height: '100%',
@@ -198,7 +196,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     cell: {
-        fontSize: 7.2,
+        fontSize: 8,
         borderRight: '1px solid #000',
         height: '100%',
         padding: 2,
@@ -266,7 +264,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     gstCell: {
-        fontSize: 7.2,
+        fontSize: 8,
         borderRight: '1px solid #000',
         padding: 2,
         textAlign: 'center',
@@ -286,7 +284,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     countsText: {
-        fontSize: 7.5,
+        fontSize: 8.5,
         marginBottom: 2,
     },
     leftBottomBox: {
@@ -316,13 +314,13 @@ const styles = StyleSheet.create({
     },
     taxStackLabel: {
         width: '45%',
-        fontSize: 7.8,
+        fontSize: 8.5,
         paddingLeft: 6,
         fontWeight: 'bold',
     },
     taxStackVal: {
         width: '55%',
-        fontSize: 7.8,
+        fontSize: 8.5,
         textAlign: 'right',
         paddingRight: 6,
     },
@@ -333,14 +331,14 @@ const styles = StyleSheet.create({
     },
     breakdownLabel: {
         width: '50%',
-        fontSize: 7.5,
+        fontSize: 8.5,
         paddingLeft: 6,
         height: '100%',
         paddingTop: 3,
     },
     breakdownVal: {
         width: '50%',
-        fontSize: 7.5,
+        fontSize: 8.5,
         textAlign: 'right',
         paddingRight: 6,
     },
@@ -461,7 +459,7 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                                         <Text style={styles.metaLabel}>Transport :- </Text><Text style={styles.metaValue}>{data.transportation}</Text>
                                     </View>
                                     <View style={styles.metaLine}>
-                                        <View style={{width: '60%', flexDirection: 'row'}}><Text style={styles.metaLabel}>Issue Date & Time :- </Text><Text style={styles.metaValue}>{formatDate(data.sellDate)} & {new Date(data.sellDate).toLocaleTimeString()}</Text></View>
+                                        <View style={{width: '60%', flexDirection: 'row'}}><Text style={styles.metaLabel}>Issue Date & Time :- </Text><Text style={styles.metaValue}>{formatDate(data.sellDate)} & {new Date(data.sellDate).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}</Text></View>
                                         <View style={{width: '40%', flexDirection: 'row'}}><Text style={styles.metaLabel}>Delivery :- </Text><Text style={styles.metaValue}>-</Text></View>
                                     </View>
                                     <View style={styles.metaLine}>
@@ -482,7 +480,7 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                                         <Text style={styles.partyLabel}>Phone: </Text><Text style={styles.partyValue}>{data.customerInfo.phone}</Text>
                                     </View>
                                     <View style={styles.partyRow}>
-                                        <Text style={styles.partyLabel}>Delivery Address: </Text>
+                                        <Text style={styles.partyLabel}>Delivery Att: </Text>
                                         <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap' }}>
                                             <Text style={styles.partyValue}>{data.deliveryInfo?.address || data.customerInfo.address}</Text>
                                         </View>
@@ -498,10 +496,10 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                         <Text style={[styles.headerCell, styles.colHSN]}>HSN</Text>
                         <Text style={[styles.headerCell, styles.colProd]}>Product Name</Text>
                         <Text style={[styles.headerCell, styles.colPack]}>Pack Size</Text>
-                        <Text style={[styles.headerCell, styles.colQty]}>Qty</Text>
+                        <Text style={[styles.headerCell, styles.colQty]}>Qty.</Text>
                         <Text style={[styles.headerCell, styles.colFree]}>Free</Text>
                         <Text style={[styles.headerCell, styles.colBatch]}>Batch</Text>
-                        <Text style={[styles.headerCell, styles.colMfg]}>Mfg</Text>
+                        <Text style={[styles.headerCell, styles.colMfg]}>Mfg.</Text>
                         <Text style={[styles.headerCell, styles.colExp]}>Exp.</Text>
                         <Text style={[styles.headerCell, styles.colMRP]}>MRP</Text>
                         <Text style={[styles.headerCell, styles.colRate]}>Rate</Text>
@@ -515,12 +513,12 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                     {/* Item Container for Flex Growth */}
                     <View style={styles.itemsContainer}>
                         {items.map((item: any, i: number) => {
-                            const mfg = item.manufacturingDate ? formatDate(item.manufacturingDate).split('-').slice(1).join('/') : "-";
-                            const exp = item.expiryDate ? formatDate(item.expiryDate).split('-').slice(1).join('/') : "-";
+                            const mfg = item.manufacturingDate ? formatDate(item.manufacturingDate).split('-').slice(1).map((p, i) => i === 1 ? p.slice(-2) : p).join('/') : "-";
+                            const exp = item.expiryDate ? formatDate(item.expiryDate).split('-').slice(1).map((p, i) => i === 1 ? p.slice(-2) : p).join('/') : "-";
                             return (
                                 <View key={i} style={styles.row}>
                                     <Text style={[styles.cell, styles.colSN, styles.textCenter]}>{i + 1}</Text>
-                                    <Text style={[styles.cell, styles.colHSN, styles.textCenter]}>{item.hsn || "-"}</Text>
+                                    <Text style={[styles.cell, styles.colHSN, styles.textCenter, styles.boldText]}>{item.hsn || "-"}</Text>
                                     <Text style={[styles.cell, styles.colProd]}>{item.name} ({item.category})</Text>
                                     <Text style={[styles.cell, styles.colPack, styles.textCenter]}>{item.packSize}</Text>
                                     <Text style={[styles.cell, styles.colQty, styles.textCenter]}>{item.quantity}</Text>
@@ -528,13 +526,13 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                                     <Text style={[styles.cell, styles.colBatch, styles.textCenter]}>{item.batchNumber}</Text>
                                     <Text style={[styles.cell, styles.colMfg, styles.textCenter]}>{mfg}</Text>
                                     <Text style={[styles.cell, styles.colExp, styles.textCenter]}>{exp}</Text>
-                                    <Text style={[styles.cell, styles.colMRP, styles.textRight]}>{Number(item.mrp || 0).toFixed(2)}</Text>
-                                    <Text style={[styles.cell, styles.colRate, styles.textRight]}>{Number(item.sellPrice || 0).toFixed(2)}</Text>
+                                    <Text style={[styles.cell, styles.colMRP, styles.textCenter]}>{Number(item.mrp || 0).toFixed(2)}</Text>
+                                    <Text style={[styles.cell, styles.colRate, styles.textCenter]}>{Number(item.sellPrice || 0).toFixed(2)}</Text>
                                     <Text style={[styles.cell, styles.colDis, styles.textCenter]}>0</Text>
                                     <Text style={[styles.cell, styles.colSGST, styles.textCenter]}>{(Number(item.gstRate || 0)/2).toFixed(1)}</Text>
                                     <Text style={[styles.cell, styles.colCGST, styles.textCenter]}>{(Number(item.gstRate || 0)/2).toFixed(1)}</Text>
-                                    <Text style={[styles.cell, styles.colVal, styles.textRight]}>{(Number(item.quantity)*Number(item.sellPrice)).toFixed(2)}</Text>
-                                    <Text style={[styles.cell, styles.colNet, styles.textRight, styles.lastCell]}>{Number(item.totalPrice || 0).toFixed(2)}</Text>
+                                    <Text style={[styles.cell, styles.colVal, styles.textCenter]}>{(Number(item.gstAmount || 0)).toFixed(2)}</Text>
+                                    <Text style={[styles.cell, styles.colNet, styles.textCenter, styles.lastCell]}>{Number(item.totalPrice || 0).toFixed(2)}</Text>
                                 </View>
                             );
                         })}
@@ -564,12 +562,12 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                         <View style={styles.footerBody}>
                             <View style={styles.footerLeftCol}>
                                 <View style={styles.gstHeader}>
-                                    <Text style={[styles.gstCell, styles.gstCellCLASS]}>CLASS</Text>
-                                    <Text style={[styles.gstCell, styles.gstCellSUB]}>SUB TOTAL</Text>
-                                    <Text style={[styles.gstCell, styles.gstCellSCH]}>SCHEME</Text>
-                                    <Text style={[styles.gstCell, styles.gstCellDIS]}>DISCOUNT</Text>
-                                    <Text style={[styles.gstCell, styles.gstCellSGST]}>SGST</Text>
-                                    <Text style={[styles.gstCell, styles.gstCellCGST]}>CGST</Text>
+                                    <Text style={[styles.gstCell, styles.gstCellCLASS, styles.boldText]}>CLASS</Text>
+                                    <Text style={[styles.gstCell, styles.gstCellSUB, styles.boldText]}>SUB TOTAL</Text>
+                                    <Text style={[styles.gstCell, styles.gstCellSCH, styles.boldText]}>SCHEME</Text>
+                                    <Text style={[styles.gstCell, styles.gstCellDIS, styles.boldText]}>DISCOUNT</Text>
+                                    <Text style={[styles.gstCell, styles.gstCellSGST, styles.boldText]}>SGST</Text>
+                                    <Text style={[styles.gstCell, styles.gstCellCGST, styles.boldText]}>CGST</Text>
                                     <View style={styles.gstCellEMPTY}></View>
                                 </View>
                                 {gstClasses.map((cls, i) => (
@@ -600,15 +598,15 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                                 </View>
                                 <View style={styles.leftBottomBox}>
                                     <Text style={[styles.boldText, {marginBottom: 2}]}>BANK DETAILS</Text>
-                                    <Text style={{fontSize: 7.2}}>Beneficiary: {(data.selectedBanks && data.selectedBanks.length > 0 && data.selectedBanks[0].beneficiary) ? data.selectedBanks[0].beneficiary : "-"}</Text>
-                                    <Text style={{fontSize: 7.2}}>Account No: {(data.selectedBanks && data.selectedBanks.length > 0 && data.selectedBanks[0].accountNo) ? data.selectedBanks[0].accountNo : "-"}    IFSC: {(data.selectedBanks && data.selectedBanks.length > 0 && data.selectedBanks[0].ifsc) ? data.selectedBanks[0].ifsc : "-"}    Branch: {(data.selectedBanks && data.selectedBanks.length > 0 && data.selectedBanks[0].branch) ? data.selectedBanks[0].branch : "-"}</Text>
+                                    <Text style={{fontSize: 8}}>Beneficiary: {(data.selectedBanks && data.selectedBanks.length > 0 && data.selectedBanks[0].beneficiary) ? data.selectedBanks[0].beneficiary : "-"}</Text>
+                                    <Text style={{fontSize: 8}}>Account No: {(data.selectedBanks && data.selectedBanks.length > 0 && data.selectedBanks[0].accountNo) ? data.selectedBanks[0].accountNo : "-"}    IFSC: {(data.selectedBanks && data.selectedBanks.length > 0 && data.selectedBanks[0].ifsc) ? data.selectedBanks[0].ifsc : "-"}    Branch: {(data.selectedBanks && data.selectedBanks.length > 0 && data.selectedBanks[0].branch) ? data.selectedBanks[0].branch : "-"}</Text>
                                 </View>
                                 <View style={styles.termsSignatoryRow}>
                                     <View style={styles.termsBox}>
                                         <Text style={[styles.boldText, {marginBottom: 3, fontSize: 8}]}>TERMS & CONDITIONS</Text>
-                                        <Text style={{fontSize: 6.8, marginBottom: 1.5}}>Goods once sold will not be taken back or exchanged.</Text>
-                                        <Text style={{fontSize: 6.8, marginBottom: 1.5}}>Bills not paid due date will attract 24% interest.</Text>
-                                        <Text style={{fontSize: 6.8}}>All disputes subject to Jurisdication only.</Text>
+                                        <Text style={{fontSize: 7.2, marginBottom: 1.5}}>Goods once sold will not be taken back or exchanged.</Text>
+                                        <Text style={{fontSize: 7.2, marginBottom: 1.5}}>Bills not paid due date will attract 24% interest.</Text>
+                                        <Text style={{fontSize: 7.2}}>All disputes subject to Jurisdication only.</Text>
                                     </View>
                                     <View style={styles.signatoryBox}>
                                         <Text style={{fontSize: 7.5, marginBottom: 20}}>FOR MANMED HEALTH PVT.LTD.</Text>
@@ -649,7 +647,7 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                             </View>
                         </View>
                         <View style={styles.finalRow}>
-                            <Text style={{fontSize: 6.5, lineHeight: 1.2}}>I/We(vendor) have to read and understood aforesaid and overleaf terms and conditions and have accepted the Invoice order on the side terms and conditions.</Text>
+                            <Text style={{fontSize: 6.8, lineHeight: 1.2}}>I/We(vendor) have to read and understood aforesaid and overleaf terms and conditions and have accepted the Invoice order on the side terms and conditions.</Text>
                         </View>
                     </View>
                 </View>
