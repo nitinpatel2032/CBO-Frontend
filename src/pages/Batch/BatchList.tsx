@@ -29,10 +29,22 @@ interface Batch {
 const BatchList = () => {
     const [batches, setBatches] = useState<Batch[]>([]);
     const [loading, setLoading] = useState(false);
-    const [filter, setFilter] = useState({
-        warehouseId: "",
-        search: "",
-        type: "all" // all, expiring, lowStock, expired
+    const [filter, setFilter] = useState(() => {
+        let defaultWh = "";
+        try {
+            const cookie = Cookies.get("CBO-AssignedWarehouse");
+            if (cookie) {
+                const wh = JSON.parse(cookie);
+                if (wh && wh._id) defaultWh = wh._id;
+            }
+        } catch (e) {
+            console.error(e);
+        }
+        return {
+            warehouseId: defaultWh,
+            search: "",
+            type: "all"
+        };
     });
     const [pagination, setPagination] = useState({
         page: 1,
@@ -44,7 +56,7 @@ const BatchList = () => {
     const [editModalOpen, setEditModalOpen] = useState(false);
     const [selectedBatch, setSelectedBatch] = useState<Batch | null>(null);
 
-    const { hasPermission } = usePermission();
+    const { hasPermission, role } = usePermission();
 
     useEffect(() => {
         fetchWarehouses();
@@ -178,6 +190,7 @@ const BatchList = () => {
                 {/* Filters */}
                 <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border border-gray-200 dark:border-gray-700">
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        {role === "SUPER_ADMIN" && (
                         <div>
                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Warehouse</label>
                             <select
@@ -191,6 +204,7 @@ const BatchList = () => {
                                 ))}
                             </select>
                         </div>
+                        )}
                         <div>
                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">View Type</label>
                             <select

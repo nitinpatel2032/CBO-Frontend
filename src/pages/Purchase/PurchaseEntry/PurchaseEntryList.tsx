@@ -26,7 +26,7 @@ import { formatMonthYear } from "../../../helper/dateUtils";
 
 /* ---------- Icons ---------- */
 import { FiEye, FiPlus, FiEdit } from "react-icons/fi";
-import { RiResetLeftFill } from "react-icons/ri";
+import { MdDelete } from "react-icons/md";
 
 /* ---------- Interfaces ---------- */
 interface PurchaseItem {
@@ -397,17 +397,17 @@ const PurchaseEntryList = () => {
                                                                     <FiEdit size={16} />
                                                                 </button>
 
-                                                                {/* Undo Entry Button */}
+                                                                {/* Delete Entry Button */}
                                                                 <button
                                                                     onClick={() => {
                                                                         Swal.fire({
-                                                                            title: "Undo Entry?",
-                                                                            text: "This will revert the stock and delete this entry. You can enter details again.",
+                                                                            title: "Delete Entry?",
+                                                                            text: "This will revert the stock and delete this entry. PO status will be reset to Pending.",
                                                                             icon: "warning",
                                                                             showCancelButton: true,
                                                                             confirmButtonColor: "#d33",
                                                                             cancelButtonColor: "#3085d6",
-                                                                            confirmButtonText: "Yes, Undo it!"
+                                                                            confirmButtonText: "Yes, Delete it!"
                                                                         }).then(async (result) => {
                                                                             if (result.isConfirmed) {
                                                                                 try {
@@ -415,11 +415,11 @@ const PurchaseEntryList = () => {
                                                                                     await axios.delete(`${BACKEND_URL}/purchases/${purchase._id}/entry`, {
                                                                                         headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` }
                                                                                     });
-                                                                                    Swal.fire("Reverted!", "Purchase entry has been reverted.", "success");
+                                                                                    Swal.fire("Deleted!", "Purchase entry has been deleted.", "success");
                                                                                     fetchPurchaseHistory(currentPage);
                                                                                     fetchPendingPOs();
                                                                                 } catch (err: any) {
-                                                                                    Swal.fire("Error", err?.response?.data?.message || "Failed to revert entry", "error");
+                                                                                    Swal.fire("Error", err?.response?.data?.message || "Failed to delete entry", "error");
                                                                                 } finally {
                                                                                     setLoading(false);
                                                                                 }
@@ -427,9 +427,9 @@ const PurchaseEntryList = () => {
                                                                         });
                                                                     }}
                                                                     className="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition"
-                                                                    title="Undo / Revert Entry"
+                                                                    title="Delete Entry"
                                                                 >
-                                                                    <RiResetLeftFill size={16} />
+                                                                    <MdDelete size={18} />
                                                                 </button>
                                                             </>
                                                         )}

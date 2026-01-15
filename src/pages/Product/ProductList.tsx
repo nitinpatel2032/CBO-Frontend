@@ -9,6 +9,9 @@ import Toast from "../../components/common/Toast";
 import { useCrud } from "../../hooks/useCrud";
 import { usePermission } from "../../context/PermissionContext";
 import { sampleProduct } from "../../data/sampleData"; // DEV ONLY
+import Cookies from "js-cookie";
+import axios from "axios";
+import { BACKEND_URL } from "../../helper/BaseUrl";
 
 // Composition is now a single string field
 
@@ -28,6 +31,33 @@ interface Product {
 export default function ProductList() {
     const [showForm, setShowForm] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
+
+    // Warehouse Filter State
+    const [warehouseFilter, setWarehouseFilter] = useState(() => {
+        let defaultWh = "all"; 
+        try {
+            const cookie = Cookies.get("CBO-AssignedWarehouse");
+            if (cookie) {
+                const wh = JSON.parse(cookie);
+                if (wh && wh._id) defaultWh = wh._id;
+            }
+        } catch (e) { console.error(e); }
+        return defaultWh;
+    });
+    const [warehouses, setWarehouses] = useState<{ _id: string; name: string }[]>([]);
+
+    useEffect(() => {
+        const fetchWarehouses = async () => {
+             try {
+                 const res = await axios.get(`${BACKEND_URL}/warehouses?active=true`, {
+                     headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` }
+                 });
+                 setWarehouses(res.data.data);
+             } catch (error) { console.error(error); }
+         };
+         fetchWarehouses();
+    }, []);
+
     const [formData, setFormData] = useState({
         brandName: "",
         category: "",
@@ -70,11 +100,12 @@ export default function ProductList() {
 
     const { data, loading, fetchAll, create, update, remove } = useCrud<Product>({
         endpoint: "products",
+        queryParams: { warehouseId: warehouseFilter },
         onSuccess: (message) => showToast(message, "success"),
         onError: (error) => showToast(error, "error")
     });
 
-    const { hasPermission } = usePermission();
+    const { hasPermission, role } = usePermission();
 
     useEffect(() => {
         fetchAll();
@@ -216,7 +247,20 @@ export default function ProductList() {
                             Manage product catalog and inventory
                         </p>
                     </div>
-                    <div className="flex gap-2 flex-wrap">
+                    <div className="flex gap-2 flex-wrap items-center">
+                        {role === "SUPER_ADMIN" && (
+                        <select
+                            className="rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-1.5 text-xs sm:text-sm focus:border-blue-500 focus:outline-none dark:text-white"
+                            value={warehouseFilter}
+                            onChange={(e) => setWarehouseFilter(e.target.value)}
+                        >
+                            <option value="all">All Warehouses</option>
+                            {warehouses.map(w => (
+                                <option key={w._id} value={w._id}>{w.name}</option>
+                            ))}
+                        </select>
+                        )}
+
                         {hasPermission("product.create") && (
                             <button
                                 onClick={() => setShowForm(true)}

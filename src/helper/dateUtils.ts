@@ -5,6 +5,12 @@
  */
 export const formatMonthYear = (date: string | Date | undefined | null): string => {
   if (!date) return "-";
+  
+  if (typeof date === 'string' && /^\d{4}-\d{2}$/.test(date)) {
+      const [y, m] = date.split('-');
+      return `${m}/${y}`;
+  }
+
   const d = new Date(date);
   if (isNaN(d.getTime())) return "-";
   

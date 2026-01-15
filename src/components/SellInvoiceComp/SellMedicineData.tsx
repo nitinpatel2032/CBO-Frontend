@@ -244,6 +244,7 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
             if (!warehouseId) {
                 setAllProducts([]);
                 setMedicineDetails([]);
+                setMedicineDetailsError("Please select a warehouse to search products");
                 return;
             }
 

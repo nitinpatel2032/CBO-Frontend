@@ -21,7 +21,7 @@ import { BACKEND_URL } from "../../../helper/BaseUrl";
 
 /* ---------- Icons ---------- */
 import { FiEdit, FiEye, FiDownload } from "react-icons/fi";
-import { MdCancel, MdRestore } from "react-icons/md";
+import { MdDelete } from "react-icons/md";
 import { pdf } from "@react-pdf/renderer";
 import SellInvoiceCreditPDF from "../SellInvoice/SellInvoiceCreditPDF";
 import SearchableSelect, { SearchableSelectOption } from "../../../components/common/SearchableSelect";
@@ -188,22 +188,23 @@ const SellHistory = () => {
         }
     };
 
-    /* ---------- Cancel Sell ---------- */
-    const handleCancel = async (sellId: string) => {
+
+
+    /* ---------- Delete Sell ---------- */
+    const handleDelete = async (sellId: string) => {
         Swal.fire({
-            title: "Cancel Sale?",
-            text: "This will reverse the stock. You won't be able to revert this!",
+            title: "Delete Sale?",
+            text: "This will reverse the stock and permanently delete this sale record. You cannot undo this!",
             icon: "warning",
             showCancelButton: true,
             confirmButtonColor: "#d33",
             cancelButtonColor: "#3085d6",
-            confirmButtonText: "Yes, cancel it!",
+            confirmButtonText: "Yes, delete it!",
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {
-                    await axios.put(
-                        `${BACKEND_URL}/sells/${sellId}/cancel`,
-                        {},
+                    await axios.delete(
+                        `${BACKEND_URL}/sells/${sellId}`,
                         {
                             headers: {
                                 Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
@@ -212,7 +213,7 @@ const SellHistory = () => {
                     );
 
                     Swal.fire({
-                        text: "Sale cancelled successfully!",
+                        text: "Sale deleted successfully!",
                         icon: "success",
                     });
 
@@ -221,7 +222,7 @@ const SellHistory = () => {
                 } catch (error: any) {
                     Swal.fire({
                         text:
-                            error?.response?.data?.message || "Error while cancelling sale",
+                            error?.response?.data?.message || "Error while deleting sale",
                         icon: "error",
                     });
                 }
@@ -229,46 +230,7 @@ const SellHistory = () => {
         });
     };
 
-    /* ---------- Uncancel Sell ---------- */
-    const handleUncancel = async (sellId: string) => {
-        Swal.fire({
-            title: "Uncancel Sale?",
-            text: "This will restore the stock deduction. Make sure you have enough stock!",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonColor: "#3085d6",
-            cancelButtonColor: "#d33",
-            confirmButtonText: "Yes, uncancel it!",
-        }).then(async (result) => {
-            if (result.isConfirmed) {
-                try {
-                    await axios.put(
-                        `${BACKEND_URL}/sells/${sellId}/uncancel`,
-                        {},
-                        {
-                            headers: {
-                                Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-                            },
-                        }
-                    );
 
-                    Swal.fire({
-                        text: "Sale uncancelled successfully!",
-                        icon: "success",
-                    });
-
-                    // Refresh the list
-                    fetchSellHistory(currentPage, searchQuery);
-                } catch (error: any) {
-                    Swal.fire({
-                        text:
-                            error?.response?.data?.message || "Error while uncancelling sale",
-                        icon: "error",
-                    });
-                }
-            }
-        });
-    };
 
     /* ---------- Handle Edit ---------- */
     const handleEdit = (sell: Sell) => {
@@ -626,24 +588,15 @@ const SellHistory = () => {
                                                                 >
                                                                     <FiEdit size={16} />
                                                                 </button>
-                                                                <button
-                                                                    onClick={() => handleCancel(sell._id)}
-                                                                    className="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition"
-                                                                    title="Cancel Sale"
-                                                                >
-                                                                    <MdCancel size={16} />
-                                                                </button>
-                                                            </>
-                                                        )}
-                                                        {sell.status === "CANCELLED" && (
-                                                            <button
-                                                                onClick={() => handleUncancel(sell._id)}
-                                                                className="p-1 text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded-md transition"
-                                                                title="Uncancel Sale"
-                                                            >
-                                                                <MdRestore size={16} />
-                                                            </button>
-                                                        )}
+                                                        <button
+                                                            onClick={() => handleDelete(sell._id)}
+                                                            className="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition"
+                                                            title="Delete Sale"
+                                                        >
+                                                            <MdDelete size={16} />
+                                                        </button>
+                                                    </>
+                                                )}
                                                         <button
                                                             onClick={() => handleDownload(sell)}
                                                             className="p-1 text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-900/20 rounded-md transition"

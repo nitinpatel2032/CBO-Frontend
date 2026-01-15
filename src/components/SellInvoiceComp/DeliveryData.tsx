@@ -71,10 +71,19 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, customerData }: Props,
                 phone: customerData.phone || "",
                 address: customerData.address || "",
             };
-            setDeliveryInfo(updated);
-            onUpdate(updated);
+
+            // Prevent infinite loop: Only update if data is actually different
+            if (
+                updated.contactPerson !== deliveryInfo.contactPerson ||
+                updated.email !== deliveryInfo.email ||
+                updated.phone !== deliveryInfo.phone ||
+                updated.address !== deliveryInfo.address
+            ) {
+                setDeliveryInfo(updated);
+                onUpdate(updated);
+            }
         }
-    }, [isSameAsCustomer, customerData]);
+    }, [isSameAsCustomer, customerData, deliveryInfo]);
 
     /* ---------- Handlers ---------- */
     const handleChange = (

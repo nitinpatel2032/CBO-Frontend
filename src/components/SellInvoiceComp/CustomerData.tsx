@@ -389,7 +389,7 @@ const CustomerData = forwardRef(({ onUpdate, initialData }: Props, ref) => {
 
         setCustomerInfo(mappedData);
         onUpdate(mappedData);
-        setCustomerDetails([]);
+        setCustomerDetails(allCustomers);
         setSearchCustomer("");
         setShowDropdown(false);
         setCustomerInfoError({

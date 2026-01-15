@@ -4,6 +4,7 @@ import Label from '../../components/form/Label';
 import Input from '../../components/form/input/InputField';
 import axios from 'axios';
 import { BACKEND_URL } from '../../helper/BaseUrl';
+import { formatMonthYear, autoFormatMonthYear, parseMonthYear } from '../../helper/dateUtils';
 import Cookies from 'js-cookie';
 import Swal from 'sweetalert2';
 
@@ -34,20 +35,29 @@ const BatchEditModal: React.FC<BatchEditModalProps> = ({ batch, isOpen, onClose,
 
     useEffect(() => {
         if (batch) {
+            const mfgDate = batch.manufacturingDate ? formatMonthYear(batch.manufacturingDate) : '';
+            const expDate = batch.expiryDate ? formatMonthYear(batch.expiryDate) : '';
+
             setFormData({
                 quantityAvailable: batch.quantityAvailable,
                 itemCode: batch.itemCode || '',
-                manufacturingDate: batch.manufacturingDate ? new Date(batch.manufacturingDate).toISOString().split('T')[0] : '',
-                expiryDate: batch.expiryDate ? new Date(batch.expiryDate).toISOString().split('T')[0] : ''
+                manufacturingDate: mfgDate === '-' ? '' : mfgDate,
+                expiryDate: expDate === '-' ? '' : expDate
             });
         }
     }, [batch]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
+        let formattedValue = value;
+
+        if (name === 'manufacturingDate' || name === 'expiryDate') {
+            formattedValue = autoFormatMonthYear(value);
+        }
+
         setFormData(prev => ({
             ...prev,
-            [name]: value
+            [name]: formattedValue
         }));
     };
 
@@ -57,11 +67,18 @@ const BatchEditModal: React.FC<BatchEditModalProps> = ({ batch, isOpen, onClose,
 
         setLoading(true);
         try {
+            const formatToLocalISODate = (date: Date | null) => {
+                if (!date) return null;
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                return `${year}-${month}`;
+            };
+
             await axios.patch(`${BACKEND_URL}/batches/${batch._id}`, {
                 quantityAvailable: Number(formData.quantityAvailable),
                 itemCode: formData.itemCode,
-                manufacturingDate: formData.manufacturingDate,
-                expiryDate: formData.expiryDate
+                manufacturingDate: formatToLocalISODate(parseMonthYear(formData.manufacturingDate)),
+                expiryDate: formatToLocalISODate(parseMonthYear(formData.expiryDate))
             }, {
                 headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` }
             });
@@ -84,6 +101,7 @@ const BatchEditModal: React.FC<BatchEditModalProps> = ({ batch, isOpen, onClose,
             onClose={onClose}
             title={`Edit Batch: ${batch.batchNo}`}
             size="md"
+            headerColor="blue"
             footer={
                 <>
                     <Button variant="secondary" onClick={onClose}>Cancel</Button>
@@ -102,6 +120,7 @@ const BatchEditModal: React.FC<BatchEditModalProps> = ({ batch, isOpen, onClose,
                         value={formData.quantityAvailable}
                         onChange={handleChange}
                         min="0"
+                        className="px-3 py-2 text-sm rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500"
                     />
                 </div>
                 <div>
@@ -111,6 +130,7 @@ const BatchEditModal: React.FC<BatchEditModalProps> = ({ batch, isOpen, onClose,
                         value={formData.itemCode}
                         onChange={handleChange}
                         placeholder="Enter Item Code"
+                        className="px-3 py-2 text-sm rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500"
                     />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
@@ -118,18 +138,24 @@ const BatchEditModal: React.FC<BatchEditModalProps> = ({ batch, isOpen, onClose,
                         <Label>Manufacturing Date</Label>
                         <Input
                             name="manufacturingDate"
-                            type="date"
+                            type="text"
+                            placeholder="MM/YYYY"
+                            maxLength={7}
                             value={formData.manufacturingDate}
                             onChange={handleChange}
+                            className="px-3 py-2 text-sm rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500"
                         />
                     </div>
                     <div>
                         <Label>Expiry Date</Label>
                         <Input
                             name="expiryDate"
-                            type="date"
+                            type="text"
+                            placeholder="MM/YYYY"
+                            maxLength={7}
                             value={formData.expiryDate}
                             onChange={handleChange}
+                            className="px-3 py-2 text-sm rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500"
                         />
                     </div>
                 </div>

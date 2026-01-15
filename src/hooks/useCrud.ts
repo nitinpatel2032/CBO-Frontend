@@ -5,12 +5,13 @@ import { BACKEND_URL } from "../helper/BaseUrl";
 
 interface UseCrudOptions {
   endpoint: string;
+  queryParams?: Record<string, any>;
   onSuccess?: (message: string) => void;
   onError?: (error: string) => void;
 }
 
 export function useCrud<T extends { _id: string }>(options: UseCrudOptions) {
-  const { endpoint, onSuccess, onError } = options;
+  const { endpoint, queryParams, onSuccess, onError } = options;
   const [data, setData] = useState<T[]>([]);
   const [loading, setLoading] = useState(false);
   const [pagination, setPagination] = useState({
@@ -25,8 +26,9 @@ export function useCrud<T extends { _id: string }>(options: UseCrudOptions) {
       try {
         setLoading(true);
         const token = Cookies.get("CBO-Token");
+        const mergedParams = { ...queryParams, ...params };
         const response = await axios.get(`${BACKEND_URL}/${endpoint}`, {
-          params,
+          params: mergedParams,
           headers: { Authorization: `Bearer ${token}` },
         });
         setData(response.data.data);
@@ -41,7 +43,7 @@ export function useCrud<T extends { _id: string }>(options: UseCrudOptions) {
         setLoading(false);
       }
     },
-    [endpoint, onError]
+    [endpoint, queryParams, onError]
   );
 
   const fetchOne = useCallback(

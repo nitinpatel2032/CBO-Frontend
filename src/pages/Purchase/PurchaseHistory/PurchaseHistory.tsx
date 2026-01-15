@@ -24,7 +24,7 @@ import PurchaseModal from "../../../components/PurchaseInvoiceComp/PurchaseModal
 
 /* ---------- Icons ---------- */
 import { FiEdit, FiEye, FiDownload } from "react-icons/fi";
-import { MdCancel, MdRestore } from "react-icons/md";
+import { MdDelete } from "react-icons/md";
 import { pdf } from "@react-pdf/renderer";
 import InvoicePDF from "../PurchaseInvoice/InvoicePDF";
 
@@ -146,22 +146,23 @@ const PurchaseHistory = () => {
         }
     };
 
-    /* ---------- Cancel Purchase ---------- */
+
+
+    /* ---------- Delete Purchase ---------- */
     const handleDelete = async (purchaseId: string) => {
         Swal.fire({
-            title: "Cancel Purchase?",
-            text: "This will reverse the stock. You won't be able to revert this!",
+            title: "Delete Purchase?",
+            text: "This will permanently remove the purchase order. You cannot undo this.",
             icon: "warning",
             showCancelButton: true,
             confirmButtonColor: "#d33",
             cancelButtonColor: "#3085d6",
-            confirmButtonText: "Yes, cancel it!",
+            confirmButtonText: "Yes, delete it!",
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {
-                    await axios.put(
-                        `${BACKEND_URL}/purchases/${purchaseId}/cancel`,
-                        {},
+                    await axios.delete(
+                        `${BACKEND_URL}/purchases/${purchaseId}`,
                         {
                             headers: {
                                 Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
@@ -170,7 +171,7 @@ const PurchaseHistory = () => {
                     );
 
                     Swal.fire({
-                        text: "Purchase cancelled successfully!",
+                        text: "Purchase deleted successfully!",
                         icon: "success",
                     });
 
@@ -179,48 +180,7 @@ const PurchaseHistory = () => {
                 } catch (error: any) {
                     Swal.fire({
                         text:
-                            error?.response?.data?.message || "Error while cancelling purchase",
-                        icon: "error",
-                    });
-                }
-            }
-        });
-    };
-
-    /* ---------- Uncancel Purchase ---------- */
-    const handleUncancel = async (purchaseId: string) => {
-        Swal.fire({
-            title: "Uncancel Purchase?",
-            text: "This will revert the status to Pending. You can then edit or process it.",
-            icon: "question",
-            showCancelButton: true,
-            confirmButtonColor: "#3085d6",
-            cancelButtonColor: "#d33",
-            confirmButtonText: "Yes, uncancel it!",
-        }).then(async (result) => {
-            if (result.isConfirmed) {
-                try {
-                    await axios.put(
-                        `${BACKEND_URL}/purchases/${purchaseId}/uncancel`,
-                        {},
-                        {
-                            headers: {
-                                Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-                            },
-                        }
-                    );
-
-                    Swal.fire({
-                        text: "Purchase uncanceled successfully!",
-                        icon: "success",
-                    });
-
-                    // Refresh the list
-                    fetchPurchaseHistory(currentPage);
-                } catch (error: any) {
-                    Swal.fire({
-                        text:
-                            error?.response?.data?.message || "Error while uncanceling purchase",
+                            error?.response?.data?.message || "Error while deleting purchase",
                         icon: "error",
                     });
                 }
@@ -512,7 +472,7 @@ const PurchaseHistory = () => {
                                                             <FiEye size={16} />
                                                         </button>
 
-                                                                                    {purchase.status !== "COMPLETED" && purchase.status !== "CANCELLED" && (
+                                                                                    {purchase.status !== "COMPLETED" && (     
                                                             <>
                                                                 <button
                                                                     onClick={() => handleEdit(purchase)}
@@ -521,23 +481,17 @@ const PurchaseHistory = () => {
                                                                 >
                                                                     <FiEdit size={16} />
                                                                 </button>
-                                                                <button
-                                                                    onClick={() => handleDelete(purchase._id)}
-                                                                    className="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition"
-                                                                    title="Cancel Purchase"
-                                                                >
-                                                                    <MdCancel size={18} />
-                                                                </button>
+                                                                {/* Show Delete only if Pending */}
+                                                                {purchase.status === "PENDING" && (
+                                                                     <button
+                                                                        onClick={() => handleDelete(purchase._id)}
+                                                                        className="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition"
+                                                                        title="Delete Purchase"
+                                                                    >
+                                                                        <MdDelete size={18} />
+                                                                    </button>
+                                                                )}
                                                             </>
-                                                        )}
-                                                        {purchase.status === "CANCELLED" && (
-                                                            <button
-                                                                onClick={() => handleUncancel(purchase._id)}
-                                                                className="p-1 text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/20 rounded-md transition"
-                                                                title="Uncancel Purchase"
-                                                            >
-                                                                <MdRestore size={18} />
-                                                            </button>
                                                         )}
                                                     </div>
                                                 </TableCell>

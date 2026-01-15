@@ -101,12 +101,41 @@ const PurchaseInvoice = () => {
           const supplier = purchaseData.supplierId;
           const warehouse = purchaseData.warehouseId;
 
+          // Helper to safely format date to YYYY-MM-DD (for input type="date")
+          const safeDateString = (dateVal: any) => {
+            if (!dateVal) return "";
+            try {
+              const d = new Date(dateVal);
+              if (isNaN(d.getTime())) return ""; // Invalid Date
+              return d.toISOString().split("T")[0];
+            } catch (e) {
+              return "";
+            }
+          };
+
+          // Helper to format date to MM/YYYY (for text inputs)
+          const formatToMMYYYY = (dateVal: any) => {
+            if (!dateVal) return "";
+            // If already MM/YYYY, return as is
+            if (typeof dateVal === 'string' && /^\d{2}\/\d{4}$/.test(dateVal)) return dateVal;
+            
+            try {
+              const d = new Date(dateVal);
+              if (isNaN(d.getTime())) return "";
+              const month = (d.getMonth() + 1).toString().padStart(2, '0');
+              const year = d.getFullYear();
+              return `${month}/${year}`;
+            } catch (e) {
+              return "";
+            }
+          };
+
           setPayload({
             purchaseOrderNumber: purchaseData.invoiceNo || "",
             purchaseEntryNo: purchaseData.purchaseEntryNo || "",
             paymentTerms: purchaseData.paymentTerms || "",
             type: "purchase",
-            purchaseDate: new Date(purchaseData.invoiceDate),
+            purchaseDate: purchaseData.invoiceDate ? new Date(purchaseData.invoiceDate) : new Date(),
             supplierId: supplier?._id || "",
             warehouseId: warehouse?._id || "",
             supplierInfo: {
@@ -144,32 +173,33 @@ const PurchaseInvoice = () => {
           // Set loaded items separately
           setLoadedItems((purchaseData.items || []).map((item: any) => ({
             productId: item.productId?._id,
-            name: item.productId?.brandName,
+            name: item.productId?.brandName || "Unknown Product",
             composition: item.productId?.composition || "",
             category: item.productId?.category,
             hsnCode: item.hsnCode || item.productId?.hsnCode || "",
             packSize: item.productId?.packSize,
             batchNumber: item.batchNo,
-            expiryDate: item.expiryDate ? new Date(item.expiryDate).toISOString().split("T")[0] : "",
-            deliveryDate: item.deliveryDate ? new Date(item.deliveryDate).toISOString().split("T")[0] : "",
+            expiryDate: formatToMMYYYY(item.expiryDate),
+            deliveryDate: safeDateString(item.deliveryDate),
             itemCode: item.itemCode || "",
-            manufacturingDate: item.manufacturingDate ? new Date(item.manufacturingDate).toISOString().split("T")[0] : "",
+            manufacturingDate: formatToMMYYYY(item.manufacturingDate),
             quantity: (entryMode && item.receivedQuantity) ? item.receivedQuantity : item.quantity,
             purchasePrice: item.purchasePrice,
             mrp: item.mrp,
             gstRate: item.gstPercent,
-            gstAmount: item.gstAmount / item.quantity,
-            totalPrice: item.totalAmount / item.quantity,
+            gstAmount: item.quantity ? item.gstAmount / item.quantity : 0,
+            totalPrice: item.quantity ? item.totalAmount / item.quantity : 0,
             isFromSearch: true
           })));
 
         })
         .catch((err) => {
+          console.error("Error fetching purchase data:", err); // Log full error
           Swal.fire({
-            text: err?.response?.data?.message || "Error while fetching purchase data",
+            text: err?.response?.data?.message || "Error while fetching purchase data (check console)",
             icon: "error",
           });
-          navigate("/purchase-history");
+          // navigate("/purchase-history"); // Commented out to allow debugging
         })
         .finally(() => {
           setFetchingData(false);

@@ -1170,11 +1170,11 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(({ onUpd
                         {/* Decrease button */}
                         <button
                           className={`px-3 py-2 bg-gray-200 rounded transition ${
-                            (entryMode && editEntryMode) || (!entryMode && purchaseStatus === "COMPLETED")
+                            (!entryMode && purchaseStatus === "COMPLETED")
                               ? "cursor-not-allowed opacity-50"
                               : "hover:bg-gray-300"
                           }`}
-                          disabled={(entryMode && editEntryMode) || (!entryMode && purchaseStatus === "COMPLETED")}
+                          disabled={!entryMode && purchaseStatus === "COMPLETED"}
                           onClick={() =>
                             handleChange(
                               index,
@@ -1192,10 +1192,10 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(({ onUpd
                             inputRefs.current[`${index}-quantity`] = el;
                           }}
                           type="number"
-                          readOnly={(entryMode && editEntryMode) || (!entryMode && purchaseStatus === "COMPLETED")}
-                          disabled={(entryMode && editEntryMode) || (!entryMode && purchaseStatus === "COMPLETED")}
+                          readOnly={!entryMode && purchaseStatus === "COMPLETED"}
+                          disabled={!entryMode && purchaseStatus === "COMPLETED"}
                           className={`text-center px-2 py-1 rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 ${
-                            (entryMode && editEntryMode) || (!entryMode && purchaseStatus === "COMPLETED") ? "bg-gray-100 dark:bg-gray-800" : ""
+                            (!entryMode && purchaseStatus === "COMPLETED") ? "bg-gray-100 dark:bg-gray-800" : ""
                           } ${medicineErrors[index]?.quantity
                             ? "border-red-500 focus:ring-red-500"
                             : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500"
@@ -1234,11 +1234,11 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(({ onUpd
                         {/* Increase button */}
                         <button
                           className={`px-3 py-2 bg-gray-200 rounded transition ${
-                            (entryMode && editEntryMode) || (!entryMode && purchaseStatus === "COMPLETED")
+                            (!entryMode && purchaseStatus === "COMPLETED")
                               ? "cursor-not-allowed opacity-50"
                               : "hover:bg-gray-300"
                           }`}
-                          disabled={(entryMode && editEntryMode) || (!entryMode && purchaseStatus === "COMPLETED")}
+                          disabled={!entryMode && purchaseStatus === "COMPLETED"}
                           onClick={() =>
                             handleChange(index, "quantity", Number(med.quantity) + 1)
                           }

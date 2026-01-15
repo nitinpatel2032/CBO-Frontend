@@ -96,6 +96,16 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData }: Props, ref) => {
         fetchWarehouses();
     }, []);
 
+    /* -------- Auto-select First Warehouse if none selected -------- */
+    useEffect(() => {
+        if (warehouses.length > 0 && !invoice.warehouseId) {
+            const firstWh = warehouses[0]._id;
+            const updated = { ...invoice, warehouseId: firstWh };
+            setInvoice(updated);
+            onUpdate(updated);
+        }
+    }, [warehouses, invoice.warehouseId]);
+
     /* -------- Effect -------- */
     useEffect(() => {
         if (!initializedRef.current) {
