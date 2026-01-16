@@ -43,6 +43,7 @@ interface CustomerInfo {
     contactPersons?: { name: string; phone: string; email: string }[];
     drugLicenseNo?: string;
     panNo?: string;
+    warehouseId?: string | { _id: string, name: string };
 }
 
 interface CustomerInfoError {
@@ -385,6 +386,7 @@ const CustomerData = forwardRef(({ onUpdate, initialData }: Props, ref) => {
             contactPerson: contact?.name || data.contactPerson || "",
             phone: contact?.phone || data.phone || "",
             email: contact?.email || data.email || "",
+            warehouseId: data.warehouseId,
         };
 
         setCustomerInfo(mappedData);

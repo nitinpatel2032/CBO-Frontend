@@ -44,6 +44,7 @@ export default function UserList() {
 
     // Role Visibility State
     const [currentUserRole, setCurrentUserRole] = useState<string>("");
+    const [currentUserWarehouseId, setCurrentUserWarehouseId] = useState<string | null>(null);
 
     const [formData, setFormData] = useState({
         name: "",
@@ -85,6 +86,19 @@ export default function UserList() {
         // Get Current User Role
         const role = Cookies.get("CBO-Role") || "";
         setCurrentUserRole(role);
+
+        // Get Current User Warehouse
+        const whCookie = Cookies.get("CBO-AssignedWarehouse");
+        if (whCookie) {
+            try {
+                // Cookie stores JSON string of warehouse object or direct ID
+                const parsed = JSON.parse(whCookie);
+                setCurrentUserWarehouseId(parsed._id || parsed);
+            } catch (e) {
+                // If not JSON, assume it's the ID string
+                setCurrentUserWarehouseId(whCookie);
+            }
+        }
     }, [hasPermission]);
 
     const fetchWarehouses = async () => {
@@ -130,6 +144,22 @@ export default function UserList() {
         e.preventDefault();
         try {
             const payload: any = { ...formData };
+
+            // Auto-inject Warehouse for non-SUPER_ADMIN creators
+            if (currentUserRole !== "SUPER_ADMIN") {
+                if (!currentUserWarehouseId) {
+                    notifyError("You are not assigned to a warehouse. Cannot create/edit users.");
+                    return;
+                }
+                payload.assignedWarehouse = currentUserWarehouseId;
+            }
+
+            // Validation: Warehouse is mandatory for non-SUPER_ADMIN (Target Role)
+            if (payload.role !== "SUPER_ADMIN" && !payload.assignedWarehouse) {
+                notifyError("Assigned Warehouse is required for this role.");
+                return;
+            }
+
             if (!payload.assignedWarehouse) {
                 delete payload.assignedWarehouse;
             }
@@ -388,20 +418,23 @@ export default function UserList() {
                             />
                         </div>
 
-                        {/* Assigned Warehouse Selection */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <FormField
-                                label="Assigned Warehouse (Optional)"
-                                name="assignedWarehouse"
-                                type="select"
-                                value={formData.assignedWarehouse}
-                                onChange={handleChange}
-                                options={[
-                                    { value: "", label: "None (Select Warehouse)" },
-                                    ...warehouses.map(w => ({ value: w._id, label: w.name }))
-                                ]}
-                            />
-                        </div>
+                        {/* Assigned Warehouse Selection - Only visible to SUPER_ADMIN */}
+                        {currentUserRole === "SUPER_ADMIN" && (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <FormField
+                                    label="Assigned Warehouse"
+                                    name="assignedWarehouse"
+                                    type="select"
+                                    value={formData.assignedWarehouse}
+                                    onChange={handleChange}
+                                    required={formData.role !== "SUPER_ADMIN"}
+                                    options={[
+                                        { value: "", label: "Select Warehouse" },
+                                        ...warehouses.map(w => ({ value: w._id, label: w.name }))
+                                    ]}
+                                />
+                            </div>
+                        )}
 
                         <div className="relative">
                             <FormField

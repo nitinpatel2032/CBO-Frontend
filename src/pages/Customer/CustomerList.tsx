@@ -10,6 +10,8 @@ import { useCrud } from "../../hooks/useCrud";
 import { usePermission } from "../../context/PermissionContext";
 import { sampleCustomer } from "../../data/sampleData"; // DEV ONLY
 
+import Cookies from "js-cookie";
+
 interface Customer {
     _id: string;
     name: string;
@@ -18,18 +20,28 @@ interface Customer {
     drugLicenseNo?: string;
     address: string;
     contactPersons: { name: string; phone?: string; email?: string }[];
+    warehouseId?: string | { _id: string; name: string };
     isActive: boolean;
+}
+
+interface Warehouse {
+    _id: string;
+    name: string;
 }
 
 export default function CustomerList() {
     const [showForm, setShowForm] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
+    const [currentUserRole, setCurrentUserRole] = useState<string>("");
+    const [currentUserWarehouseId, setCurrentUserWarehouseId] = useState<string>("");
+
     const [formData, setFormData] = useState({
         name: "",
         gstin: "",
         panNo: "",
         drugLicenseNo: "",
         address: "",
+        warehouseId: "",
         contactPersons: [{ name: "", phone: "", email: "" }],
         isActive: true
     });
@@ -69,20 +81,57 @@ export default function CustomerList() {
         onError: (error) => showToast(error, "error")
     });
 
+    const { data: warehouses, fetchAll: fetchWarehouses } = useCrud<Warehouse>({
+        endpoint: "warehouses"
+    });
+
     const { hasPermission } = usePermission();
 
     useEffect(() => {
         fetchAll();
+        fetchWarehouses();
+
+        // Get User Role & Assigned Warehouse
+        const role = Cookies.get("CBO-Role");
+        if (role) setCurrentUserRole(role);
+
+        const whCookie = Cookies.get("CBO-AssignedWarehouse");
+        if (whCookie) {
+            try {
+                // It might be stored as an object or string
+                const parsed = JSON.parse(whCookie);
+                setCurrentUserWarehouseId(parsed._id || parsed);
+            } catch (e) {
+                setCurrentUserWarehouseId(whCookie);
+            }
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
+            const payload = { ...formData };
+
+            // Auto-inject Warehouse for Non-Super Admin
+            if (currentUserRole !== "SUPER_ADMIN") {
+                if (!currentUserWarehouseId) {
+                    showToast("You are not assigned to a warehouse. Cannot create/edit customers.", "error");
+                    return;
+                }
+                payload.warehouseId = currentUserWarehouseId;
+            }
+
+            // Validation
+            if (!payload.warehouseId) {
+                showToast("Please assign a warehouse.", "error");
+                return;
+            }
+
             if (editingId) {
-                await update(editingId, formData);
+                await update(editingId, payload);
             } else {
-                await create(formData);
+                await create(payload);
             }
             handleCloseForm();
         } catch (error) {
@@ -106,6 +155,7 @@ export default function CustomerList() {
             panNo: customer.panNo || "",
             drugLicenseNo: customer.drugLicenseNo || "",
             address: customer.address,
+            warehouseId: typeof customer.warehouseId === 'object' ? customer.warehouseId?._id : customer.warehouseId || "",
             contactPersons: contactPersons,
             isActive: customer.isActive
         });
@@ -145,6 +195,7 @@ export default function CustomerList() {
             panNo: sampleCustomer.panNo || "",
             drugLicenseNo: sampleCustomer.drugLicenseNo || "",
             address: sampleCustomer.address,
+            warehouseId: "",
             contactPersons: sampleCustomer.contactPersons || [],
             isActive: sampleCustomer.isActive
         });
@@ -160,6 +211,7 @@ export default function CustomerList() {
             panNo: "",
             drugLicenseNo: "",
             address: "",
+            warehouseId: "",
             contactPersons: [{ name: "", phone: "", email: "" }],
             isActive: true
         });
@@ -187,6 +239,12 @@ export default function CustomerList() {
             render: (c: Customer) => c.contactPersons?.[0]?.name || "-"
         },
         { key: "address", header: "Address" },
+
+        ...(currentUserRole === "SUPER_ADMIN" ? [{
+            key: "warehouse",
+            header: "Warehouse",
+            render: (c: Customer) => typeof c.warehouseId === 'object' ? c.warehouseId?.name : "-"
+        }] : []),
         {
             key: "isActive",
             header: "Status",
@@ -245,6 +303,25 @@ export default function CustomerList() {
                 >
                     <form onSubmit={handleSubmit} className="space-y-3">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            {currentUserRole === "SUPER_ADMIN" && (
+                                <div className="md:col-span-2">
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                        Assigned Warehouse <span className="text-red-500">*</span>
+                                    </label>
+                                    <select
+                                        name="warehouseId"
+                                        value={formData.warehouseId}
+                                        onChange={handleChange}
+                                        className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                        required
+                                    >
+                                        <option value="">Select Warehouse</option>
+                                        {warehouses.map(w => (
+                                            <option key={w._id} value={w._id}>{w.name}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
                             <FormField
                                 label="Customer Name"
                                 name="name"

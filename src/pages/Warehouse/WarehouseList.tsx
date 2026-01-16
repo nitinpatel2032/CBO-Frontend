@@ -11,11 +11,14 @@ import { usePermission } from "../../context/PermissionContext";
 import { sampleWarehouse } from "../../data/sampleData"; // DEV ONLY
 
 
+import Cookies from "js-cookie";
+
 interface Warehouse {
     _id: string;
     name: string;
     address?: string;
-    contacts?: { name: string; phone: string; email: string; isDefault?: boolean }[];
+    phone?: string;
+    email?: string;
     gstin?: string;
     dlNo1?: string;
     dlNo2?: string;
@@ -35,10 +38,14 @@ interface Warehouse {
 export default function WarehouseList() {
     const [showForm, setShowForm] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
+    const [currentUserRole, setCurrentUserRole] = useState<string>("");
+    const [currentUserWarehouseId, setCurrentUserWarehouseId] = useState<string>("");
+
     const [formData, setFormData] = useState({
         name: "",
         address: "",
-        contacts: [{ name: "", phone: "", email: "", isDefault: false }] as { name: string; phone: string; email: string; isDefault: boolean }[],
+        phone: "",
+        email: "",
         gstin: "",
         dlNo1: "",
         dlNo2: "",
@@ -94,6 +101,21 @@ export default function WarehouseList() {
 
     useEffect(() => {
         fetchAll();
+        
+        // Get User Role & Assigned Warehouse
+        const role = Cookies.get("CBO-Role");
+        if (role) setCurrentUserRole(role);
+
+        const whCookie = Cookies.get("CBO-AssignedWarehouse");
+        if (whCookie) {
+            try {
+                // It might be stored as an object or string
+                const parsed = JSON.parse(whCookie);
+                setCurrentUserWarehouseId(parsed._id || parsed);
+            } catch (e) {
+                setCurrentUserWarehouseId(whCookie);
+            }
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -116,9 +138,8 @@ export default function WarehouseList() {
         setFormData({
             name: warehouse.name,
             address: warehouse.address || "",
-            contacts: (warehouse.contacts && warehouse.contacts.length > 0)
-                ? warehouse.contacts.map(c => ({ ...c, isDefault: c.isDefault || false }))
-                : [{ name: "", phone: "", email: "", isDefault: false }],
+            phone: warehouse.phone || "",
+            email: warehouse.email || "",
             gstin: warehouse.gstin || "",
             dlNo1: warehouse.dlNo1 || "",
             dlNo2: warehouse.dlNo2 || "",
@@ -161,7 +182,8 @@ export default function WarehouseList() {
         setFormData({
             name: sampleWarehouse.name,
             address: sampleWarehouse.address,
-            contacts: [{ name: "Demo Person", phone: "9876543210", email: "demo@warehouse.com", isDefault: true }],
+            phone: "9876543210, 9876543211",
+            email: "demo@warehouse.com, admin@warehouse.com",
             gstin: "27ABCDE1234F1Z5",
             dlNo1: "MNB/16/939",
             dlNo2: "MB/16/940",
@@ -186,7 +208,8 @@ export default function WarehouseList() {
         setFormData({
             name: "",
             address: "",
-            contacts: [{ name: "", phone: "", email: "", isDefault: false }],
+            phone: "",
+            email: "",
             gstin: "",
             dlNo1: "",
             dlNo2: "",
@@ -331,115 +354,27 @@ export default function WarehouseList() {
                             required
                         />
 
-                        {/* Contacts Section */}
-                        <div className="space-y-2">
-                            <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
-                                Contact Persons
-                            </h3>
-                            <div className="overflow-x-auto border border-slate-200 dark:border-slate-600 rounded-md">
-                                <table className="w-full text-sm text-left">
-                                    <thead className="bg-slate-50 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium">
-                                        <tr>
-                                            <th className="px-3 py-2 border-b dark:border-slate-600">Name</th>
-                                            <th className="px-3 py-2 border-b dark:border-slate-600">Phone</th>
-                                            <th className="px-3 py-2 border-b dark:border-slate-600">Email</th>
-                                            <th className="px-3 py-2 border-b dark:border-slate-600 w-24 text-center">Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-slate-200 dark:divide-slate-600 bg-white dark:bg-slate-800">
-                                        {(formData.contacts || []).map((contact, index) => (
-                                            <tr key={index}>
-                                                <td className="p-2">
-                                                    <input
-                                                        type="text"
-                                                        placeholder="Name"
-                                                        value={contact.name}
-                                                        onChange={(e) => {
-                                                            const newContacts = [...formData.contacts];
-                                                            newContacts[index].name = e.target.value;
-                                                            setFormData(prev => ({ ...prev, contacts: newContacts }));
-                                                        }}
-                                                        className="w-full px-2 py-1 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-700 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                                    />
-                                                </td>
-                                                <td className="p-2">
-                                                    <input
-                                                        type="text"
-                                                        placeholder="Phone"
-                                                        value={contact.phone}
-                                                        onChange={(e) => {
-                                                            const newContacts = [...formData.contacts];
-                                                            newContacts[index].phone = e.target.value;
-                                                            setFormData(prev => ({ ...prev, contacts: newContacts }));
-                                                        }}
-                                                        className="w-full px-2 py-1 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-700 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                                    />
-                                                </td>
-                                                <td className="p-2">
-                                                    <input
-                                                        type="text"
-                                                        placeholder="Email"
-                                                        value={contact.email}
-                                                        onChange={(e) => {
-                                                            const newContacts = [...formData.contacts];
-                                                            newContacts[index].email = e.target.value;
-                                                            setFormData(prev => ({ ...prev, contacts: newContacts }));
-                                                        }}
-                                                        className="w-full px-2 py-1 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-700 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                                    />
-                                                </td>
-                                                <td className="p-2 text-center">
-                                                    <div className="flex items-center justify-center gap-2">
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => {
-                                                                const newContacts = formData.contacts.map((c, i) => ({
-                                                                    ...c, isDefault: i === index
-                                                                }));
-                                                                setFormData(prev => ({ ...prev, contacts: newContacts }));
-                                                            }}
-                                                            className={`px-2 py-0.5 text-xs font-medium rounded transition-colors ${contact.isDefault
-                                                                ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 cursor-default"
-                                                                : "bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-400 dark:hover:bg-slate-600"
-                                                                }`}
-                                                            title={contact.isDefault ? "Default Contact" : "Set as Default"}
-                                                        >
-                                                            Default
-                                                        </button>
-                                                        {index === (formData.contacts?.length || 0) - 1 && (
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => setFormData(prev => ({
-                                                                    ...prev,
-                                                                    contacts: [...(prev.contacts || []), { name: "", phone: "", email: "", isDefault: false }]
-                                                                }))}
-                                                                className="p-1.5 text-green-600 hover:text-green-800 hover:bg-green-50 dark:hover:bg-green-900/20 rounded transition-colors"
-                                                                title="Add Contact"
-                                                            >
-                                                                <FaPlus size={14} />
-                                                            </button>
-                                                        )}
-                                                        {(formData.contacts?.length || 0) > 1 && (
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => {
-                                                                    const newContacts = formData.contacts.filter((_, i) => i !== index);
-                                                                    setFormData(prev => ({ ...prev, contacts: newContacts }));
-                                                                }}
-                                                                className="p-1.5 text-red-600 hover:text-red-800 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors"
-                                                                title="Remove"
-                                                            >
-                                                                <FaTrash size={14} />
-                                                            </button>
-                                                        )}
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
+
+                        {/* Contact Details */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <FormField
+                                label="Phone"
+                                name="phone"
+                                value={formData.phone}
+                                onChange={handleChange}
+                                placeholder="Enter phone number(s)"
+                            />
+                            <FormField
+                                label="Email"
+                                name="email"
+                                type="text"
+                                value={formData.email}
+                                onChange={handleChange}
+                                placeholder="Enter email address(es)"
+                            />
                         </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-1 gap-3">
 
                         {/* Bank Details Section */}
                         <div className="space-y-2 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700 mt-4">
@@ -562,6 +497,7 @@ export default function WarehouseList() {
                                 ))}
                             </div>
                         </div>
+                        </div>
 
                         <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-700 mt-4">
                             <button
@@ -584,7 +520,7 @@ export default function WarehouseList() {
                 {/* Data Table */}
                 <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md border border-slate-200 dark:border-slate-700">
                     <DataTable
-                        data={data}
+                        data={currentUserRole === "SUPER_ADMIN" ? data : data.filter(w => w._id === currentUserWarehouseId)}
                         columns={columns}
                         loading={loading}
                         onEdit={hasPermission("warehouse.update") ? handleEdit : undefined}

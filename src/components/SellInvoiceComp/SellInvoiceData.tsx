@@ -25,17 +25,19 @@ import { MdCalendarToday } from "react-icons/md";
 
 
 /* ---------- Interfaces ---------- */
-/* ---------- Interfaces ---------- */
+
 interface Invoice {
     sellOrderNumber: string;
     warehouseId: string;
     sellDate: string;
+    deliveryDate: string;
 }
 
 interface InvoiceError {
     sellOrderNumber: string;
     warehouseId: string;
     sellDate: string;
+    deliveryDate: string;
 }
 
 interface Props {
@@ -44,7 +46,9 @@ interface Props {
         sellOrderNumber: string;
         warehouseId?: string;
         sellDate?: string;
+        deliveryDate?: string;
     };
+    isWarehouseLocked?: boolean;
 }
 
 /* ---------- Generate Invoice ID ---------- */
@@ -54,7 +58,7 @@ const generateInvoiceId = (): string => {
     return `MD/SO/${now}-${randomPart}`;
 };
 
-const SellInvoiceData = forwardRef(({ onUpdate, initialData }: Props, ref) => {
+const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }: Props, ref) => {
     /* ---------- Refs ---------- */
     const sellOrderNumberRef = useRef<HTMLInputElement>(null);
     const warehouseRef = useRef<HTMLSelectElement>(null);
@@ -64,15 +68,18 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData }: Props, ref) => {
         sellOrderNumber: "",
         warehouseId: "",
         sellDate: new Date().toISOString().split('T')[0],
+        deliveryDate: new Date().toISOString().split('T')[0],
     });
 
     const [invoiceError, setInvoiceError] = useState<InvoiceError>({
         sellOrderNumber: "",
         warehouseId: "",
         sellDate: "",
+        deliveryDate: "",
     });
 
     const [warehouses, setWarehouses] = useState<any[]>([]);
+    const [currentUserRole, setCurrentUserRole] = useState<string>("");
 
     const initializedRef = useRef(false);
     const initialDataString = useMemo(() => JSON.stringify(initialData), [initialData]);
@@ -81,6 +88,9 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData }: Props, ref) => {
     useEffect(() => {
         const fetchWarehouses = async () => {
             try {
+                const role = Cookies.get("CBO-Role");
+                if (role) setCurrentUserRole(role);
+
                 const res = await axios.get(`${BACKEND_URL}/warehouses`, {
                     headers: {
                         Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
@@ -124,18 +134,14 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData }: Props, ref) => {
                 sellOrderNumber: initialData?.sellOrderNumber || generateInvoiceId(),
                 warehouseId: initialData?.warehouseId || defaultWarehouseId,
                 sellDate: initialData?.sellDate || new Date().toISOString().split('T')[0],
+                deliveryDate: initialData?.deliveryDate || new Date().toISOString().split('T')[0],
             };
 
             setInvoice(data);
             onUpdate(data);
             initializedRef.current = true;
-        } else if (initialData && initialDataString !== JSON.stringify(invoice)) {
-            setInvoice({
-                sellOrderNumber: initialData.sellOrderNumber,
-                warehouseId: initialData.warehouseId || invoice.warehouseId || "",
-                sellDate: initialData.sellDate || invoice.sellDate,
-            });
-        }
+        } 
+        // Removed aggressive else-if block that was overwriting user edits
     }, [initialDataString]);
 
     /* ------- Input Config (for loop rendering) ------- */
@@ -245,27 +251,49 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData }: Props, ref) => {
                         className={`px-4 py-1 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 bg-white dark:bg-gray-950 border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500`}
                     />
                 </div>
-
-                <div className="md:col-span-1">
-                    <Label required>Warehouse</Label>
-                    <select
-                        ref={warehouseRef}
-                        name="warehouseId"
-                        value={invoice.warehouseId}
+                
+                 {/* Delivery Date */}
+                 <div className="md:col-span-1">
+                    <Label required>
+                        <MdCalendarToday
+                            className="ml-0.5 dark:text-white/90 text-gray-800"
+                            size={18}
+                        />
+                        Delivery Date
+                    </Label>
+                    <Input
+                        type="date"
+                        name="deliveryDate"
+                        id="deliveryDate"
+                        value={invoice.deliveryDate}
                         onChange={handleInvoiceChange}
-                        onBlur={handleInvoiceBlur}
-                        className={`w-full px-4 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 bg-white dark:bg-gray-950 border ${invoiceError.warehouseId
-                            ? "border-red-500 focus:ring-red-500"
-                            : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500"
-                            }`}
-                    >
-                        <option value="">Select Warehouse</option>
-                        {warehouses.map(w => (
-                            <option key={w._id} value={w._id}>{w.name}</option>
-                        ))}
-                    </select>
-                    {invoiceError.warehouseId && <p className="text-xs text-red-500 mt-1">{invoiceError.warehouseId}</p>}
+                        className={`px-4 py-1 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 bg-white dark:bg-gray-950 border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500`}
+                    />
                 </div>
+
+                {currentUserRole === "SUPER_ADMIN" && (
+                    <div className="md:col-span-1">
+                        <Label required>Warehouse</Label>
+                        <select
+                            ref={warehouseRef}
+                            name="warehouseId"
+                            value={invoice.warehouseId}
+                            onChange={handleInvoiceChange}
+                            onBlur={handleInvoiceBlur}
+                            className={`w-full px-4 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 bg-white dark:bg-gray-950 border ${invoiceError.warehouseId
+                                ? "border-red-500 focus:ring-red-500"
+                                : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500"
+                                }`}
+                            disabled={isWarehouseLocked}
+                        >
+                            <option value="">Select Warehouse</option>
+                            {warehouses.map(w => (
+                                <option key={w._id} value={w._id}>{w.name}</option>
+                            ))}
+                        </select>
+                        {invoiceError.warehouseId && <p className="text-xs text-red-500 mt-1">{invoiceError.warehouseId}</p>}
+                    </div>
+                )}
             </div>
         </div>
     );

@@ -50,7 +50,6 @@ interface PurchaseItem {
     _id: string;
 }
 
-
 interface Purchase {
     _id: string;
     invoiceNo: string;
@@ -112,7 +111,7 @@ const PurchaseHistory = () => {
     const [totalPages, setTotalPages] = useState(1);
     const [totalItems, setTotalItems] = useState(0);
     const [selectedPurchase, setSelectedPurchase] = useState<Purchase | null>(
-        null
+        null,
     );
     const [showViewModal, setShowViewModal] = useState(false);
     const [isDownloading, setIsDownloading] = useState<string | null>(null); // Store ID of downloading item
@@ -127,7 +126,7 @@ const PurchaseHistory = () => {
                     headers: {
                         Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
                     },
-                }
+                },
             );
 
             setPurchases(response.data.data);
@@ -146,8 +145,6 @@ const PurchaseHistory = () => {
         }
     };
 
-
-
     /* ---------- Delete Purchase ---------- */
     const handleDelete = async (purchaseId: string) => {
         Swal.fire({
@@ -161,14 +158,11 @@ const PurchaseHistory = () => {
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {
-                    await axios.delete(
-                        `${BACKEND_URL}/purchases/${purchaseId}`,
-                        {
-                            headers: {
-                                Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-                            },
-                        }
-                    );
+                    await axios.delete(`${BACKEND_URL}/purchases/${purchaseId}`, {
+                        headers: {
+                            Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
+                        },
+                    });
 
                     Swal.fire({
                         text: "Purchase deleted successfully!",
@@ -192,14 +186,14 @@ const PurchaseHistory = () => {
     const handleEdit = (purchase: Purchase) => {
         // If entry is already done, go to Entry Edit mode
         if (purchase.status === "COMPLETED") {
-            navigate(`/purchase-invoice?entry=true&id=${purchase._id}&editEntry=true`);
+            navigate(
+                `/purchase-invoice?entry=true&id=${purchase._id}&editEntry=true`,
+            );
         } else {
             // Otherwise go to PO Edit mode
             navigate(`/purchase-invoice?edit=true&id=${purchase._id}`);
         }
     };
-
-
 
     /* ---------- Handle View ---------- */
 
@@ -232,11 +226,13 @@ const PurchaseHistory = () => {
             if (res.data.success) {
                 const fullData = res.data.data;
                 // 2. Generate PDF Blob
-                const blob = await pdf(<InvoicePDF data={mapToPDFData(fullData)} />).toBlob();
+                const blob = await pdf(
+                    <InvoicePDF data={mapToPDFData(fullData)} />,
+                ).toBlob();
 
                 // 3. Trigger Download
                 const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
+                const link = document.createElement("a");
                 link.href = url;
                 link.download = `Invoice_${fullData.invoiceNo}.pdf`;
                 document.body.appendChild(link);
@@ -272,7 +268,10 @@ const PurchaseHistory = () => {
 
     const mapToPDFData = (purchase: Purchase): any => {
         const warehouse = purchase.warehouseId as any;
-        const whContact = warehouse?.contacts?.find((c: any) => c.isDefault) || warehouse?.contacts?.[0] || {};
+        const whContact =
+            warehouse?.contacts?.find((c: any) => c.isDefault) ||
+            warehouse?.contacts?.[0] ||
+            {};
 
         return {
             supplierInfo: {
@@ -294,15 +293,19 @@ const PurchaseHistory = () => {
                 cin: purchase.deliveryInfo?.cin || warehouse?.cin || "",
                 phone: purchase.deliveryInfo?.phone || whContact?.phone || "",
                 email: purchase.deliveryInfo?.email || whContact?.email || "",
-                contactPerson: purchase.deliveryInfo?.contactPerson || whContact?.name || "",
+                contactPerson:
+                    purchase.deliveryInfo?.contactPerson || whContact?.name || "",
             },
             purchaseOrderNumber: purchase.invoiceNo,
             purchaseDate: purchase.invoiceDate,
             paymentTerms: purchase.paymentTerms || "",
-            items: purchase.items.map(item => ({
+            items: purchase.items.map((item) => ({
                 name: item.productId?.brandName || "",
                 realCategory: item.productId?.category || "",
-                category: (item.productId as any)?.composition || item.productId?.category || "",
+                category:
+                    (item.productId as any)?.composition ||
+                    item.productId?.category ||
+                    "",
                 composition: (item.productId as any)?.composition || "",
                 packSize: item.packSize || (item.productId as any)?.packSize || "",
                 mrp: item.mrp,
@@ -313,13 +316,12 @@ const PurchaseHistory = () => {
                 totalPrice: item.totalAmount / item.quantity,
                 deliveryDate: item.deliveryDate ? formatDate(item.deliveryDate) : "",
                 batchNo: item.batchNo,
-                expiryDate: item.expiryDate ? formatDate(item.expiryDate) : ""
+                expiryDate: item.expiryDate ? formatDate(item.expiryDate) : "",
             })),
             finalAmount: purchase.netAmount,
             status: purchase.status, // Pass status for watermark
         };
     };
-
 
     /* ---------- Initial Load ---------- */
     useEffect(() => {
@@ -437,7 +439,8 @@ const PurchaseHistory = () => {
                                                             {purchase.supplierId.name}
                                                         </div>
                                                         <div className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                                                            {purchase.supplierId.contactPersons?.[0]?.name || "N/A"}
+                                                            {purchase.supplierId.contactPersons?.[0]?.name ||
+                                                                "N/A"}
                                                         </div>
                                                     </div>
                                                 </TableCell>
@@ -453,6 +456,35 @@ const PurchaseHistory = () => {
                                                 <TableCell className="px-4 py-2 text-xs border-b dark:border-gray-700">
                                                     <div className="flex justify-center gap-2">
                                                         <button
+                                                            onClick={() => handleView(purchase)}
+                                                            className="p-1 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md transition"
+                                                            title="View Details"
+                                                        >
+                                                            <FiEye size={16} />
+                                                        </button>
+
+                                                        {purchase.status !== "COMPLETED" && (
+                                                            <>
+                                                                <button
+                                                                    onClick={() => handleEdit(purchase)}
+                                                                    className="p-1 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-md transition"
+                                                                    title="Edit Purchase"
+                                                                >
+                                                                    <FiEdit size={16} />
+                                                                </button>
+                                                                {/* Show Delete only if Pending */}
+                                                                {purchase.status === "PENDING" && (
+                                                                    <button
+                                                                        onClick={() => handleDelete(purchase._id)}
+                                                                        className="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition"
+                                                                        title="Delete Purchase"
+                                                                    >
+                                                                        <MdDelete size={18} />
+                                                                    </button>
+                                                                )}
+                                                            </>
+                                                        )}
+                                                        <button
                                                             onClick={() => handleDownload(purchase)}
                                                             disabled={isDownloading === purchase._id}
                                                             className="p-1 text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-900/20 rounded-md transition"
@@ -464,35 +496,6 @@ const PurchaseHistory = () => {
                                                                 <FiDownload size={16} />
                                                             )}
                                                         </button>
-                                                        <button
-                                                            onClick={() => handleView(purchase)}
-                                                            className="p-1 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md transition"
-                                                            title="View Details"
-                                                        >
-                                                            <FiEye size={16} />
-                                                        </button>
-
-                                                                                    {purchase.status !== "COMPLETED" && (     
-                                                            <>
-                                                                <button
-                                                                    onClick={() => handleEdit(purchase)}
-                                                                    className="p-1 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-md transition"
-                                                                    title="Edit Purchase"
-                                                                >
-                                                                    <FiEdit size={16} />
-                                                                </button>
-                                                                {/* Show Delete only if Pending */}
-                                                                {purchase.status === "PENDING" && (
-                                                                     <button
-                                                                        onClick={() => handleDelete(purchase._id)}
-                                                                        className="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition"
-                                                                        title="Delete Purchase"
-                                                                    >
-                                                                        <MdDelete size={18} />
-                                                                    </button>
-                                                                )}
-                                                            </>
-                                                        )}
                                                     </div>
                                                 </TableCell>
                                             </TableRow>

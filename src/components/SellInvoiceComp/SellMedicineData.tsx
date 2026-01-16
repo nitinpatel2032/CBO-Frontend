@@ -57,7 +57,6 @@ interface MedicineInfo {
     gstRate?: number | string;
     gstAmount?: number | string;
     totalPrice: number | string;
-    deliveryDate: string;
     hsn?: string;
     itemCode?: string;
     isFromSearch?: boolean;
@@ -116,6 +115,8 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
 
                 return {
                     ...item,
+                    expiryDate: item.expiryDate ? new Date(item.expiryDate).toLocaleDateString('en-GB', { month: '2-digit', year: 'numeric' }) : "",
+
                     gstAmount: Number(gstAmount.toFixed(2)),
                     totalPrice: Number(totalPrice.toFixed(2))
                 };
@@ -166,8 +167,8 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
         {
             name: "expiryDate",
             label: "Expiry Date",
-            placeholder: "Select Expiry",
-            type: "date",
+            placeholder: "MM/YYYY",
+            type: "text",
             readOnly: true,
         },
         {
@@ -204,13 +205,6 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
             placeholder: "Enter GST rate",
             type: "number",
             required: true
-        },
-        {
-            name: "deliveryDate",
-            label: "Delivery Date",
-            placeholder: "Select delivery date",
-            type: "date",
-            required: true,
         },
 
     ];
@@ -338,7 +332,7 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
             form: (med as any).form || "",
             manufacturer: (med as any).manufacturer || "",
             batchNumber: targetBatch?.batchNumber || targetBatch?.batchNo || "",
-            expiryDate: targetBatch?.expiryDate ? new Date(targetBatch.expiryDate).toISOString().split("T")[0] : "",
+            expiryDate: targetBatch?.expiryDate ? new Date(targetBatch.expiryDate).toLocaleDateString('en-GB', { month: '2-digit', year: 'numeric' }) : "",
             hsn: targetBatch?.hsnCode || med.medicineCode || "",
             itemCode: targetBatch?.itemCode || "",
             quantity: 1,
@@ -348,7 +342,6 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
             gstRate: med.gstRate ?? 0,
             gstAmount: med.gstAmount ?? 0,
             totalPrice: targetBatch?.mrp || med.mrp || 0,
-            deliveryDate: new Date().toISOString().split("T")[0],
             isFromSearch: true,
         };
 
@@ -403,8 +396,8 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
             sellPrice: 0,
             gstRate: 0,
             gstAmount: 0,
+
             totalPrice: 0,
-            deliveryDate: new Date().toISOString().split("T")[0],
         };
 
         setMedicines((prev) => prev.map((m, i) => (i === index ? resetData : m)));
@@ -538,10 +531,6 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
                     return "GST Rate cannot exceed 100%";
                 }
                 return "";
-            case "deliveryDate":
-                if (typeof value !== "string" || !value.trim()) {
-                    return "Delivery Date is required";
-                }
                 return "";
             default:
                 return "";
@@ -600,11 +589,7 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
                     }
                 }
 
-                // Validate deliveryDate
-                if (!med.deliveryDate || !med.deliveryDate.trim()) {
-                    errors.deliveryDate = "Delivery Date is required";
-                    if (!firstInvalidKey) firstInvalidKey = `${index}-deliveryDate`;
-                }
+                // Validate deliveryDate removed
 
                 newErrors.push(errors as MedicineInfoError);
             });
@@ -770,7 +755,7 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
                                                                             }}
                                                                             className="text-[10px] bg-gray-100 hover:bg-green-200 dark:bg-gray-800 dark:hover:bg-green-900 px-1.5 py-0.5 rounded text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 transition-colors"
                                                                         >
-                                                                            {b.batchNo} ({b.quantityAvailable}) - Exp: {new Date(b.expiryDate).toLocaleDateString('en-GB')}
+                                                                            {b.batchNo} ({b.quantityAvailable}) - Exp: {new Date(b.expiryDate).toLocaleDateString('en-GB', { month: '2-digit', year: 'numeric' })}
                                                                         </button>
                                                                     ))}
                                                                     {batches.length > 3 && (
@@ -939,8 +924,7 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
                                                         )
                                                     }
                                                     readOnly={(field as any).readOnly}
-                                                    className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 ${field.type === "date" ? "custom-date-picker" : ""
-                                                        } ${medicineErrors[index]?.[field.name]
+                                                    className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 ${medicineErrors[index]?.[field.name]
                                                             ? "border-red-500 focus:ring-red-500"
                                                             : "border-slate-200 dark:border-neutral-700 focus:ring-green-500 focus:border-green-500 dark:focus:border-green-500"
                                                         }`}

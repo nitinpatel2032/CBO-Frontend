@@ -14,6 +14,7 @@ interface UserProfile {
     email: string;
     mobileNo: string;
     role: string;
+    warehouseName?: string;
 }
 
 export default function Profile() {
@@ -78,9 +79,22 @@ export default function Profile() {
             if (response.data && response.data.data) {
                 const user = response.data.data;
                 const roleName = typeof user.role === 'string' ? user.role : user.role?.name || '';
+                
+                let warehouseName = "";
+                try {
+                    const cookie = Cookies.get("CBO-AssignedWarehouse");
+                    if (cookie) {
+                        const wh = JSON.parse(cookie);
+                        if (wh && wh.name) warehouseName = wh.name;
+                    }
+                } catch (e) {
+                    console.error("Error parsing warehouse cookie", e);
+                }
+
                 setUserData({
                     ...user,
-                    role: roleName
+                    role: roleName,
+                    warehouseName: warehouseName
                 });
             }
         } catch (error) {
@@ -197,6 +211,11 @@ export default function Profile() {
                             <span className="px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
                                 {userData.role.replace(/_/g, " ")}
                             </span>
+                            {userData.warehouseName && (
+                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+                                    {userData.warehouseName}
+                                </p>
+                            )}
                         </div>
                     </div>
 

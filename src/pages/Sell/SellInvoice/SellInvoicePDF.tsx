@@ -344,10 +344,10 @@ const SellInvoicePDF = ({ data }: SellInvoicePDFProps) => {
                                 <View style={styles.shipToCol}>
                                     <Text style={[styles.bold, { textDecoration: 'underline', marginBottom: 2 }]}>Ship To:</Text>
                                     <Text style={[styles.bold, { fontSize: 8.5 }]}>{data.customerInfo.name}</Text>
-                                    <Text style={{ marginTop: 2 }}>{data.deliveryInfo?.address || data.customerInfo.address}</Text>
+                                    <Text style={{ marginTop: 2 }}>{data.customerInfo.address}</Text>
                                     <View style={{ marginTop: 3 }}>
-                                        <Text><Text style={styles.bold}>Contact:</Text> {data.deliveryInfo?.contactPerson || data.customerInfo.contactPerson}</Text>
-                                        <Text><Text style={styles.bold}>Phone:</Text> {data.deliveryInfo?.phone || data.customerInfo.phone}</Text>
+                                        <Text><Text style={styles.bold}>Contact:</Text> {data.customerInfo.contactPerson}</Text>
+                                        <Text><Text style={styles.bold}>Phone:</Text> {data.customerInfo.phone}</Text>
                                     </View>
                                 </View>
                                 <View style={styles.metaCol}>

@@ -6,7 +6,6 @@ import PageBreadcrumb from "../../../components/common/PageBreadCrumb";
 import PageMeta from "../../../components/common/PageMeta";
 import SellInvoiceData from "../../../components/SellInvoiceComp/SellInvoiceData";
 import CustomerData from "../../../components/SellInvoiceComp/CustomerData";
-import DeliveryData from "../../../components/SellInvoiceComp/DeliveryData";
 import SellMedicineData from "../../../components/SellInvoiceComp/SellMedicineData";
 
 /* ---------- Server ---------- */
@@ -25,6 +24,7 @@ export interface SellPayload {
     warehouseId: string;
     type: string;
     sellDate: Date;
+    deliveryDate: Date;
     customerInfo: {
         _id?: string;
         name: string;
@@ -35,12 +35,6 @@ export interface SellPayload {
         gstin?: string;
         drugLicenseNo?: string;
         panNo?: string;
-    };
-    deliveryInfo: {
-        contactPerson: string;
-        email: string;
-        phone: string;
-        address: string;
     };
     items: {
         _id?: string;
@@ -56,7 +50,6 @@ export interface SellPayload {
         gstRate?: number | string;
         gstAmount?: number | string;
         totalPrice: number | string;
-        deliveryDate: string;
         isFromSearch?: boolean;
         batchNumber?: string;
         manufacturingDate?: string;
@@ -84,7 +77,6 @@ const SellInvoice = () => {
     /* ---------- Refs ---------- */
     const invoiceRef = useRef<{ validate: () => boolean }>(null);
     const customerRef = useRef<{ validate: () => boolean; fillDummyData: () => void }>(null);
-    const deliveryRef = useRef<{ validate: () => boolean }>(null);
     const medicineRef = useRef<{ validate: () => boolean }>(null);
 
     /* ---------- States ---------- */
@@ -93,6 +85,7 @@ const SellInvoice = () => {
         warehouseId: "",
         type: "",
         sellDate: new Date(),
+        deliveryDate: new Date(),
         customerInfo: {
             name: "",
             contactPerson: "",
@@ -100,12 +93,6 @@ const SellInvoice = () => {
             phone: "",
             address: "",
             gstin: "",
-        },
-        deliveryInfo: {
-            contactPerson: "",
-            email: "",
-            phone: "",
-            address: "",
         },
         items: [],
         subtotal: 0,
@@ -119,6 +106,8 @@ const SellInvoice = () => {
     });
     const [loading, setLoading] = useState(false);
     const [fetchingData, setFetchingData] = useState(false);
+    // Separate state for initial data to prevent re-render loops
+    const [initialPayload, setInitialPayload] = useState<SellPayload | null>(null);
 
     /* ---------- Fetch Sell Data for Edit Mode ---------- */
     useEffect(() => {
@@ -132,11 +121,12 @@ const SellInvoice = () => {
                 })
                 .then((res) => {
                     const sellData = res.data.data || res.data;
-                    setPayload({
+                    const data = {
                         sellOrderNumber: sellData.invoiceNo || sellData.sellOrderNumber || "",
                         warehouseId: sellData.warehouseId?._id || sellData.warehouseId || "",
                         type: sellData.type || "Invoice",
                         sellDate: new Date(sellData.invoiceDate || sellData.sellDate || new Date()),
+                        deliveryDate: new Date(sellData.deliveryDate || new Date()),
                         customerInfo: {
                             name: sellData.customerInfo?.name || "",
                             contactPerson: sellData.customerInfo?.contactPerson || "",
@@ -146,12 +136,6 @@ const SellInvoice = () => {
                             gstin: sellData.customerInfo?.gstin || "",
                             panNo: sellData.customerInfo?.panNo || "",
                             drugLicenseNo: sellData.customerInfo?.dlNo || "",
-                        },
-                        deliveryInfo: {
-                            contactPerson: sellData.deliveryInfo?.contactPerson || "",
-                            email: sellData.deliveryInfo?.email || "",
-                            phone: sellData.deliveryInfo?.phone || "",
-                            address: sellData.deliveryInfo?.address || "",
                         },
                         items: (sellData.items || []).map((item: any) => ({
                             _id: item.productId?._id,
@@ -171,7 +155,6 @@ const SellInvoice = () => {
                             expiryDate: item.batchId?.expiryDate ? new Date(item.batchId.expiryDate).toISOString().split('T')[0] : "",
                             hsn: item.batchId?.hsnCode || item.productId?.hsnCode || "",
                             itemCode: item.batchId?.itemCode || "",
-                            deliveryDate: new Date().toISOString().split('T')[0],
                         })),
                         subtotal: sellData.grossAmount || sellData.subtotal || 0,
                         taxRate: sellData.taxRate || 0,
@@ -181,7 +164,9 @@ const SellInvoice = () => {
                         finalAmount: sellData.netAmount || sellData.finalAmount || 0,
                         paymentTerms: sellData.paymentTerms || "",
                         status: sellData.status || "",
-                    });
+                    };
+                    setPayload(data);
+                    setInitialPayload(data);
                 })
                 .catch((err) => {
                     Swal.fire({
@@ -221,13 +206,11 @@ const SellInvoice = () => {
     const handleSave = async () => {
         const isInvoiceValid = invoiceRef.current?.validate();
         const isCustomerValid = customerRef.current?.validate();
-        const isDeliveryValid = deliveryRef.current?.validate();
         const isMedicineValid = medicineRef.current?.validate();
 
         if (
             isInvoiceValid &&
             isCustomerValid &&
-            isDeliveryValid &&
             isMedicineValid &&
             payload?.items?.length > 0
         ) {
@@ -282,7 +265,9 @@ const SellInvoice = () => {
                                             name: payload.customerInfo.contactPerson,
                                             phone: payload.customerInfo.phone,
                                             email: payload.customerInfo.email
-                                        }]
+                                        }],
+                                        warehouseId: payload.warehouseId,
+                                        isActive: true
                                     }, {
                                         headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` }
                                     });
@@ -302,9 +287,10 @@ const SellInvoice = () => {
                         paymentStatus: "pending",
                         paymentMode: "CASH",
                         invoiceNo: payload.sellOrderNumber,
-                        invoiceDate: new Date().toISOString(),
+                        invoiceDate: new Date(payload.sellDate).toISOString(),
                         warehouseId: payload.warehouseId,
                         customerId: finalCustomerId, // Pass the ID if we have it
+                        deliveryDate: payload.deliveryDate,
                         customerInfo: {
                             name: payload.customerInfo.name,
                             contactPerson: payload.customerInfo.contactPerson,
@@ -316,10 +302,10 @@ const SellInvoice = () => {
                             panNo: payload.customerInfo.panNo,
                         },
                         deliveryInfo: {
-                            contactPerson: payload.deliveryInfo.contactPerson,
-                            email: payload.deliveryInfo.email,
-                            phone: payload.deliveryInfo.phone,
-                            address: payload.deliveryInfo.address,
+                            contactPerson: payload.customerInfo.contactPerson,
+                            email: payload.customerInfo.email,
+                            phone: payload.customerInfo.phone,
+                            address: payload.customerInfo.address,
                         },
                         paymentTerms: payload.paymentTerms || "",
                         items: payload.items.map((item) => ({
@@ -404,50 +390,48 @@ const SellInvoice = () => {
                     {/* Sell Invoice Data Form */}
                     <SellInvoiceData
                         ref={invoiceRef}
-                        initialData={{
-                            sellOrderNumber: payload.sellOrderNumber,
-                            warehouseId: payload.warehouseId,
-                            sellDate: new Date(payload.sellDate).toISOString().split('T')[0],
-                        }}
+                        initialData={
+                            initialPayload
+                                ? {
+                                      sellOrderNumber: initialPayload.sellOrderNumber,
+                                      warehouseId: initialPayload.warehouseId,
+                                      sellDate: new Date(initialPayload.sellDate).toISOString().split('T')[0],
+                                      deliveryDate: new Date(initialPayload.deliveryDate).toISOString().split('T')[0],
+                                  }
+                                : undefined
+                        }
                         onUpdate={(data) =>
                             setPayload((prev) => ({
                                 ...prev,
                                 sellOrderNumber: data.sellOrderNumber,
                                 warehouseId: data.warehouseId,
                                 sellDate: data.sellDate ? new Date(data.sellDate) : new Date(),
+                                deliveryDate: data.deliveryDate ? new Date(data.deliveryDate) : new Date(),
                             }))
                         }
+                        isWarehouseLocked={!!payload.customerInfo._id}
                     />
 
                     {/* Customer Data Form */}
                     <CustomerData
                         ref={customerRef}
                         initialData={editMode && payload.customerInfo?.name ? payload.customerInfo : undefined}
-                        onUpdate={(data) =>
-                            setPayload((prev) => ({
-                                ...prev,
-                                customerInfo: data,
-                            }))
+                        onUpdate={(data: any) =>
+                            setPayload((prev) => {
+                                const newWarehouseId = data.warehouseId
+                                    ? (typeof data.warehouseId === 'object' ? data.warehouseId._id : data.warehouseId)
+                                    : prev.warehouseId;
+
+                                return {
+                                    ...prev,
+                                    customerInfo: data,
+                                    warehouseId: newWarehouseId || prev.warehouseId
+                                };
+                            })
                         }
                     />
 
-                    {/* Delivery Data Form */}
-                    <DeliveryData
-                        ref={deliveryRef}
-                        initialData={editMode && payload.deliveryInfo?.contactPerson ? payload.deliveryInfo : undefined}
-                        customerData={{
-                            contactPerson: payload.customerInfo.contactPerson,
-                            email: payload.customerInfo.email,
-                            phone: payload.customerInfo.phone,
-                            address: payload.customerInfo.address,
-                        }}
-                        onUpdate={(data) =>
-                            setPayload((prev) => ({
-                                ...prev,
-                                deliveryInfo: data,
-                            }))
-                        }
-                    />
+
 
                     <hr className="border-slate-200 dark:border-neutral-700 my-1.5 mx-4" />
 

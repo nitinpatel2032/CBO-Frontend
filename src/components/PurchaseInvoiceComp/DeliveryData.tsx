@@ -95,6 +95,7 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
   );
 
   const [warehouses, setWarehouses] = useState<any[]>([]);
+  const [currentUserRole, setCurrentUserRole] = useState<string>("");
 
   const initializedRef = useRef(false);
   const initialDataString = useMemo(() => JSON.stringify(initialData), [initialData]);
@@ -104,19 +105,33 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
     const fetchWarehouses = async () => {
       try {
         const token = Cookies.get("CBO-Token");
+        const role = Cookies.get("CBO-Role");
+        if (role) setCurrentUserRole(role);
+
         const res = await axios.get(`${BACKEND_URL}/warehouses`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         const whList = res.data.data || res.data || [];
         setWarehouses(whList);
 
-        // AUTO-SELECT Logic if Initial Data is empty
+        // AUTO-SELECT Logic
+        // Run if:
+        // 1. Initial Data is empty (New Entry)
+        // We do NOT want to overwrite existing data in Edit mode, even for non-super admins.
         if (!initialData || !initialData.name) {
           const assignedWhCookie = Cookies.get("CBO-AssignedWarehouse");
           if (assignedWhCookie) {
             try {
-              const assignedWh = JSON.parse(assignedWhCookie); // { _id, name }
-              const matchedWh = whList.find((w: any) => w._id === assignedWh._id);
+              // It might be stored as an object or string
+              let assignedWhId = "";
+              try {
+                  const parsed = JSON.parse(assignedWhCookie); 
+                  assignedWhId = parsed._id || parsed;
+              } catch(e) {
+                  assignedWhId = assignedWhCookie;
+              }
+              
+              const matchedWh = whList.find((w: any) => w._id === assignedWhId);
               if (matchedWh) {
                 let primaryContact = { name: "", email: "", phone: "" };
                 if (matchedWh.contacts && matchedWh.contacts.length > 0) {
@@ -191,25 +206,23 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
     {
       name: "email",
       label: "Email",
-      placeholder: "Enter delivery email",
-      type: "email",
+      placeholder: "Enter delivery email (multiple allowed)",
+      type: "text",
       required: true,
       ref: emailRef,
-      maxLength: 100,
-      pattern: "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}",
-      title: "Enter a valid email address",
+      maxLength: 250,
+      title: "Enter email address(es)",
       icon: <MdEmail className="ml-0.5" size={18} />,
     },
     {
       name: "phone",
       label: "Phone Number",
-      placeholder: "Enter phone number",
-      type: "tel",
+      placeholder: "Enter phone number (multiple allowed)",
+      type: "text",
       required: true,
       ref: phoneRef,
-      maxLength: 13,
-      pattern: "(\\+91[-\\s]?)?[6-9][0-9]{9}",
-      title: "Enter a valid Indian mobile number",
+      maxLength: 250,
+      title: "Enter phone number(s)",
       icon: <MdPhone className="ml-0.5" size={18} />,
     },
     {
@@ -280,7 +293,10 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
     // same validation logic ...
     let processedValue = value;
     if (name === "phone") {
-      if (!/^(\+91[-\s]?)?[0-9]*$/.test(value) || value.length > 13) return;
+      // Relaxed validation: Allow digits, commas, spaces, hyphens, plus
+      // if (!/^[\d,\s\-+]*$/.test(value) || value.length > 250) return;
+      // Actually, removing strict restriction entirely to allow pasting multiple numbers easily
+      if (value.length > 250) return;
     } else if (name === "gstin") {
       processedValue = value.toUpperCase();
       if (!/^[0-9]{0,2}[A-Z]{0,5}[0-9]{0,4}[A-Z]{0,1}[1-9A-Z]{0,1}Z?[0-9A-Z]{0,1}$/.test(processedValue) || processedValue.length > 15) return;
@@ -364,11 +380,11 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
         break;
       case "email":
         if (!value.trim()) error = "Email is required";
-        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) error = "Invalid email";
+        // Removed strict regex to allow multiple emails
         break;
       case "phone":
         if (!value.trim()) error = "Phone is required";
-        else if (!/^(\+91[-\s]?)?[0-9]{10}$/.test(value)) error = "Invalid phone number";
+        // Removed strict regex to allow multiple phones
         break;
       case "gstin":
         if (!value.trim()) error = "GSTIN is required";
@@ -437,7 +453,7 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
         <span>Delivery Details</span>
 
         {/* Warehouse Dropdown */}
-        {!entryMode && (
+        {!entryMode && currentUserRole === "SUPER_ADMIN" && (
           <div className="flex items-center gap-2">
             <FaWarehouse size={16} />
             <select

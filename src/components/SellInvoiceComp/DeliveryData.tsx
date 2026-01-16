@@ -9,11 +9,11 @@ import React, {
 /* ---------- Components ---------- */
 import Label from "../form/Label";
 import Input from "../form/input/InputField";
-import Textarea from "../form/input/TextArea";
+
 
 /* ---------- Icons ---------- */
 import { BiSolidUserCircle } from "react-icons/bi";
-import { MdEmail, MdPhone, MdLocationOn } from "react-icons/md";
+import { MdEmail, MdPhone } from "react-icons/md";
 import { FiChevronDown, FiChevronUp } from "react-icons/fi";
 
 /* ---------- Interfaces ---------- */
@@ -21,14 +21,12 @@ interface DeliveryInfo {
     contactPerson: string;
     email: string;
     phone: string;
-    address: string;
 }
 
 interface DeliveryInfoError {
     contactPerson: string;
     email: string;
     phone: string;
-    address: string;
 }
 
 interface Props {
@@ -42,7 +40,6 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, customerData }: Props,
     const contactRef = useRef<HTMLInputElement>(null);
     const emailRef = useRef<HTMLInputElement>(null);
     const phoneRef = useRef<HTMLInputElement>(null);
-    const addressRef = useRef<HTMLTextAreaElement>(null);
 
     /* ---------- States ---------- */
     const [isOpen, setIsOpen] = useState(false);
@@ -52,14 +49,12 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, customerData }: Props,
         contactPerson: "",
         email: "",
         phone: "",
-        address: "",
     });
 
     const [deliveryInfoError, setDeliveryInfoError] = useState<DeliveryInfoError>({
         contactPerson: "",
         email: "",
         phone: "",
-        address: "",
     });
 
     /* ---------- Sync with Customer Data if "Same as Customer" is checked ---------- */
@@ -69,15 +64,13 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, customerData }: Props,
                 contactPerson: customerData.contactPerson || "",
                 email: customerData.email || "",
                 phone: customerData.phone || "",
-                address: customerData.address || "",
             };
 
             // Prevent infinite loop: Only update if data is actually different
             if (
                 updated.contactPerson !== deliveryInfo.contactPerson ||
                 updated.email !== deliveryInfo.email ||
-                updated.phone !== deliveryInfo.phone ||
-                updated.address !== deliveryInfo.address
+                updated.phone !== deliveryInfo.phone
             ) {
                 setDeliveryInfo(updated);
                 onUpdate(updated);
@@ -137,9 +130,6 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, customerData }: Props,
                     error = "Either Phone or Email is required";
                 }
                 break;
-            case "address":
-                if (!value.trim()) error = "Address is required";
-                break;
         }
         setDeliveryInfoErrorProp(name, error);
         return error === "";
@@ -153,7 +143,7 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, customerData }: Props,
     useImperativeHandle(ref, () => ({
         validate: () => {
             let valid = true;
-            const fields: (keyof DeliveryInfo)[] = ["contactPerson", "phone", "address"];
+            const fields: (keyof DeliveryInfo)[] = ["contactPerson", "phone"];
 
             for (const name of fields) {
                 const isValid = validateField(name, deliveryInfo[name]);
@@ -212,7 +202,7 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, customerData }: Props,
                 onClick={() => setIsOpen(!isOpen)}
             >
                 <div className="flex items-center gap-2">
-                    <span>Delivery Address</span>
+                    <span>Delivery Details</span>
                 </div>
                 <div className="flex items-center gap-4">
                     <div
@@ -259,27 +249,6 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, customerData }: Props,
                             />
                         </div>
                     ))}
-                    <div className="md:col-span-3">
-                        <Label required={true}>
-                            <MdLocationOn className="ml-0.5 dark:text-white/90 text-gray-800" size={18} />
-                            Delivery Address
-                        </Label>
-                        <Textarea
-                            ref={addressRef}
-                            name="address"
-                            placeholder="Enter detailed delivery address"
-                            value={deliveryInfo.address}
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            resize={false}
-                            className={`h-20 px-3 py-1.5 text-sm rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 ${deliveryInfoError.address
-                                ? "border-red-500 focus:ring-red-500"
-                                : "border-slate-200 dark:border-neutral-700 focus:ring-green-500 focus:border-green-500 dark:focus:border-green-500"
-                                }`}
-                            hint={deliveryInfoError.address}
-                            error={Boolean(deliveryInfoError.address)}
-                        />
-                    </div>
                 </div>
             )}
         </div>

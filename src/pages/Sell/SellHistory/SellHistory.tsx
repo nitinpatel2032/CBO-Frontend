@@ -24,11 +24,15 @@ import { FiEdit, FiEye, FiDownload } from "react-icons/fi";
 import { MdDelete } from "react-icons/md";
 import { pdf } from "@react-pdf/renderer";
 import SellInvoiceCreditPDF from "../SellInvoice/SellInvoiceCreditPDF";
-import SearchableSelect, { SearchableSelectOption } from "../../../components/common/SearchableSelect";
+import SearchableSelect, {
+    SearchableSelectOption,
+} from "../../../components/common/SearchableSelect";
 
 /* ---------- Reusable Components ---------- */
 import SellModal from "../../../components/SellInvoiceComp/SellModal";
-import SellPDFModal, { PDFExtraData } from "../../../components/SellInvoiceComp/SellPDFModal";
+import SellPDFModal, {
+    PDFExtraData,
+} from "../../../components/SellInvoiceComp/SellPDFModal";
 
 /* ---------- Interfaces ---------- */
 interface SellItem {
@@ -137,16 +141,16 @@ const SellHistory = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [totalItems, setTotalItems] = useState(0);
-    const [selectedSell, setSelectedSell] = useState<Sell | null>(
-        null
-    );
+    const [selectedSell, setSelectedSell] = useState<Sell | null>(null);
     const [showViewModal, setShowViewModal] = useState(false);
     const [showPDFModal, setShowPDFModal] = useState(false);
     const [sellForPDF, setSellForPDF] = useState<Sell | null>(null);
 
     // Search State
     const [searchQuery, setSearchQuery] = useState("");
-    const [searchOptions, setSearchOptions] = useState<SearchableSelectOption[]>([]);
+    const [searchOptions, setSearchOptions] = useState<SearchableSelectOption[]>(
+        [],
+    );
 
     /* ---------- Fetch Sell History ---------- */
     const fetchSellHistory = async (page: number = 1, searchStr: string = "") => {
@@ -158,13 +162,17 @@ const SellHistory = () => {
                     headers: {
                         Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
                     },
-                }
+                },
             );
 
             // Handle different response structures
             const responseData = response.data;
             const sellsData = responseData.data || [];
-            const pagination = responseData.pagination || { page: 1, pages: 1, total: 0 };
+            const pagination = responseData.pagination || {
+                page: 1,
+                pages: 1,
+                total: 0,
+            };
 
             setSells(sellsData);
             setCurrentPage(pagination.page);
@@ -179,16 +187,13 @@ const SellHistory = () => {
 
             Swal.fire({
                 text:
-                    error?.response?.data?.message ||
-                    "Error while fetching sell history",
+                    error?.response?.data?.message || "Error while fetching sell history",
                 icon: "error",
             });
         } finally {
             setLoading(false);
         }
     };
-
-
 
     /* ---------- Delete Sell ---------- */
     const handleDelete = async (sellId: string) => {
@@ -203,14 +208,11 @@ const SellHistory = () => {
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {
-                    await axios.delete(
-                        `${BACKEND_URL}/sells/${sellId}`,
-                        {
-                            headers: {
-                                Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-                            },
-                        }
-                    );
+                    await axios.delete(`${BACKEND_URL}/sells/${sellId}`, {
+                        headers: {
+                            Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
+                        },
+                    });
 
                     Swal.fire({
                         text: "Sale deleted successfully!",
@@ -221,16 +223,13 @@ const SellHistory = () => {
                     fetchSellHistory(currentPage, searchQuery);
                 } catch (error: any) {
                     Swal.fire({
-                        text:
-                            error?.response?.data?.message || "Error while deleting sale",
+                        text: error?.response?.data?.message || "Error while deleting sale",
                         icon: "error",
                     });
                 }
             }
         });
     };
-
-
 
     /* ---------- Handle Edit ---------- */
     const handleEdit = (sell: Sell) => {
@@ -251,22 +250,26 @@ const SellHistory = () => {
             // Update the sale record with these new details so they persist
             // SKIP update if cancelled, as backend forbids it
             if (sellForPDF.status !== "CANCELLED") {
-                await axios.put(`${BACKEND_URL}/sells/${sellForPDF._id}`, {
-                    deliveryInfo: extraData.deliveryInfo,
-                    eWayBillNo: extraData.eWayBillNo,
-                    eWayBillDate: extraData.eWayBillDate,
-                    noOfCases: extraData.noOfCases,
-                    weight: extraData.weight,
-                    lrNo: extraData.lrNo,
-                    lrDate: extraData.lrDate,
-                    transportation: extraData.transportation,
-                    note: extraData.note,
-                    selectedBanks: extraData.selectedBanks
-                }, {
-                    headers: {
-                        Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-                    }
-                });
+                await axios.put(
+                    `${BACKEND_URL}/sells/${sellForPDF._id}`,
+                    {
+                        deliveryInfo: extraData.deliveryInfo,
+                        eWayBillNo: extraData.eWayBillNo,
+                        eWayBillDate: extraData.eWayBillDate,
+                        noOfCases: extraData.noOfCases,
+                        weight: extraData.weight,
+                        lrNo: extraData.lrNo,
+                        lrDate: extraData.lrDate,
+                        transportation: extraData.transportation,
+                        note: extraData.note,
+                        selectedBanks: extraData.selectedBanks,
+                    },
+                    {
+                        headers: {
+                            Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
+                        },
+                    },
+                );
             }
 
             // Refresh local data so if they open it again immediately it's there
@@ -274,7 +277,10 @@ const SellHistory = () => {
 
             const pdfData = {
                 sellOrderNumber: sellForPDF.invoiceNo || sellForPDF.sellOrderNumber,
-                sellDate: sellForPDF.invoiceDate || sellForPDF.sellDate || new Date().toISOString(),
+                sellDate:
+                    sellForPDF.invoiceDate ||
+                    sellForPDF.sellDate ||
+                    new Date().toISOString(),
                 warehouseId: sellForPDF.warehouseId?._id || "unknown",
                 companyInfo: sellForPDF.warehouseId,
                 customerInfo: sellForPDF.customerInfo,
@@ -299,10 +305,11 @@ const SellHistory = () => {
                     gstAmount: item.gstAmount || 0,
                     totalPrice: item.totalAmount || item.totalPrice || 0,
                     batchNumber: item.batchId?.batchNo || item.batchNumber || "",
-                    manufacturingDate: item.batchId?.manufacturingDate || item.manufacturingDate || "",
+                    manufacturingDate:
+                        item.batchId?.manufacturingDate || item.manufacturingDate || "",
                     expiryDate: item.batchId?.expiryDate || item.expiryDate || "",
                     hsn: item.batchId?.hsnCode || item.hsn || "",
-                    itemCode: item.batchId?.itemCode || item.itemCode || ""
+                    itemCode: item.batchId?.itemCode || item.itemCode || "",
                 })),
                 subtotal: sellForPDF.grossAmount || 0,
                 taxAmount: sellForPDF.totalGST || 0,
@@ -375,7 +382,7 @@ const SellHistory = () => {
 
     const handleSearch = (query: string) => {
         setSearchQuery(query);
-        
+
         if (debounceTimeout.current) {
             clearTimeout(debounceTimeout.current);
         }
@@ -390,7 +397,7 @@ const SellHistory = () => {
         if (debounceTimeout.current) {
             clearTimeout(debounceTimeout.current);
         }
-        
+
         setSearchQuery(val);
         fetchSellHistory(1, val);
     };
@@ -398,10 +405,12 @@ const SellHistory = () => {
     // Update options when sells change, so the dropdown reflects current table results
     useEffect(() => {
         if (sells) {
-            const opts = sells.map(s => ({
-                label: s.invoiceNo || s.sellOrderNumber || "Unknown",
-                value: s.invoiceNo || s.sellOrderNumber || ""
-            })).filter(o => o.value);
+            const opts = sells
+                .map((s) => ({
+                    label: s.invoiceNo || s.sellOrderNumber || "Unknown",
+                    value: s.invoiceNo || s.sellOrderNumber || "",
+                }))
+                .filter((o) => o.value);
             setSearchOptions(opts);
         }
     }, [sells]);
@@ -418,14 +427,14 @@ const SellHistory = () => {
                         Sell History
                     </span>
                     <div className="flex items-center gap-3">
-                         <div className="w-64">
+                        <div className="w-64">
                             <SearchableSelect
                                 placeholder="Search Invoice No..."
                                 value={searchQuery}
                                 onChange={handleSelectInvoice}
                                 onSearch={handleSearch}
                                 options={searchOptions}
-                                className="text-gray-900" 
+                                className="text-gray-900"
                             />
                         </div>
                         <button
@@ -464,7 +473,8 @@ const SellHistory = () => {
                                 No Sell Records Found
                             </h3>
                             <p className="text-gray-500 dark:text-gray-400 text-center mb-6 max-w-md">
-                                You haven't created any sell invoices yet. Start by creating your first sale to see it listed here.
+                                You haven't created any sell invoices yet. Start by creating
+                                your first sale to see it listed here.
                             </p>
                             <button
                                 onClick={() => navigate("/sell-invoice")}
@@ -546,10 +556,14 @@ const SellHistory = () => {
                                                     {(currentPage - 1) * 10 + index + 1}
                                                 </TableCell>
                                                 <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 font-medium whitespace-nowrap">
-                                                    {sell.invoiceNo || sell.billNumber || sell.sellOrderNumber}
+                                                    {sell.invoiceNo ||
+                                                        sell.billNumber ||
+                                                        sell.sellOrderNumber}
                                                 </TableCell>
                                                 <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 whitespace-nowrap">
-                                                    {formatDate(sell.invoiceDate || sell.billDate || sell.sellDate)}
+                                                    {formatDate(
+                                                        sell.invoiceDate || sell.billDate || sell.sellDate,
+                                                    )}
                                                 </TableCell>
                                                 <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 whitespace-nowrap">
                                                     <div>
@@ -568,7 +582,9 @@ const SellHistory = () => {
                                                     </span>
                                                 </TableCell>
                                                 <TableCell className="px-4 py-2 text-xs font-semibold text-gray-900 dark:text-gray-100 border-b dark:border-gray-700 whitespace-nowrap">
-                                                    {formatCurrency(sell.netAmount || sell.finalAmount || 0)}
+                                                    {formatCurrency(
+                                                        sell.netAmount || sell.finalAmount || 0,
+                                                    )}
                                                 </TableCell>
                                                 <TableCell className="px-4 py-2 text-xs border-b dark:border-gray-700">
                                                     <div className="flex justify-center gap-2">
@@ -588,15 +604,15 @@ const SellHistory = () => {
                                                                 >
                                                                     <FiEdit size={16} />
                                                                 </button>
-                                                        <button
-                                                            onClick={() => handleDelete(sell._id)}
-                                                            className="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition"
-                                                            title="Delete Sale"
-                                                        >
-                                                            <MdDelete size={16} />
-                                                        </button>
-                                                    </>
-                                                )}
+                                                                <button
+                                                                    onClick={() => handleDelete(sell._id)}
+                                                                    className="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition"
+                                                                    title="Delete Sale"
+                                                                >
+                                                                    <MdDelete size={16} />
+                                                                </button>
+                                                            </>
+                                                        )}
                                                         <button
                                                             onClick={() => handleDownload(sell)}
                                                             className="p-1 text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-900/20 rounded-md transition"
@@ -650,10 +666,22 @@ const SellHistory = () => {
                     }}
                     onGenerate={confirmDownload}
                     initialDeliveryInfo={{
-                        contactPerson: sellForPDF.deliveryInfo?.contactPerson || sellForPDF.customerInfo.contactPerson || "",
-                        email: sellForPDF.deliveryInfo?.email || sellForPDF.customerInfo.email || "",
-                        phone: sellForPDF.deliveryInfo?.phone || sellForPDF.customerInfo.phone || "",
-                        address: sellForPDF.deliveryInfo?.address || sellForPDF.customerInfo.address || ""
+                        contactPerson:
+                            sellForPDF.deliveryInfo?.contactPerson ||
+                            sellForPDF.customerInfo.contactPerson ||
+                            "",
+                        email:
+                            sellForPDF.deliveryInfo?.email ||
+                            sellForPDF.customerInfo.email ||
+                            "",
+                        phone:
+                            sellForPDF.deliveryInfo?.phone ||
+                            sellForPDF.customerInfo.phone ||
+                            "",
+                        address:
+                            sellForPDF.deliveryInfo?.address ||
+                            sellForPDF.customerInfo.address ||
+                            "",
                     }}
                     initialExtraData={{
                         eWayBillNo: sellForPDF.eWayBillNo,
@@ -664,7 +692,7 @@ const SellHistory = () => {
                         lrNo: sellForPDF.lrNo,
                         lrDate: sellForPDF.lrDate,
                         transportation: sellForPDF.transportation,
-                        selectedBanks: sellForPDF.selectedBanks
+                        selectedBanks: sellForPDF.selectedBanks,
                     }}
                     availableBanks={sellForPDF.warehouseId?.bankDetails || []}
                     customerName={sellForPDF.customerInfo.name}

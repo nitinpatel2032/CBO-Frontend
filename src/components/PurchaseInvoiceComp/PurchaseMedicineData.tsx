@@ -1087,15 +1087,13 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(({ onUpd
                                       : undefined
                               }
                               min={
-                                field.name === "deliveryDate"
-                                  ? new Date().toISOString().split("T")[0]
-                                  : field.name === "quantity"
-                                    ? "1"
-                                    : field.name === "mrp" || field.name === "purchasePrice"
-                                      ? "0.01"
-                                      : field.name === "gstRate"
-                                        ? "0"
-                                        : undefined
+                                field.name === "quantity"
+                                  ? "1"
+                                  : field.name === "mrp" || field.name === "purchasePrice"
+                                    ? "0.01"
+                                    : field.name === "gstRate"
+                                      ? "0"
+                                      : undefined
                               }
                               max={
                                 field.name === "gstRate"
