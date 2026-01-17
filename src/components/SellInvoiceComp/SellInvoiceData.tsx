@@ -117,6 +117,7 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }
     }, [warehouses, invoice.warehouseId]);
 
     /* -------- Effect -------- */
+    /* -------- Effect for Initialization -------- */
     useEffect(() => {
         if (!initializedRef.current) {
             let defaultWarehouseId = "";
@@ -140,9 +141,16 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }
             setInvoice(data);
             onUpdate(data);
             initializedRef.current = true;
-        } 
-        // Removed aggressive else-if block that was overwriting user edits
+        }
     }, [initialDataString]);
+
+    /* -------- Keep Sell Order Number Synced -------- */
+    // Since Sell Order Number is fetched asynchronously in Create Mode, we need to update it when it arrives.
+    useEffect(() => {
+        if (initialData?.sellOrderNumber && initialData.sellOrderNumber !== invoice.sellOrderNumber) {
+            setInvoice(prev => ({ ...prev, sellOrderNumber: initialData.sellOrderNumber! }));
+        }
+    }, [initialData?.sellOrderNumber]);
 
     /* ------- Input Config (for loop rendering) ------- */
     // Moved to separate render to handle select vs input
@@ -233,14 +241,14 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }
                     />
                 </div>
 
-                {/* Sell Date */}
+                {/* Sale Date */}
                 <div className="md:col-span-1">
                     <Label required>
                         <MdCalendarToday
                             className="ml-0.5 dark:text-white/90 text-gray-800"
                             size={18}
                         />
-                        Sell Date
+                        Sale Date
                     </Label>
                     <Input
                         type="date"

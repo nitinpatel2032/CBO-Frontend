@@ -9,30 +9,33 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative p-6 bg-white z-1 dark:bg-gray-800 sm:p-0">
-      <div className="relative flex flex-col justify-center w-full h-screen lg:flex-row dark:bg-gray-800 sm:p-0">
-        <div
-          className="items-center hidden w-full h-full lg:w-1/2 lg:grid"
-          style={{
-            background: `linear-gradient(rgba(35, 1, 39, 0.404), rgba(0, 32, 58, 0.356)),
+    <div className="relative min-h-screen flex bg-white dark:bg-gray-800">
+      {/* Left Side - Image & Branding (Hidden on mobile) */}
+      <div
+        className="hidden lg:flex lg:w-1/2 relative items-center justify-center"
+        style={{
+          background: `linear-gradient(rgba(35, 1, 39, 0.404), rgba(0, 32, 58, 0.356)),
           url("${backImg}") no-repeat center center/cover`,
-          }}
-        >
-          <div className="relative flex items-center justify-center z-1">
-            {/* <!-- ===== Common Grid Shape Start ===== --> */}
-            <GridShape />
-            <div className="flex flex-col items-center max-w-xs">
-              <p className="text-center text-white font-semibold text-lg">
-                Log in to manage pharmacy operations, and stay connected with
-                the CBO.
-              </p>
-            </div>
-          </div>
+        }}
+      >
+        <div className="relative z-10 flex flex-col items-center max-w-xs p-12 text-center">
+          <GridShape />
+          <p className="mt-6 text-white font-semibold text-lg leading-relaxed">
+            Log in to manage pharmacy operations, and stay connected with the CBO.
+          </p>
         </div>
-        <div className="fixed z-50 hidden bottom-6 right-6 sm:block">
-          <ThemeTogglerTwo />
+      </div>
+
+      {/* Right Side - Form Content */}
+      <div className="flex-1 flex flex-col justify-center items-center w-full p-6 sm:p-12 lg:w-1/2">
+        <div className="w-full max-w-md">
+          {children}
         </div>
-        {children}
+      </div>
+
+      {/* Theme Toggler - Fixed Position */}
+      <div className="fixed bottom-6 right-6 z-50">
+        <ThemeTogglerTwo />
       </div>
     </div>
   );

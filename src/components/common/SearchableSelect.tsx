@@ -79,7 +79,7 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
             }
         }}
         className={`
-          flex items-center justify-between w-full px-3 py-2 
+          flex items-center justify-between w-full px-3 py-1.5 
           bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 
           rounded-md cursor-pointer hover:border-gray-400 dark:hover:border-gray-600 
           transition-colors select-none

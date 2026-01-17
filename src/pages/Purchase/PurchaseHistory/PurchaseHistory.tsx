@@ -23,7 +23,7 @@ import { BACKEND_URL } from "../../../helper/BaseUrl";
 import PurchaseModal from "../../../components/PurchaseInvoiceComp/PurchaseModal";
 
 /* ---------- Icons ---------- */
-import { FiEdit, FiEye, FiDownload } from "react-icons/fi";
+import { FiEdit, FiEye, FiDownload, FiPlus } from "react-icons/fi";
 import { MdDelete } from "react-icons/md";
 import { pdf } from "@react-pdf/renderer";
 import InvoicePDF from "../PurchaseInvoice/InvoicePDF";
@@ -346,9 +346,10 @@ const PurchaseHistory = () => {
                     </span>
                     <button
                         onClick={() => navigate("/purchase-invoice")}
-                        className="bg-white text-blue-600 px-4 py-1.5 text-sm rounded-md hover:bg-gray-100 transition font-medium"
+                        className="flex items-center gap-2 px-3 py-1.5 rounded-md text-blue-600 bg-white transition font-medium text-sm hover:bg-gray-100"
                     >
-                        + New Purchase
+                        <FiPlus size={16} />
+                        New Purchase
                     </button>
                 </div>
 
@@ -360,7 +361,7 @@ const PurchaseHistory = () => {
                         </div>
                     ) : purchases.length === 0 ? (
                         <div className="text-center py-20 text-gray-500 dark:text-gray-400">
-                            No purchase history found
+                            No Purchase Records Found
                         </div>
                     ) : (
                         <>

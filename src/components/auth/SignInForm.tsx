@@ -123,9 +123,8 @@ export default function SignInForm() {
   };
 
   return (
-    <div className="flex flex-col flex-1">
-      <div className="flex flex-col justify-center flex-1 w-full max-w-md mx-auto">
-        <div className="mb-5 sm:mb-8 text-center">
+    <div className="w-full">
+        <div className="mb-8 text-center">
           {/* Logo */}
           <img
             src={logo}
@@ -237,7 +236,6 @@ export default function SignInForm() {
             </div> */}
           </div>
         </form>
-      </div>
     </div>
   );
 }

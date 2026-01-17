@@ -20,7 +20,7 @@ import Pagination from "../../../components/common/Pagination";
 import { BACKEND_URL } from "../../../helper/BaseUrl";
 
 /* ---------- Icons ---------- */
-import { FiEdit, FiEye, FiDownload } from "react-icons/fi";
+import { FiEdit, FiEye, FiDownload, FiPlus } from "react-icons/fi";
 import { MdDelete } from "react-icons/md";
 import { pdf } from "@react-pdf/renderer";
 import SellInvoiceCreditPDF from "../SellInvoice/SellInvoiceCreditPDF";
@@ -417,31 +417,30 @@ const SellHistory = () => {
 
     return (
         <>
-            <PageMeta title="Sell History | CBO - MANMED" description="" />
-            <PageBreadcrumb pageTitle="Sell History" />
+            <PageMeta title="Sales History | CBO - MANMED" description="" />
+            <PageBreadcrumb pageTitle="Sales History" />
 
             <div className="rounded-lg border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
                 {/* Heading */}
                 <div className="w-full bg-green-600 dark:bg-green-800 px-4 py-1.5 rounded-tl-lg rounded-tr-lg text-white flex justify-between items-center">
                     <span className="text-lg font-semibold dark:text-gray-100">
-                        Sell History
+                        Sales History
                     </span>
-                    <div className="flex items-center gap-3">
-                        <div className="w-64">
-                            <SearchableSelect
-                                placeholder="Search Invoice No..."
-                                value={searchQuery}
-                                onChange={handleSelectInvoice}
-                                onSearch={handleSearch}
-                                options={searchOptions}
-                                className="text-gray-900"
-                            />
-                        </div>
+                    <div className="flex gap-3">
+                        <SearchableSelect
+                            placeholder="Search Invoice No..."
+                            value={searchQuery}
+                            onChange={handleSelectInvoice}
+                            onSearch={handleSearch}
+                            options={searchOptions}
+                            className="text-gray-900 w-60"
+                        />
                         <button
-                            onClick={() => navigate("/sell-invoice")}
-                            className="bg-white text-green-600 px-4 py-1.5 text-sm rounded-md hover:bg-gray-100 transition font-medium"
+                            onClick={() => navigate("/sales-invoice")}
+                            className="flex items-center gap-2 px-3 py-1.5 rounded-md text-green-600 bg-white transition font-medium text-sm hover:bg-gray-100"
                         >
-                            + New Sale
+                            <FiPlus size={16} />
+                            New Sale
                         </button>
                     </div>
                 </div>
@@ -453,48 +452,8 @@ const SellHistory = () => {
                             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
                         </div>
                     ) : !sells || sells.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center py-20 px-4">
-                            <div className="bg-green-50 dark:bg-green-900/20 rounded-full p-6 mb-6">
-                                <svg
-                                    className="w-20 h-20 text-green-600 dark:text-green-400"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={1.5}
-                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                    />
-                                </svg>
-                            </div>
-                            <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2">
-                                No Sell Records Found
-                            </h3>
-                            <p className="text-gray-500 dark:text-gray-400 text-center mb-6 max-w-md">
-                                You haven't created any sell invoices yet. Start by creating
-                                your first sale to see it listed here.
-                            </p>
-                            <button
-                                onClick={() => navigate("/sell-invoice")}
-                                className="bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800 text-white px-6 py-2.5 rounded-lg font-medium transition-all duration-200 shadow-md hover:shadow-lg flex items-center gap-2"
-                            >
-                                <svg
-                                    className="w-5 h-5"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M12 4v16m8-8H4"
-                                    />
-                                </svg>
-                                Create Your First Sale
-                            </button>
+                        <div className="text-center py-20 text-gray-500 dark:text-gray-400">
+                            No Sales Records Found
                         </div>
                     ) : (
                         <>

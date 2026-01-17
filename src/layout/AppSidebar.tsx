@@ -72,18 +72,18 @@ const navItems: NavItem[] = [
   },
   {
     icon: <MdShoppingCartCheckout size={20} />,
-    name: "Sells",
+    name: "Sales",
     permission: "sales.read",
     subItems: [
       {
         icon: <PiInvoiceFill size={20} />,
-        name: "Sell Invoice",
-        path: "/sell-invoice",
+        name: "Sales Invoice",
+        path: "/sales-invoice",
       },
       {
         icon: <MdFormatListBulleted size={20} />,
-        name: "Sell History",
-        path: "/sell-history",
+        name: "Sales History",
+        path: "/sales-history",
       },
     ],
   },

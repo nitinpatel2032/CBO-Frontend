@@ -689,7 +689,7 @@ const PurchaseInvoice = () => {
               <button
                 onClick={handleSave}
                 disabled={payload.items.length === 0 || loading}
-                className={`bg-indigo-600 text-white px-4 py-1.5 text-sm rounded-md hover:bg-indigo-700 transition 
+                className={`bg-blue-600 text-white px-4 py-1.5 text-sm rounded-md hover:bg-blue-700 transition 
             ${payload.items.length === 0 || loading
                     ? "cursor-not-allowed opacity-50"
                     : "cursor-pointer opacity-100"

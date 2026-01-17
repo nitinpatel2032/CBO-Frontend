@@ -366,8 +366,8 @@ const SellInvoice = () => {
 
     return (
         <>
-            <PageMeta title="Sell Invoice | CBO - MANMED" description="" />
-            <PageBreadcrumb pageTitle="Sell Invoice" />
+            <PageMeta title="Sales Invoice | CBO - MANMED" description="" />
+            <PageBreadcrumb pageTitle="Sales Invoice" />
 
             {fetchingData ? (
                 <div className="rounded-lg border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-20">
@@ -383,11 +383,11 @@ const SellInvoice = () => {
                     {/* Heading */}
                     <div className="w-full bg-green-600 dark:text-gray-300 dark:bg-green-800 px-4 py-2 rounded-tl-lg rounded-tr-lg text-white flex justify-between items-center">
                         <span className="text-lg font-semibold dark:text-gray-100">
-                            {editMode ? "Edit Sell Invoice" : "Create Sell Invoice"}
+                            {editMode ? "Edit Sales Invoice" : "Create Sales Invoice"}
                         </span>
                     </div>
 
-                    {/* Sell Invoice Data Form */}
+                    {/* Sales Invoice Data Form */}
                     <SellInvoiceData
                         ref={invoiceRef}
                         initialData={
@@ -398,7 +398,9 @@ const SellInvoice = () => {
                                       sellDate: new Date(initialPayload.sellDate).toISOString().split('T')[0],
                                       deliveryDate: new Date(initialPayload.deliveryDate).toISOString().split('T')[0],
                                   }
-                                : undefined
+                                : {
+                                      sellOrderNumber: payload.sellOrderNumber, // Pass the fetched SO number in Create Mode
+                                  }
                         }
                         onUpdate={(data) =>
                             setPayload((prev) => ({
