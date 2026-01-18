@@ -427,9 +427,9 @@ export default function UserList() {
                                     type="select"
                                     value={formData.assignedWarehouse}
                                     onChange={handleChange}
+                                    placeholder="Select Warehouse"
                                     required={formData.role !== "SUPER_ADMIN"}
                                     options={[
-                                        { value: "", label: "Select Warehouse" },
                                         ...warehouses.map(w => ({ value: w._id, label: w.name }))
                                     ]}
                                 />

@@ -312,7 +312,14 @@ const SellModal: React.FC<Props> = ({ sell, onClose, onEdit }) => {
                                             <div className="font-medium text-gray-900 dark:text-gray-100">{batch.batchNo}</div>
                                             {batch.expiryDate && (
                                                 <div className="text-xs text-red-500 mt-0.5">
-                                                    Exp: {new Date(batch.expiryDate).toLocaleDateString('en-GB')}
+                                                    Exp: {
+                                                        /^\d{4}-\d{2}$/.test(batch.expiryDate)
+                                                            ? (() => {
+                                                                const [y, m] = batch.expiryDate.split('-');
+                                                                return `${m}/${y}`;
+                                                            })()
+                                                            : new Date(batch.expiryDate).toLocaleDateString('en-GB')
+                                                    }
                                                 </div>
                                             )}
                                             {batch.manufacturingDate && (

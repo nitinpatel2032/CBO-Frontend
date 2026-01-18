@@ -135,12 +135,6 @@ export default function Profile() {
             return;
         }
 
-        // Note: Creating a separate password change endpoint is best practice, 
-        // but here we might use the update endpoint if it supports password verification.
-        // The current updateUser controller allows password update but doesn't verify old password.
-        // This is a security limitation of the current quick CRUD implementation.
-        // We will just update the password for now.
-
         try {
             setLoading(true);
             const token = Cookies.get("CBO-Token");

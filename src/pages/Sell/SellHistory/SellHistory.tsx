@@ -233,8 +233,8 @@ const SellHistory = () => {
 
     /* ---------- Handle Edit ---------- */
     const handleEdit = (sell: Sell) => {
-        // Navigate to sell invoice with edit mode and ID in URL
-        navigate(`/sell-invoice?edit=true&id=${sell._id}`);
+        // Navigate to sales invoice with edit mode and ID in URL
+        navigate(`/sales-invoice?edit=true&id=${sell._id}`);
     };
 
     /* ---------- Handle Download ---------- */

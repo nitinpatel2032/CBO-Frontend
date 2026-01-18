@@ -89,6 +89,25 @@ interface Props {
     initialPaymentTerms?: string;
 }
 
+const formatExpiryDate = (dateString: string) => {
+    if (!dateString) return "";
+    // Handle "YYYY-MM"
+    if (/^\d{4}-\d{2}$/.test(dateString)) {
+        const [year, month] = dateString.split("-");
+        return `${month}/${year}`;
+    }
+    // Handle "YYYY-MM-DD" or standard date
+    try {
+        const date = new Date(dateString);
+        if (!isNaN(date.getTime())) {
+            return date.toLocaleDateString('en-GB', { month: '2-digit', year: 'numeric' });
+        }
+    } catch (e) {
+        // ignore
+    }
+    return dateString;
+};
+
 const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPaymentTerms, warehouseId }: Props, ref) => {
     /* ---------- States ---------- */
     const [medicines, setMedicines] = useState<MedicineInfo[]>(initialItems || []);
@@ -115,7 +134,7 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
 
                 return {
                     ...item,
-                    expiryDate: item.expiryDate ? new Date(item.expiryDate).toLocaleDateString('en-GB', { month: '2-digit', year: 'numeric' }) : "",
+                    expiryDate: item.expiryDate ? formatExpiryDate(item.expiryDate) : "",
 
                     gstAmount: Number(gstAmount.toFixed(2)),
                     totalPrice: Number(totalPrice.toFixed(2))
@@ -332,7 +351,7 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
             form: (med as any).form || "",
             manufacturer: (med as any).manufacturer || "",
             batchNumber: targetBatch?.batchNumber || targetBatch?.batchNo || "",
-            expiryDate: targetBatch?.expiryDate ? new Date(targetBatch.expiryDate).toLocaleDateString('en-GB', { month: '2-digit', year: 'numeric' }) : "",
+            expiryDate: targetBatch?.expiryDate ? formatExpiryDate(targetBatch.expiryDate) : "",
             hsn: targetBatch?.hsnCode || med.medicineCode || "",
             itemCode: targetBatch?.itemCode || "",
             quantity: 1,
@@ -755,7 +774,7 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
                                                                             }}
                                                                             className="text-[10px] bg-gray-100 hover:bg-green-200 dark:bg-gray-800 dark:hover:bg-green-900 px-1.5 py-0.5 rounded text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 transition-colors"
                                                                         >
-                                                                            {b.batchNo} ({b.quantityAvailable}) - Exp: {new Date(b.expiryDate).toLocaleDateString('en-GB', { month: '2-digit', year: 'numeric' })}
+                                                                            {b.batchNo} ({b.quantityAvailable}) - Exp: {formatExpiryDate(b.expiryDate)}
                                                                         </button>
                                                                     ))}
                                                                     {batches.length > 3 && (

@@ -175,7 +175,7 @@ const SellInvoice = () => {
                             "Error while fetching sell data",
                         icon: "error",
                     });
-                    navigate("/sell-history");
+                    navigate("/sales-history");
                 })
                 .finally(() => {
                     setFetchingData(false);
@@ -342,10 +342,10 @@ const SellInvoice = () => {
                                 icon: "success"
                             });
 
-                            // Navigate back to sell history
+                            // Navigate back to sales history
                             setTimeout(() => {
-                                // navigate("/sell-history");
-                                window.location.href = "/sell-history";
+                                // navigate("/sales-history");
+                                window.location.href = "/sales-history";
                             }, 1000);
                         })
                         .catch((err) => {
@@ -455,7 +455,7 @@ const SellInvoice = () => {
 
                     <div className="flex justify-end m-4 gap-2">
                         <button
-                            onClick={() => window.location.href = "/sell-history"}
+                            onClick={() => window.location.href = "/sales-history"}
                             className="bg-gray-600 text-white px-4 py-1.5 text-sm rounded-md hover:bg-gray-700 transition"
                         >
                             {editMode ? "Cancel" : "Back to History"}

@@ -76,7 +76,7 @@ export default function FormField({
                     disabled={disabled}
                     className={`${baseInputClass} ${disabled ? "opacity-50 cursor-not-allowed bg-slate-100 dark:bg-slate-800" : ""}`}
                 >
-                    <option value="">Select {label}</option>
+                    <option value="">{placeholder || `Select ${label}`}</option>
                     {options?.map((option) => (
                         <option key={option.value} value={option.value}>
                             {option.label}
