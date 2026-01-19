@@ -356,7 +356,7 @@ export default function Home() {
                 >
                   <div>
                     <p className="text-sm font-medium text-slate-900 dark:text-white">
-                      {sale.billNumber}
+                      {sale.invoiceNo}
                     </p>
                     <p className="text-xs text-slate-600 dark:text-slate-400">
                       {sale.customerInfo?.name || "Walk-in"}
@@ -364,10 +364,10 @@ export default function Home() {
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-semibold text-green-600">
-                      {formatCurrency(sale.finalAmount)}
+                      {formatCurrency(sale.netAmount)}
                     </p>
                     <p className="text-xs text-slate-500">
-                      {new Date(sale.billDate).toLocaleDateString()}
+                      {new Date(sale.invoiceDate).toLocaleDateString('en-GB')}
                     </p>
                   </div>
                 </div>
@@ -405,7 +405,7 @@ export default function Home() {
                       {formatCurrency(purchase.netAmount)}
                     </p>
                     <p className="text-xs text-slate-500">
-                      {new Date(purchase.entryDate).toLocaleDateString()}
+                      {new Date(purchase.entryDate).toLocaleDateString('en-GB')}
                     </p>
                   </div>
                 </div>

@@ -56,5 +56,7 @@ export interface PurchasePayload {
   grossAmount?: number;
   totalGST?: number;
   netAmount?: number;
+  paidAmount?: number;
+  dueAmount?: number;
   status: string;
 }

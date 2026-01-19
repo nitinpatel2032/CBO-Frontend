@@ -1,0 +1,477 @@
+import { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { FaArrowLeft, FaPlus, FaFileInvoice, FaMoneyBillWave } from "react-icons/fa";
+import PageMeta from "../../components/common/PageMeta";
+import DataTable from "../../components/common/DataTable";
+import CollapsibleForm from "../../components/common/CollapsibleForm";
+import FormField from "../../components/common/FormField";
+import Toast from "../../components/common/Toast";
+import { BACKEND_URL } from "../../helper/BaseUrl";
+import axios from "axios";
+import Cookies from "js-cookie";
+import moment from "moment";
+import SearchableSelect, { SearchableSelectOption } from "../../components/common/SearchableSelect";
+
+interface LedgerEntry {
+    _id: string;
+    date: string;
+    transactionType: string;
+    referenceNo: string;
+    debit: number;
+    credit: number;
+    balance: number;
+    note: string;
+}
+
+interface PartyInfo {
+    _id: string;
+    name: string;
+    partyType: string;
+    gstin?: string;
+    phone?: string;
+    address?: string;
+}
+
+export default function LedgerDetail() {
+    const { id } = useParams();
+    const navigate = useNavigate();
+    const [entries, setEntries] = useState<LedgerEntry[]>([]);
+    const [party, setParty] = useState<PartyInfo | null>(null);
+    const [loading, setLoading] = useState(false);
+    const [showForm, setShowForm] = useState(false);
+
+    const [formData, setFormData] = useState({
+        date: moment().format("YYYY-MM-DD"),
+        transactionType: "RECEIPT",
+        referenceNo: "",
+        amount: "",
+        note: ""
+    });
+    const [isEditMode, setIsEditMode] = useState(false);
+    const [editId, setEditId] = useState<string | null>(null);
+    const [isManual, setIsManual] = useState(false);
+
+    const [partyInvoices, setPartyInvoices] = useState<string[]>([]);
+    const [fetchingInvoices, setFetchingInvoices] = useState(false);
+
+    const [toast, setToast] = useState<{
+        isOpen: boolean;
+        message: string;
+        type: "success" | "error";
+    }>({
+        isOpen: false,
+        message: "",
+        type: "success"
+    });
+
+    const showToast = (message: string, type: "success" | "error" = "success") => {
+        setToast({ isOpen: true, message, type });
+    };
+
+    const fetchLedger = async () => {
+        setLoading(true);
+        try {
+            const token = Cookies.get("CBO-Token");
+            const [ledgerRes, partyRes] = await Promise.all([
+                axios.get(`${BACKEND_URL}/ledger/${id}`, { headers: { Authorization: `Bearer ${token}` } }),
+                // We don't have a direct getPartyById, so we fetch from common list for now or define one
+                // For now, let's assume we can get it from the ledger entries metadata or party info in entries
+                axios.get(`${BACKEND_URL}/ledger/parties`, { headers: { Authorization: `Bearer ${token}` } })
+            ]);
+
+            if (ledgerRes.data.success) {
+                setEntries(ledgerRes.data.data);
+            }
+            if (partyRes.data.success) {
+                const found = partyRes.data.data.find((p: any) => p._id === id);
+                setParty(found);
+            }
+        } catch (error: any) {
+            showToast(error.response?.data?.message || "Failed to fetch ledger details", "error");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchLedger();
+    }, [id]);
+
+    const fetchPartyInvoices = async () => {
+        if (!party) return;
+        setFetchingInvoices(true);
+        try {
+            const token = Cookies.get("CBO-Token");
+            const endpoint = party.partyType === "Customer" ? "sells" : "purchases";
+            const idParam = party.partyType === "Customer" ? "customerId" : "supplierId";
+            
+            const res = await axios.get(`${BACKEND_URL}/${endpoint}?${idParam}=${id}&limit=50`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+
+            if (res.data.success) {
+                const invoices = res.data.data.map((inv: any) => inv.invoiceNo).filter(Boolean);
+                setPartyInvoices(invoices);
+            }
+        } catch (error) {
+            console.error("Failed to fetch party invoices", error);
+        } finally {
+            setFetchingInvoices(false);
+        }
+    };
+
+    const invoiceOptions: SearchableSelectOption[] = [
+        ...partyInvoices.map(inv => ({ label: inv, value: inv })),
+        { label: "-- Manual Entry --", value: "MANUAL" }
+    ];
+
+    useEffect(() => {
+        if (party) {
+            fetchPartyInvoices();
+        }
+    }, [party]);
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        try {
+            const token = Cookies.get("CBO-Token");
+            const warehouseId = Cookies.get("CBO-AssignedWarehouse") 
+                ? JSON.parse(Cookies.get("CBO-AssignedWarehouse")!)._id 
+                : null;
+
+            if (!warehouseId) {
+                showToast("Warehouse not assigned", "error");
+                return;
+            }
+
+            const payload = {
+                partyId: id,
+                partyType: party?.partyType,
+                warehouseId,
+                date: formData.date,
+                transactionType: formData.transactionType,
+                referenceNo: formData.referenceNo,
+                debit: formData.transactionType === "PAYMENT" ? formData.amount : 0,
+                credit: formData.transactionType === "RECEIPT" ? formData.amount : 0,
+                note: formData.note
+            };
+
+            const url = isEditMode 
+                ? `${BACKEND_URL}/ledger/${editId}` 
+                : `${BACKEND_URL}/ledger/entry`;
+            
+            const method = isEditMode ? "put" : "post";
+
+            const response = await axios({
+                method,
+                url,
+                data: payload,
+                headers: { Authorization: `Bearer ${token}` }
+            });
+
+            if (response.data.success) {
+                showToast(isEditMode ? "Entry updated successfully" : "Entry added successfully");
+                handleCloseForm();
+                fetchLedger();
+            }
+        } catch (error: any) {
+            showToast(error.response?.data?.message || `Failed to ${isEditMode ? "update" : "add"} entry`, "error");
+        }
+    };
+
+    const handleEdit = (entry: LedgerEntry) => {
+        setIsEditMode(true);
+        setEditId(entry._id);
+        const amount = entry.debit > 0 ? entry.debit : entry.credit;
+        
+        // Determine if it was a manual entry or from dropdown
+        const isEntryManual = !!(entry.referenceNo && !partyInvoices.includes(entry.referenceNo));
+        setIsManual(isEntryManual);
+
+        setFormData({
+            date: moment(entry.date).format("YYYY-MM-DD"),
+            transactionType: entry.transactionType,
+            referenceNo: entry.referenceNo,
+            amount: amount.toString(),
+            note: entry.note || ""
+        });
+        setShowForm(true);
+    };
+
+    const handleDelete = async (entry: LedgerEntry) => {
+        if (!window.confirm("Are you sure you want to delete this ledger entry? This will recalculate the running balance.")) return;
+        
+        try {
+            const token = Cookies.get("CBO-Token");
+            const response = await axios.delete(`${BACKEND_URL}/ledger/${entry._id}`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+
+            if (response.data.success) {
+                showToast("Entry deleted successfully");
+                fetchLedger();
+            }
+        } catch (error: any) {
+            showToast(error.response?.data?.message || "Failed to delete entry", "error");
+        }
+    };
+
+    const handleCloseForm = () => {
+        setShowForm(false);
+        setIsEditMode(false);
+        setEditId(null);
+        setIsManual(false);
+        setFormData({
+            date: moment().format("YYYY-MM-DD"),
+            transactionType: "RECEIPT",
+            referenceNo: "",
+            amount: "",
+            note: ""
+        });
+    };
+
+    const columns = [
+        { 
+            key: "date", 
+            header: "Date",
+            render: (e: LedgerEntry) => moment(e.date).format("DD-MM-YYYY")
+        },
+        { key: "transactionType", header: "Type" },
+        { key: "referenceNo", header: "Ref No." },
+        { 
+            key: "debit", 
+            header: "Debit (Dr)", 
+            className: "text-right",
+            render: (e: LedgerEntry) => e.debit > 0 ? e.debit.toLocaleString('en-IN', { minimumFractionDigits: 2 }) : "-"
+        },
+        { 
+            key: "credit", 
+            header: "Credit (Cr)", 
+            className: "text-right",
+            render: (e: LedgerEntry) => e.credit > 0 ? e.credit.toLocaleString('en-IN', { minimumFractionDigits: 2 }) : "-"
+        },
+        { 
+            key: "balance", 
+            header: "Balance", 
+            className: "text-right font-semibold",
+            render: (e: LedgerEntry) => {
+                let colorClass = "text-green-600";
+                if (e.balance > 0) {
+                    colorClass = party?.partyType === "Customer" ? "text-red-600" : "text-yellow-600";
+                } else if (e.balance < 0) {
+                    colorClass = party?.partyType === "Supplier" ? "text-red-600" : "text-yellow-600";
+                }
+
+                return (
+                    <span className={colorClass}>
+                        {Math.abs(e.balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        <span className="ml-1 text-[10px]">{e.balance >= 0 ? "Dr" : "Cr"}</span>
+                    </span>
+                );
+            }
+        }
+    ];
+
+    return (
+        <>
+            <PageMeta title={`Ledger - ${party?.name || 'Loading...'} | CBO - MANMED`} description="View transaction history" />
+
+            <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                        <button 
+                            onClick={() => navigate("/ledger")}
+                            className="p-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition-all"
+                        >
+                            <FaArrowLeft size={16} />
+                        </button>
+                        <div>
+                            <h1 className="text-xl font-semibold text-slate-800 dark:text-slate-200">
+                                {party?.name || "Loading..."}
+                            </h1>
+                            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                                {party?.partyType} • {party?.gstin || "No GSTIN"}
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        onClick={() => setShowForm(true)}
+                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 shadow-md transition-all text-sm font-medium"
+                    >
+                        <FaPlus />
+                        Add Payment/Receipt
+                    </button>
+                </div>
+
+                {/* Summary Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="bg-white dark:bg-slate-800 p-5 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Current Balance</p>
+                                <h3 className={`text-2xl font-bold mt-1 ${
+                                    (entries[entries.length - 1]?.balance || 0) === 0 
+                                    ? "text-green-600" 
+                                    : (entries[entries.length - 1]?.balance > 0) 
+                                        ? (party?.partyType === "Customer" ? "text-red-600" : "text-yellow-600")
+                                        : (party?.partyType === "Supplier" ? "text-red-600" : "text-yellow-600")
+                                }`}>
+                                    ₹{Math.abs(entries[entries.length - 1]?.balance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                    <span className="text-sm ml-1">{(entries[entries.length - 1]?.balance || 0) >= 0 ? "Dr" : "Cr"}</span>
+                                </h3>
+                            </div>
+                            <div className="p-3 bg-blue-50 dark:bg-blue-900/20 text-blue-600 rounded-lg">
+                                <FaMoneyBillWave size={24} />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-white dark:bg-slate-800 p-5 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Debits (Sales/Pmts)</p>
+                                <h3 className="text-2xl font-bold mt-1 text-slate-800 dark:text-slate-200">
+                                    ₹{entries.reduce((sum, e) => sum + (e.debit || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                </h3>
+                            </div>
+                            <div className="p-3 bg-green-50 dark:bg-green-900/20 text-green-600 rounded-lg">
+                                <FaFileInvoice size={24} />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-white dark:bg-slate-800 p-5 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Credits (Purch/Rects)</p>
+                                <h3 className="text-2xl font-bold mt-1 text-slate-800 dark:text-slate-200">
+                                    ₹{entries.reduce((sum, e) => sum + (e.credit || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                </h3>
+                            </div>
+                            <div className="p-3 bg-purple-50 dark:bg-purple-900/20 text-purple-600 rounded-lg">
+                                <FaMoneyBillWave size={24} />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md border border-slate-200 dark:border-slate-700 overflow-hidden">
+                    <DataTable
+                        data={entries}
+                        columns={columns}
+                        loading={loading}
+                        onEdit={handleEdit}
+                        onDelete={handleDelete}
+                        actions={true}
+                    />
+                </div>
+
+                <CollapsibleForm
+                    isOpen={showForm}
+                    onClose={handleCloseForm}
+                    title={isEditMode ? "Edit Ledger Entry" : "Add Ledger Entry"}
+                >
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <FormField
+                                label="Date"
+                                name="date"
+                                type="date"
+                                value={formData.date}
+                                onChange={(e) => setFormData(prev => ({ ...prev, date: e.target.value }))}
+                                required
+                            />
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                    Transaction Type <span className="text-red-500">*</span>
+                                </label>
+                                <select
+                                    value={formData.transactionType}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, transactionType: e.target.value }))}
+                                    className="w-full px-3 py-1.5 text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    required
+                                >
+                                    <option value="RECEIPT">Receipt (Money Received)</option>
+                                    <option value="PAYMENT">Payment (Money Paid)</option>
+                                    <option value="ADJUSTMENT">Adjustment</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                    Reference No. <span className="text-red-500">*</span>
+                                </label>
+                                <SearchableSelect
+                                    placeholder={fetchingInvoices ? "Fetching..." : "Select Invoice"}
+                                    value={isManual ? "MANUAL" : formData.referenceNo}
+                                    onChange={(val) => {
+                                        if (val === "MANUAL") {
+                                            setIsManual(true);
+                                            setFormData(prev => ({ ...prev, referenceNo: "" }));
+                                        } else {
+                                            setIsManual(false);
+                                            setFormData(prev => ({ ...prev, referenceNo: val }));
+                                        }
+                                    }}
+                                    options={invoiceOptions}
+                                    isLoading={fetchingInvoices}
+                                    className="w-full"
+                                />
+                                {isManual && (
+                                    <input
+                                        type="text"
+                                        className="mt-2 w-full px-3 py-1.5 text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                        placeholder="Enter Manual Reference No."
+                                        value={formData.referenceNo}
+                                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData(prev => ({ ...prev, referenceNo: e.target.value }))}
+                                        required
+                                    />
+                                )}
+                            </div>
+                            <FormField
+                                label="Amount (₹)"
+                                name="amount"
+                                type="number"
+                                value={formData.amount}
+                                onChange={(e) => setFormData(prev => ({ ...prev, amount: e.target.value }))}
+                                placeholder="Enter amount"
+                                required
+                            />
+                        </div>
+                        <FormField
+                            label="Note"
+                            name="note"
+                            type="textarea"
+                            value={formData.note}
+                            onChange={(e) => setFormData(prev => ({ ...prev, note: e.target.value }))}
+                            placeholder="Add internal remarks"
+                            rows={3}
+                        />
+
+                        <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-700 mt-6">
+                            <button
+                                type="button"
+                                onClick={handleCloseForm}
+                                className="px-4 py-2 text-sm font-medium bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 rounded-md hover:bg-slate-50 transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                className="px-4 py-2 text-sm font-medium bg-blue-600 text-white rounded-md hover:bg-blue-700 shadow-md transition-all"
+                            >
+                                Save Entry
+                            </button>
+                        </div>
+                    </form>
+                </CollapsibleForm>
+            </div>
+
+            <Toast
+                isOpen={toast.isOpen}
+                onClose={() => setToast(prev => ({ ...prev, isOpen: false }))}
+                message={toast.message}
+                type={toast.type}
+            />
+        </>
+    );
+}

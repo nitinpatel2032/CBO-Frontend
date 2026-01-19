@@ -63,6 +63,8 @@ export interface SellPayload {
     discountRate?: number;
     discountAmount?: number;
     finalAmount: number;
+    paidAmount: number;
+    dueAmount: number;
     paymentTerms: string;
     status: string;
 }
@@ -101,6 +103,8 @@ const SellInvoice = () => {
         discountRate: 0,
         discountAmount: 0,
         finalAmount: 0,
+        paidAmount: 0,
+        dueAmount: 0,
         paymentTerms: "",
         status: "",
     });
@@ -128,6 +132,7 @@ const SellInvoice = () => {
                         sellDate: new Date(sellData.invoiceDate || sellData.sellDate || new Date()),
                         deliveryDate: new Date(sellData.deliveryDate || new Date()),
                         customerInfo: {
+                            _id: sellData.customerId?._id || sellData.customerId || "",
                             name: sellData.customerInfo?.name || "",
                             contactPerson: sellData.customerInfo?.contactPerson || "",
                             email: sellData.customerInfo?.email || "",
@@ -162,6 +167,8 @@ const SellInvoice = () => {
                         discountRate: sellData.discountRate || 0,
                         discountAmount: sellData.discountAmount || 0,
                         finalAmount: sellData.netAmount || sellData.finalAmount || 0,
+                        paidAmount: sellData.paidAmount || 0,
+                        dueAmount: sellData.dueAmount || 0,
                         paymentTerms: sellData.paymentTerms || "",
                         status: sellData.status || "",
                     };
@@ -322,6 +329,8 @@ const SellInvoice = () => {
                         grossAmount: payload.items.reduce((acc, curr) => acc + ((Number(curr.sellPrice) || 0) * (Number(curr.quantity) || 0)), 0),
                         totalGST: payload.items.reduce((acc, curr) => acc + (Number(curr.gstAmount) || 0), 0),
                         netAmount: payload.finalAmount,
+                        paidAmount: payload.paidAmount,
+                        dueAmount: payload.dueAmount,
                         status: "CONFIRMED",
                     };
 

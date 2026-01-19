@@ -12,6 +12,8 @@ interface CheckoutInfo {
   grossAmount: number;
   totalGST: number;
   netAmount: number;
+  paidAmount: number;
+  dueAmount: number;
   status: string;
 }
 
@@ -57,7 +59,6 @@ const PurchaseCheckout = ({ setCheckout, medicines, paymentTerms = "", onPayment
     gross = Number(gross.toFixed(2));
     gst = Number(gst.toFixed(2));
     net = Number(net.toFixed(2));
-
     setGrossAmount(gross);
     setTotalGST(gst);
     setNetAmount(net);
@@ -66,6 +67,8 @@ const PurchaseCheckout = ({ setCheckout, medicines, paymentTerms = "", onPayment
       grossAmount: gross,
       totalGST: gst,
       netAmount: net,
+      paidAmount: 0,
+      dueAmount: net,
       status: "completed",
     });
   }, [medicines, setCheckout]);
@@ -106,6 +109,7 @@ const PurchaseCheckout = ({ setCheckout, medicines, paymentTerms = "", onPayment
         </div>
 
         <hr className="border-slate-200 dark:border-gray-700 my-1" />
+
 
         {/* Payment Terms */}
         <div className="flex flex-col gap-1.5">

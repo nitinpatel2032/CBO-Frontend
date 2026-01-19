@@ -76,6 +76,8 @@ const PurchaseInvoice = () => {
     grossAmount: 0,
     totalGST: 0,
     netAmount: 0,
+    paidAmount: 0,
+    dueAmount: 0,
     status: "",
   });
   const [loading, setLoading] = useState(false);
@@ -167,6 +169,8 @@ const PurchaseInvoice = () => {
             grossAmount: purchaseData.grossAmount || 0,
             totalGST: purchaseData.totalGST || 0,
             netAmount: purchaseData.netAmount || 0,
+            paidAmount: purchaseData.paidAmount || 0,
+            dueAmount: purchaseData.dueAmount || 0,
             status: purchaseData.status || "",
           });
 
@@ -527,6 +531,8 @@ const PurchaseInvoice = () => {
               grossAmount: payload.grossAmount,
               totalGST: payload.totalGST,
               netAmount: payload.finalAmount,
+              paidAmount: payload.paidAmount,
+              dueAmount: payload.dueAmount,
               deliveryInfo: payload.deliveryInfo,
             };
 
@@ -661,6 +667,8 @@ const PurchaseInvoice = () => {
                 totalGST: data.checkout.totalGST,
                 netAmount: data.checkout.netAmount,
                 finalAmount: data.checkout.netAmount, // Sync finals
+                paidAmount: data.checkout.paidAmount,
+                dueAmount: data.checkout.dueAmount,
               }))
             }
           />

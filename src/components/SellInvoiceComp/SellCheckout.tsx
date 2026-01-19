@@ -7,6 +7,8 @@ import Textarea from "../form/input/TextArea";
 /* ------- Interfaces ------- */
 interface CheckoutInfo {
     finalAmount: number;
+    paidAmount: number;
+    dueAmount: number;
     paymentTerms: string;
     status: string;
 }
@@ -46,13 +48,14 @@ const SellCheckout = ({ onUpdate, medicines, initialPaymentTerms }: Props) => {
 
         // Gross amount = Net amount - Total GST
         const gross = net - gst;
-
         setGrossAmount(gross);
         setTotalGST(gst);
         setNetAmount(net);
 
         onUpdate({
             finalAmount: Number(net.toFixed(2)),
+            paidAmount: 0,
+            dueAmount: Number(net.toFixed(2)),
             paymentTerms,
             status: "completed",
         });
@@ -94,6 +97,7 @@ const SellCheckout = ({ onUpdate, medicines, initialPaymentTerms }: Props) => {
                 </div>
 
                 <hr className="border-slate-300 dark:border-neutral-700 my-1.5" />
+
 
                 {/* Payment Terms */}
                 <div className="">

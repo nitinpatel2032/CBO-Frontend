@@ -84,6 +84,8 @@ interface CheckoutInfo {
   grossAmount: number;
   totalGST: number;
   netAmount: number;
+  paidAmount: number;
+  dueAmount: number;
   status: string;
 }
 
@@ -236,6 +238,8 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(({ onUpd
     grossAmount: 0,
     totalGST: 0,
     netAmount: 0,
+    paidAmount: 0,
+    dueAmount: 0,
     status: "completed",
   });
 

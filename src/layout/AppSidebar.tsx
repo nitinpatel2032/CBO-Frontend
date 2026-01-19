@@ -139,6 +139,12 @@ const adminItems: NavItem[] = [
     permission: "user.read"
   },
   {
+    icon: <PiInvoiceFill size={20} />,
+    name: "Account Ledger",
+    path: "/ledger",
+    permission: "ledger.read"
+  },
+  {
     icon: <FaUserShield size={20} />,
     name: "Roles & Permissions",
     path: "/roles",

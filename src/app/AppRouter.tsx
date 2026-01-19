@@ -21,6 +21,8 @@ import UserList from "../pages/User/UserList";
 import Profile from "../pages/Profile/Profile";
 import RoleList from "../pages/Settings/RoleList";
 import BatchList from "../pages/Batch/BatchList";
+import LedgerList from "../pages/Ledger/LedgerList";
+import LedgerDetail from "../pages/Ledger/LedgerDetail";
 
 const AppRouter = () => {
   const PublicRoute = ({ children }: { children: React.ReactNode }) => {
@@ -59,6 +61,8 @@ const AppRouter = () => {
         <Route path="/users" index element={<UserList />} />
         <Route path="/profile" index element={<Profile />} />
         <Route path="/roles" index element={<RoleList />} />
+        <Route path="/ledger" index element={<LedgerList />} />
+        <Route path="/ledger/:id" index element={<LedgerDetail />} />
         {/* Development PDF Preview Route */}
         <Route path="/pdf-test" element={<SellInvoicePDFPreview />} />
       </Route>

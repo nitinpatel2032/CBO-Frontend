@@ -73,6 +73,8 @@ interface MedicineSearchInfo extends MedicineInfo {
 
 interface CheckoutInfo {
     finalAmount: number;
+    paidAmount: number;
+    dueAmount: number;
     paymentTerms: string;
     status: string;
 }
@@ -242,6 +244,8 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
     /* ---------- Checkout States ---------- */
     const [checkout, setCheckout] = useState<CheckoutInfo>({
         finalAmount: 0,
+        paidAmount: 0,
+        dueAmount: 0,
         paymentTerms: "",
         status: "completed",
     });

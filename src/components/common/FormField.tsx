@@ -3,7 +3,7 @@ import React from "react";
 interface FormFieldProps {
     label: string;
     name: string;
-    type?: "text" | "number" | "email" | "password" | "textarea" | "select" | "checkbox";
+    type?: "text" | "number" | "email" | "password" | "textarea" | "select" | "checkbox" | "date";
     value: any;
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => void;
     required?: boolean;

@@ -38,7 +38,11 @@ export type Permission =
   | "batch.delete"
   | "stock.read"
   | "company.read"
-  | "company.update";
+  | "company.update"
+  | "ledger.read"
+  | "ledger.create"
+  | "ledger.update"
+  | "ledger.delete";
 
 export type Role =
   | "SUPER_ADMIN"
@@ -89,6 +93,10 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "stock.read",
     "company.read",
     "company.update",
+    "ledger.read",
+    "ledger.create",
+    "ledger.update",
+    "ledger.delete",
   ],
   ADMIN: [
     "user.create",
@@ -127,6 +135,10 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "stock.read",
     "company.read",
     "company.update",
+    "ledger.read",
+    "ledger.create",
+    "ledger.update",
+    "ledger.delete",
   ],
   PURCHASE_USER: [
     "supplier.create",
@@ -145,6 +157,10 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "batch.update",
     "stock.read",
     "dashboard.read",
+    "ledger.read",
+    "ledger.create",
+    "ledger.update",
+    "ledger.delete",
   ],
   SALES_USER: [
     "customer.create",
@@ -160,6 +176,10 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "batch.read",
     "stock.read",
     "dashboard.read",
+    "ledger.read",
+    "ledger.create",
+    "ledger.update",
+    "ledger.delete",
   ],
   VIEWER: [
     "user.read",
@@ -174,5 +194,6 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "stock.read",
     "dashboard.read",
     "company.read",
+    "ledger.read",
   ],
 };
