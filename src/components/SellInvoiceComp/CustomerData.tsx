@@ -82,6 +82,7 @@ const CustomerData = forwardRef(({ onUpdate, initialData }: Props, ref) => {
         address: "",
         gstin: "",
         drugLicenseNo: "",
+        panNo: "",
     });
 
     const [customerInfoError, setCustomerInfoError] = useState<CustomerInfoError>(
@@ -303,13 +304,13 @@ const CustomerData = forwardRef(({ onUpdate, initialData }: Props, ref) => {
         {
             name: "gstin",
             label: "GSTIN",
-            placeholder: "Enter GSTIN (GSTIN or PAN required)",
+            placeholder: "Enter GSTIN (Optional)",
             type: "text",
             required: false,
             ref: gstinRef,
             maxLength: 15,
             pattern: "[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}",
-            title: "Either GSTIN or PAN is required",
+            title: "GSTIN (27ABCDE1234F2Z5)",
             icon: (
                 <TbFileCertificate
                     className="ml-0.5 dark:text-white/90 text-gray-800"
@@ -320,13 +321,13 @@ const CustomerData = forwardRef(({ onUpdate, initialData }: Props, ref) => {
         {
             name: "panNo",
             label: "PAN",
-            placeholder: "Enter PAN (GSTIN or PAN required)",
+            placeholder: "Enter PAN (Optional)",
             type: "text",
             required: false,
             ref: cinRef,
             maxLength: 10,
             pattern: "^[A-Z]{5}[0-9]{4}[A-Z]{1}$",
-            title: "Either GSTIN or PAN is required",
+            title: "PAN (ABCDE1234F)",
             icon: (
                 <TbFileCertificate
                     className="ml-0.5 dark:text-white/90 text-gray-800"
@@ -492,8 +493,6 @@ const CustomerData = forwardRef(({ onUpdate, initialData }: Props, ref) => {
                     if (!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(value.trim())) {
                         error = "Invalid GSTIN format (e.g., 27ABCDE1234F2Z5)";
                     }
-                } else if (!customerInfo.panNo?.trim()) {
-                    error = "Either GSTIN or PAN is required";
                 }
                 break;
             case "drugLicenseNo":
@@ -506,8 +505,6 @@ const CustomerData = forwardRef(({ onUpdate, initialData }: Props, ref) => {
                     if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(value.trim())) {
                         error = "Invalid PAN format";
                     }
-                } else if (!customerInfo.gstin?.trim()) {
-                    error = "Either GSTIN or PAN is required";
                 }
                 break;
         }
@@ -532,16 +529,7 @@ const CustomerData = forwardRef(({ onUpdate, initialData }: Props, ref) => {
                 }
             }
 
-            // Additional check: Ensure at least one of GSTIN or PAN is provided
-            if (!customerInfo.gstin?.trim() && !customerInfo.panNo?.trim()) {
-                setCustomerInfoError((prev) => ({
-                    ...prev,
-                    gstin: "Either GSTIN or PAN is required",
-                    panNo: "Either GSTIN or PAN is required",
-                }));
-                gstinRef.current?.focus();
-                valid = false;
-            }
+            // Removed GSTIN/PAN mandatory check
 
             // Additional check: Ensure at least one of Phone or Email is provided
             if (!customerInfo.phone?.trim() && !customerInfo.email?.trim()) {
