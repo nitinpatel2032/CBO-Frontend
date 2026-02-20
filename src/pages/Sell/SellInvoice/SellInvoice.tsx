@@ -67,6 +67,7 @@ export interface SellPayload {
     dueAmount: number;
     paymentTerms: string;
     status: string;
+    scenario: "A" | "B" | "";
 }
 
 const SellInvoice = () => {
@@ -107,6 +108,7 @@ const SellInvoice = () => {
         dueAmount: 0,
         paymentTerms: "",
         status: "",
+        scenario: "",
     });
     const [loading, setLoading] = useState(false);
     const [fetchingData, setFetchingData] = useState(false);
@@ -171,6 +173,7 @@ const SellInvoice = () => {
                         dueAmount: sellData.dueAmount || 0,
                         paymentTerms: sellData.paymentTerms || "",
                         status: sellData.status || "",
+                        scenario: sellData.scenario || "A",
                     };
                     setPayload(data);
                     setInitialPayload(data);
@@ -190,24 +193,27 @@ const SellInvoice = () => {
         }
     }, [editMode, sellId]);
 
+
+    const fetchNextSO = async () => {
+        if (!payload.scenario || editMode) return;
+        try {
+            const res = await axios.get(`${BACKEND_URL}/sells/next-sell-number?scenario=${payload.scenario}`, {
+                headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` }
+            });
+            if (res.data.success) {
+                setPayload(prev => ({ ...prev, sellOrderNumber: res.data.data }));
+            }
+        } catch (err) {
+            console.error("Failed to fetch next SO number", err);
+        }
+    };
+
     /* ---------- Fetch Next SO Number for Create Mode ---------- */
     useEffect(() => {
-        if (!editMode) {
-            const fetchNextSO = async () => {
-                try {
-                    const res = await axios.get(`${BACKEND_URL}/sells/next-sell-number`, {
-                        headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` }
-                    });
-                    if (res.data.success) {
-                        setPayload(prev => ({ ...prev, sellOrderNumber: res.data.data }));
-                    }
-                } catch (err) {
-                    console.error("Failed to fetch next SO number", err);
-                }
-            };
+        if (!editMode && payload.scenario) {
             fetchNextSO();
         }
-    }, [editMode]);
+    }, [editMode, payload.scenario]);
 
     /* ---------- Save Sell Order & Generate Invoice ---------- */
     const handleSave = async () => {
@@ -332,6 +338,7 @@ const SellInvoice = () => {
                         paidAmount: payload.paidAmount,
                         dueAmount: payload.dueAmount,
                         status: "CONFIRMED",
+                        scenario: payload.scenario,
                     };
 
                     const apiUrl = editMode
@@ -402,14 +409,16 @@ const SellInvoice = () => {
                         initialData={
                             initialPayload
                                 ? {
-                                      sellOrderNumber: initialPayload.sellOrderNumber,
-                                      warehouseId: initialPayload.warehouseId,
-                                      sellDate: new Date(initialPayload.sellDate).toISOString().split('T')[0],
-                                      deliveryDate: new Date(initialPayload.deliveryDate).toISOString().split('T')[0],
-                                  }
+                                    sellOrderNumber: initialPayload.sellOrderNumber,
+                                    warehouseId: initialPayload.warehouseId,
+                                    sellDate: new Date(initialPayload.sellDate).toISOString().split('T')[0],
+                                    deliveryDate: new Date(initialPayload.deliveryDate).toISOString().split('T')[0],
+                                    scenario: initialPayload.scenario,
+                                }
                                 : {
-                                      sellOrderNumber: payload.sellOrderNumber, // Pass the fetched SO number in Create Mode
-                                  }
+                                    sellOrderNumber: payload.sellOrderNumber, // Pass the fetched SO number in Create Mode
+                                    scenario: payload.scenario,
+                                }
                         }
                         onUpdate={(data) =>
                             setPayload((prev) => ({
@@ -418,6 +427,7 @@ const SellInvoice = () => {
                                 warehouseId: data.warehouseId,
                                 sellDate: data.sellDate ? new Date(data.sellDate) : new Date(),
                                 deliveryDate: data.deliveryDate ? new Date(data.deliveryDate) : new Date(),
+                                scenario: data.scenario,
                             }))
                         }
                         isWarehouseLocked={!!payload.customerInfo._id}
@@ -440,6 +450,7 @@ const SellInvoice = () => {
                                 };
                             })
                         }
+                        scenario={payload.scenario}
                     />
 
 

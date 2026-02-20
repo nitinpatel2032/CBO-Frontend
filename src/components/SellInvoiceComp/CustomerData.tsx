@@ -44,6 +44,7 @@ interface CustomerInfo {
     drugLicenseNo?: string;
     panNo?: string;
     warehouseId?: string | { _id: string, name: string };
+    [key: string]: any;
 }
 
 interface CustomerInfoError {
@@ -55,14 +56,16 @@ interface CustomerInfoError {
     gstin?: string;
     drugLicenseNo?: string;
     panNo?: string;
+    [key: string]: any;
 }
 
 interface Props {
     onUpdate: (data: CustomerInfo) => void;
     initialData?: CustomerInfo;
+    scenario: "A" | "B" | "";
 }
 
-const CustomerData = forwardRef(({ onUpdate, initialData }: Props, ref) => {
+const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref) => {
     /* ---------- Refs ---------- */
     const nameRef = useRef<HTMLInputElement>(null);
     const contactRef = useRef<HTMLInputElement>(null);
@@ -301,40 +304,44 @@ const CustomerData = forwardRef(({ onUpdate, initialData }: Props, ref) => {
                 />
             ),
         },
-        {
-            name: "gstin",
-            label: "GSTIN",
-            placeholder: "Enter GSTIN (Optional)",
-            type: "text",
-            required: false,
-            ref: gstinRef,
-            maxLength: 15,
-            pattern: "[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}",
-            title: "GSTIN (27ABCDE1234F2Z5)",
-            icon: (
-                <TbFileCertificate
-                    className="ml-0.5 dark:text-white/90 text-gray-800"
-                    size={18}
-                />
-            ),
-        },
-        {
-            name: "panNo",
-            label: "PAN",
-            placeholder: "Enter PAN (Optional)",
-            type: "text",
-            required: false,
-            ref: cinRef,
-            maxLength: 10,
-            pattern: "^[A-Z]{5}[0-9]{4}[A-Z]{1}$",
-            title: "PAN (ABCDE1234F)",
-            icon: (
-                <TbFileCertificate
-                    className="ml-0.5 dark:text-white/90 text-gray-800"
-                    size={18}
-                />
-            ),
-        },
+        ...(scenario === "A" ? [
+            {
+                name: "gstin",
+                label: "GSTIN",
+                placeholder: "Enter GSTIN (Compulsory)",
+                type: "text",
+                required: true,
+                ref: gstinRef,
+                maxLength: 15,
+                pattern: "[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}",
+                title: "GSTIN (27ABCDE1234F2Z5)",
+                icon: (
+                    <TbFileCertificate
+                        className="ml-0.5 dark:text-white/90 text-gray-800"
+                        size={18}
+                    />
+                ),
+            }
+        ] : []),
+        ...(scenario === "B" ? [
+            {
+                name: "panNo",
+                label: "PAN",
+                placeholder: "Enter PAN (Optional)",
+                type: "text",
+                required: false,
+                ref: cinRef,
+                maxLength: 10,
+                pattern: "^[A-Z]{5}[0-9]{4}[A-Z]{1}$",
+                title: "PAN (ABCDE1234F)",
+                icon: (
+                    <TbFileCertificate
+                        className="ml-0.5 dark:text-white/90 text-gray-800"
+                        size={18}
+                    />
+                ),
+            }
+        ] : []),
     ] as const;
 
     /* ---------- Handlers ---------- */
@@ -489,9 +496,15 @@ const CustomerData = forwardRef(({ onUpdate, initialData }: Props, ref) => {
                 }
                 break;
             case "gstin":
-                if (value.trim()) {
-                    if (!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(value.trim())) {
+                if (scenario === "A") {
+                    if (!value.trim()) {
+                        error = "GSTIN is required in Scenario A";
+                    } else if (!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(value.trim())) {
                         error = "Invalid GSTIN format (e.g., 27ABCDE1234F2Z5)";
+                    }
+                } else if (value.trim()) {
+                    if (!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(value.trim())) {
+                        error = "Invalid GSTIN format";
                     }
                 }
                 break;
@@ -598,7 +611,7 @@ const CustomerData = forwardRef(({ onUpdate, initialData }: Props, ref) => {
                 </div>
             </div>
 
-            <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className={`w-full grid grid-cols-1 md:grid-cols-3 gap-3 transition-opacity duration-300 ${!scenario ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
                 {customerFields.map((field) => (
                     <div
                         key={field.name}
@@ -636,9 +649,9 @@ const CustomerData = forwardRef(({ onUpdate, initialData }: Props, ref) => {
                                 value={customerInfo[field.name]}
                                 onChange={handleChange}
                                 onBlur={handleBlur}
-                                maxLength={field.maxLength}
+                                maxLength={(field as any).maxLength}
                                 pattern={(field as any).pattern}
-                                title={field.title}
+                                title={(field as any).title}
                                 className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 ${customerInfoError[field.name]
                                     ? "border-red-500 focus:ring-red-500"
                                     : "border-slate-200 dark:border-neutral-700 focus:ring-green-500 focus:border-green-500 dark:focus:border-green-500"

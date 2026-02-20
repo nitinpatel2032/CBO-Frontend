@@ -31,6 +31,7 @@ interface Invoice {
     warehouseId: string;
     sellDate: string;
     deliveryDate: string;
+    scenario: "A" | "B" | "";
 }
 
 interface InvoiceError {
@@ -47,6 +48,7 @@ interface Props {
         warehouseId?: string;
         sellDate?: string;
         deliveryDate?: string;
+        scenario?: "A" | "B" | "";
     };
     isWarehouseLocked?: boolean;
 }
@@ -69,6 +71,7 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }
         warehouseId: "",
         sellDate: new Date().toISOString().split('T')[0],
         deliveryDate: new Date().toISOString().split('T')[0],
+        scenario: initialData?.scenario || "",
     });
 
     const [invoiceError, setInvoiceError] = useState<InvoiceError>({
@@ -131,11 +134,12 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }
                 console.error("Error parsing warehouse cookie", e);
             }
 
-            const data = {
+            const data: Invoice = {
                 sellOrderNumber: initialData?.sellOrderNumber || generateInvoiceId(),
                 warehouseId: initialData?.warehouseId || defaultWarehouseId,
                 sellDate: initialData?.sellDate || new Date().toISOString().split('T')[0],
                 deliveryDate: initialData?.deliveryDate || new Date().toISOString().split('T')[0],
+                scenario: (initialData?.scenario as "" | "A" | "B") || "",
             };
 
             setInvoice(data);
@@ -151,6 +155,13 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }
             setInvoice(prev => ({ ...prev, sellOrderNumber: initialData.sellOrderNumber! }));
         }
     }, [initialData?.sellOrderNumber]);
+
+    /* -------- Keep Scenario Synced -------- */
+    useEffect(() => {
+        if (initialData?.scenario && initialData.scenario !== invoice.scenario) {
+            setInvoice(prev => ({ ...prev, scenario: initialData.scenario! }));
+        }
+    }, [initialData?.scenario]);
 
     /* ------- Input Config (for loop rendering) ------- */
     // Moved to separate render to handle select vs input
@@ -215,7 +226,48 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }
     /* ------- Render ------- */
     return (
         <div className="p-3">
-            <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Scenario Selection - MOVED TO TOP */}
+            <div className="w-full mb-4 p-3 bg-slate-50 dark:bg-gray-900/50 rounded-lg border border-slate-200 dark:border-neutral-800 shadow-sm">
+                {/* <Label required>Scenario Select</Label> */}
+                <div className="flex gap-8 items-center">
+                    <label className="flex items-center gap-3 cursor-pointer group">
+                        <input
+                            type="radio"
+                            name="scenario"
+                            value="A"
+                            checked={invoice.scenario === "A"}
+                            onChange={handleInvoiceChange}
+                            className="w-4 h-4 text-green-600 focus:ring-green-500 border-gray-300 dark:border-gray-600 rounded-full cursor-pointer"
+                        />
+                        <div className="flex flex-col">
+                            <span className={`text-sm font-semibold ${invoice.scenario === 'A' ? 'text-green-600 dark:text-green-400' : 'text-gray-700 dark:text-gray-300'}`}>With GSTIN</span>
+                            <span className="text-xs text-gray-500 dark:text-gray-400">GSTIN Mandatory</span>
+                        </div>
+                    </label>
+                    <label className="flex items-center gap-3 cursor-pointer group">
+                        <input
+                            type="radio"
+                            name="scenario"
+                            value="B"
+                            checked={invoice.scenario === "B"}
+                            onChange={handleInvoiceChange}
+                            className="w-4 h-4 text-green-600 focus:ring-green-500 border-gray-300 dark:border-gray-600 rounded-full cursor-pointer"
+                        />
+                        <div className="flex flex-col">
+                            <span className={`text-sm font-semibold ${invoice.scenario === 'B' ? 'text-green-600 dark:text-green-400' : 'text-gray-700 dark:text-gray-300'}`}>Without GSTIN</span>
+                            <span className="text-xs text-gray-500 dark:text-gray-400">No GSTIN / PAN Optional</span>
+                        </div>
+                    </label>
+
+                    {!invoice.scenario && (
+                        <div className="ml-auto flex items-center gap-2 text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 px-3 py-1 rounded-md border border-amber-200 dark:border-amber-800/30">
+                            <span className="text-xs font-medium italic animate-pulse">Please select a scenario to proceed</span>
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            <div className={`w-full grid grid-cols-1 md:grid-cols-3 gap-4 transition-opacity duration-300 ${!invoice.scenario ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
                 {/* Invoice Number */}
                 <div className="md:col-span-1">
                     <Label>
@@ -227,7 +279,7 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }
                         type="text"
                         name="sellOrderNumber"
                         id="sellOrderNumber"
-                        placeholder="Enter Sale Order Number"
+                        placeholder={invoice.scenario ? "Fetching Order Number..." : "Select Scenario First"}
                         value={invoice.sellOrderNumber}
                         onChange={handleInvoiceChange}
                         onBlur={handleInvoiceBlur}
@@ -259,9 +311,9 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }
                         className={`px-4 py-1 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 bg-white dark:bg-gray-950 border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500`}
                     />
                 </div>
-                
-                 {/* Delivery Date */}
-                 <div className="md:col-span-1">
+
+                {/* Delivery Date */}
+                <div className="md:col-span-1">
                     <Label required>
                         <MdCalendarToday
                             className="ml-0.5 dark:text-white/90 text-gray-800"
