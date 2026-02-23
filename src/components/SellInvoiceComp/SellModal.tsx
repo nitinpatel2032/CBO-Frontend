@@ -22,6 +22,7 @@ interface SellItem {
     gstPercent: number;
     gstAmount: number;
     totalAmount: number;
+    freeQuantity?: number;
     _id: string;
 }
 
@@ -278,6 +279,9 @@ const SellModal: React.FC<Props> = ({ sell, onClose, onEdit }) => {
                                 <th className="px-3 py-2 text-center text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">
                                     Qty
                                 </th>
+                                <th className="px-3 py-2 text-center text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">
+                                    Free
+                                </th>
                                 <th className="px-3 py-2 text-right text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">
                                     MRP
                                 </th>
@@ -341,6 +345,9 @@ const SellModal: React.FC<Props> = ({ sell, onClose, onEdit }) => {
                                         </td>
                                         <td className="px-3 py-2 text-sm text-center">
                                             <span className="font-medium text-gray-900 dark:text-gray-100">{item.quantity}</span>
+                                        </td>
+                                        <td className="px-3 py-2 text-sm text-center">
+                                            <span className="font-medium text-gray-900 dark:text-gray-100">{item.freeQuantity || 0}</span>
                                         </td>
                                         <td className="px-3 py-2 text-sm text-right text-gray-700 dark:text-gray-300">
                                             {formatCurrency(item.mrp)}

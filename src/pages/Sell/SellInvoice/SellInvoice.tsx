@@ -56,6 +56,7 @@ export interface SellPayload {
         expiryDate?: string;
         hsn?: string;
         itemCode?: string;
+        freeQuantity?: number | string;
     }[];
     subtotal: number;
     taxRate?: number;
@@ -162,6 +163,7 @@ const SellInvoice = () => {
                             expiryDate: item.batchId?.expiryDate ? new Date(item.batchId.expiryDate).toISOString().split('T')[0] : "",
                             hsn: item.batchId?.hsnCode || item.productId?.hsnCode || "",
                             itemCode: item.batchId?.itemCode || "",
+                            freeQuantity: item.freeQuantity || 0,
                         })),
                         subtotal: sellData.grossAmount || sellData.subtotal || 0,
                         taxRate: sellData.taxRate || 0,
@@ -331,6 +333,7 @@ const SellInvoice = () => {
                             gstAmount: Number(item.gstAmount) || 0,
                             taxableAmount: (Number(item.sellPrice) || 0) * (Number(item.quantity) || 0),
                             totalAmount: Number(item.totalPrice) || 0,
+                            freeQuantity: Number(item.freeQuantity) || 0,
                         })),
                         grossAmount: payload.items.reduce((acc, curr) => acc + ((Number(curr.sellPrice) || 0) * (Number(curr.quantity) || 0)), 0),
                         totalGST: payload.items.reduce((acc, curr) => acc + (Number(curr.gstAmount) || 0), 0),

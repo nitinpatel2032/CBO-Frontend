@@ -228,7 +228,7 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
             label: "Contact Person",
             placeholder: "Enter contact person name",
             type: "text",
-            required: true,
+            required: false,
             ref: contactRef,
             maxLength: 50,
             pattern: "[a-zA-Z\\s.]{2,50}",
@@ -456,25 +456,25 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
                 }
                 break;
             case "contactPerson":
-                if (!value.trim()) {
-                    error = "Contact person is required";
-                } else if (value.trim().length < 2) {
-                    error = "Contact person name must be at least 2 characters";
-                } else if (value.trim().length > 50) {
-                    error = "Contact person name must not exceed 50 characters";
-                } else if (!/^[a-zA-Z\s.]+$/.test(value.trim())) {
-                    error = "Contact person name can only contain letters, spaces and dots";
+                if (value.trim()) {
+                    if (value.trim().length < 2) {
+                        error = "Contact person name must be at least 2 characters";
+                    } else if (value.trim().length > 50) {
+                        error = "Contact person name must not exceed 50 characters";
+                    } else if (!/^[a-zA-Z\s.]+$/.test(value.trim())) {
+                        error = "Contact person name can only contain letters, spaces and dots";
+                    }
                 }
                 break;
             case "email":
                 if (value.trim()) {
-                    if (value.trim().length > 100) {
+                    if (value.trim().length < 3) {
+                        error = "Email must be at least 3 characters";
+                    } else if (value.trim().length > 100) {
                         error = "Email must not exceed 100 characters";
                     } else if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(value.trim())) {
                         error = "Invalid email address format";
                     }
-                } else if (!customerInfo.phone?.trim()) {
-                    error = "Either Phone or Email is required";
                 }
                 break;
             case "phone":
@@ -482,8 +482,6 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
                     if (!/^(\+91[-\s]?)?[6-9][0-9]{9}$/.test(value.trim())) {
                         error = "Phone must be a valid Indian mobile number (10 digits starting with 6-9)";
                     }
-                } else if (!customerInfo.email?.trim()) {
-                    error = "Either Phone or Email is required";
                 }
                 break;
             case "address":
@@ -543,19 +541,7 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
             }
 
             // Removed GSTIN/PAN mandatory check
-
-            // Additional check: Ensure at least one of Phone or Email is provided
-            if (!customerInfo.phone?.trim() && !customerInfo.email?.trim()) {
-                setCustomerInfoError((prev) => ({
-                    ...prev,
-                    phone: "Either Phone or Email is required",
-                    email: "Either Phone or Email is required",
-                }));
-                if (valid) {
-                    phoneRef.current?.focus();
-                    valid = false;
-                }
-            }
+            // Removed Phone/Email mandatory check
 
             return valid;
         },

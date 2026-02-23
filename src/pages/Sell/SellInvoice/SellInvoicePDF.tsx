@@ -179,12 +179,13 @@ const styles = StyleSheet.create({
     colSN: { width: '2%', textAlign: 'center' },
     colHSN: { width: '6%', textAlign: 'center' },
     colCode: { width: '6%', textAlign: 'center' },
-    colDesc: { width: '16%' },
+    colDesc: { width: '13%' },
     colPack: { width: '5%', textAlign: 'center' },
     colBatch: { width: '7%', textAlign: 'center' },
     colMfg: { width: '7%', textAlign: 'center' },
     colExp: { width: '7%', textAlign: 'center' },
     colQty: { width: '4%', textAlign: 'center' },
+    colFree: { width: '3%', textAlign: 'center' },
     colMRP: { width: '6%', textAlign: 'right' },
     colRate: { width: '6%', textAlign: 'right' },
     colDisc: { width: '4%', textAlign: 'center' },
@@ -403,6 +404,7 @@ const SellInvoicePDF = ({ data }: SellInvoicePDFProps) => {
                         <View style={[styles.cell, styles.colMfg]}><Text style={styles.textCenter}>Mfg</Text></View>
                         <View style={[styles.cell, styles.colExp]}><Text style={styles.textCenter}>Exp</Text></View>
                         <View style={[styles.cell, styles.colQty]}><Text style={styles.textCenter}>Qty</Text></View>
+                        <View style={[styles.cell, styles.colFree]}><Text style={styles.textCenter}>Free</Text></View>
                         <View style={[styles.cell, styles.colMRP]}><Text style={styles.textRight}>MRP</Text></View>
                         <View style={[styles.cell, styles.colRate]}><Text style={styles.textRight}>Rate</Text></View>
                         <View style={[styles.cell, styles.colDisc]}><Text style={styles.textCenter}>Disc</Text></View>
@@ -425,6 +427,7 @@ const SellInvoicePDF = ({ data }: SellInvoicePDFProps) => {
                                 <View style={[styles.cell, styles.colMfg]}><Text style={styles.textCenter}>{formatDate(item.manufacturingDate)}</Text></View>
                                 <View style={[styles.cell, styles.colExp]}><Text style={styles.textCenter}>{formatDate(item.expiryDate)}</Text></View>
                                 <View style={[styles.cell, styles.colQty]}><Text style={styles.textCenter}>{item.quantity}</Text></View>
+                                <View style={[styles.cell, styles.colFree]}><Text style={styles.textCenter}>{item.freeQuantity || 0}</Text></View>
                                 <View style={[styles.cell, styles.colMRP]}><Text style={styles.textRight}>{Number(item.mrp || 0).toFixed(2)}</Text></View>
                                 <View style={[styles.cell, styles.colRate]}><Text style={styles.textRight}>{Number(item.sellPrice || 0).toFixed(2)}</Text></View>
                                 <View style={[styles.cell, styles.colDisc]}><Text style={styles.textCenter}>0</Text></View>
@@ -446,6 +449,7 @@ const SellInvoicePDF = ({ data }: SellInvoicePDFProps) => {
                             <View style={[styles.cell, styles.colMfg, { borderBottomWidth: 0 }]} />
                             <View style={[styles.cell, styles.colExp, { borderBottomWidth: 0 }]} />
                             <View style={[styles.cell, styles.colQty, { borderBottomWidth: 0 }]} />
+                            <View style={[styles.cell, styles.colFree, { borderBottomWidth: 0 }]} />
                             <View style={[styles.cell, styles.colMRP, { borderBottomWidth: 0 }]} />
                             <View style={[styles.cell, styles.colRate, { borderBottomWidth: 0 }]} />
                             <View style={[styles.cell, styles.colDisc, { borderBottomWidth: 0 }]} />

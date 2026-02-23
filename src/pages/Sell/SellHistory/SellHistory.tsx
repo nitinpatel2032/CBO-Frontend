@@ -310,6 +310,7 @@ const SellHistory = () => {
                     expiryDate: item.batchId?.expiryDate || item.expiryDate || "",
                     hsn: item.batchId?.hsnCode || item.hsn || "",
                     itemCode: item.batchId?.itemCode || item.itemCode || "",
+                    freeQuantity: item.freeQuantity || 0,
                 })),
                 subtotal: sellForPDF.grossAmount || 0,
                 taxAmount: sellForPDF.totalGST || 0,

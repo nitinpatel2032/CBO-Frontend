@@ -411,7 +411,7 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
 
     const totalQty = items.reduce((acc: number, i: any) => acc + Number(i.quantity), 0);
 
-    
+
     return (
         <Document>
             <Page size="A4" orientation="landscape" style={styles.page}>
@@ -441,16 +441,16 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                             <View style={styles.splitRow}>
                                 <View style={styles.metaCol}>
                                     <View style={styles.metaLine}>
-                                        <View style={{width: '60%', flexDirection: 'row'}}><Text style={styles.metaLabel}>Invoice No. </Text><Text style={styles.metaValue}>{data.sellOrderNumber}</Text></View>
-                                        <View style={{width: '40%', flexDirection: 'row'}}><Text style={styles.metaLabel}>Invoice Date:- </Text><Text style={styles.metaValue}>{formatDate(data.sellDate)}</Text></View>
+                                        <View style={{ width: '60%', flexDirection: 'row' }}><Text style={styles.metaLabel}>Invoice No. </Text><Text style={styles.metaValue}>{data.sellOrderNumber}</Text></View>
+                                        <View style={{ width: '40%', flexDirection: 'row' }}><Text style={styles.metaLabel}>Invoice Date:- </Text><Text style={styles.metaValue}>{formatDate(data.sellDate)}</Text></View>
                                     </View>
                                     <View style={styles.metaLine}>
-                                        <View style={{width: '60%', flexDirection: 'row'}}><Text style={styles.metaLabel}>Order No. -</Text></View>
-                                        <View style={{width: '40%', flexDirection: 'row'}}><Text style={styles.metaLabel}>Order Date:- </Text><Text style={styles.metaValue}>{formatDate(data.sellDate)}</Text></View>
+                                        <View style={{ width: '60%', flexDirection: 'row' }}><Text style={styles.metaLabel}>Order No. -</Text></View>
+                                        <View style={{ width: '40%', flexDirection: 'row' }}><Text style={styles.metaLabel}>Order Date:- </Text><Text style={styles.metaValue}>{formatDate(data.sellDate)}</Text></View>
                                     </View>
                                     <View style={styles.metaLine}>
-                                        <View style={{width: '60%', flexDirection: 'row'}}><Text style={styles.metaLabel}>L.R. NO:- </Text><Text style={styles.metaValue}>{data.lrNo}</Text></View>
-                                        <View style={{width: '40%', flexDirection: 'row'}}><Text style={styles.metaLabel}>L.R. Date</Text><Text style={styles.metaValue}>{formatDate(data.lrDate)}</Text></View>
+                                        <View style={{ width: '60%', flexDirection: 'row' }}><Text style={styles.metaLabel}>L.R. NO:- </Text><Text style={styles.metaValue}>{data.lrNo}</Text></View>
+                                        <View style={{ width: '40%', flexDirection: 'row' }}><Text style={styles.metaLabel}>L.R. Date</Text><Text style={styles.metaValue}>{formatDate(data.lrDate)}</Text></View>
                                     </View>
                                     <View style={styles.metaLine}>
                                         <Text style={styles.metaLabel}>Cases:- </Text><Text style={styles.metaValue}>{data.noOfCases}</Text>
@@ -459,8 +459,8 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                                         <Text style={styles.metaLabel}>Transport :- </Text><Text style={styles.metaValue}>{data.transportation}</Text>
                                     </View>
                                     <View style={styles.metaLine}>
-                                        <View style={{width: '60%', flexDirection: 'row'}}><Text style={styles.metaLabel}>Issue Date & Time :- </Text><Text style={styles.metaValue}>{formatDate(data.sellDate)} & {new Date(data.sellDate).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}</Text></View>
-                                        <View style={{width: '40%', flexDirection: 'row'}}><Text style={styles.metaLabel}>Delivery :- </Text><Text style={styles.metaValue}>-</Text></View>
+                                        <View style={{ width: '60%', flexDirection: 'row' }}><Text style={styles.metaLabel}>Issue Date & Time :- </Text><Text style={styles.metaValue}>{formatDate(data.sellDate)} & {new Date(data.sellDate).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}</Text></View>
+                                        <View style={{ width: '40%', flexDirection: 'row' }}><Text style={styles.metaLabel}>Delivery :- </Text><Text style={styles.metaValue}>-</Text></View>
                                     </View>
                                     <View style={styles.metaLine}>
                                         <Text style={styles.metaLabel}>Eway Bill No :- </Text><Text style={styles.metaValue}>{data.eWayBillNo}</Text>
@@ -522,15 +522,15 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                                     <Text style={[styles.cell, styles.colProd]}>{item.name} ({item.category})</Text>
                                     <Text style={[styles.cell, styles.colPack, styles.textCenter]}>{item.packSize}</Text>
                                     <Text style={[styles.cell, styles.colQty, styles.textCenter]}>{item.quantity}</Text>
-                                    <Text style={[styles.cell, styles.colFree, styles.textCenter]}>-</Text>
+                                    <Text style={[styles.cell, styles.colFree, styles.textCenter]}>{item.freeQuantity || 0}</Text>
                                     <Text style={[styles.cell, styles.colBatch, styles.textCenter]}>{item.batchNumber}</Text>
                                     <Text style={[styles.cell, styles.colMfg, styles.textCenter]}>{mfg}</Text>
                                     <Text style={[styles.cell, styles.colExp, styles.textCenter]}>{exp}</Text>
                                     <Text style={[styles.cell, styles.colMRP, styles.textCenter]}>{Number(item.mrp || 0).toFixed(2)}</Text>
                                     <Text style={[styles.cell, styles.colRate, styles.textCenter]}>{Number(item.sellPrice || 0).toFixed(2)}</Text>
                                     <Text style={[styles.cell, styles.colDis, styles.textCenter]}>0</Text>
-                                    <Text style={[styles.cell, styles.colSGST, styles.textCenter]}>{(Number(item.gstRate || 0)/2).toFixed(1)}</Text>
-                                    <Text style={[styles.cell, styles.colCGST, styles.textCenter]}>{(Number(item.gstRate || 0)/2).toFixed(1)}</Text>
+                                    <Text style={[styles.cell, styles.colSGST, styles.textCenter]}>{(Number(item.gstRate || 0) / 2).toFixed(1)}</Text>
+                                    <Text style={[styles.cell, styles.colCGST, styles.textCenter]}>{(Number(item.gstRate || 0) / 2).toFixed(1)}</Text>
                                     <Text style={[styles.cell, styles.colVal, styles.textCenter]}>{(Number(item.gstAmount || 0)).toFixed(2)}</Text>
                                     <Text style={[styles.cell, styles.colNet, styles.textCenter, styles.lastCell]}>{Number(item.totalPrice || 0).toFixed(2)}</Text>
                                 </View>
@@ -589,28 +589,28 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                                     <Text style={[styles.gstCell, styles.gstCellSUB]}>{subtotal.toFixed(2)}</Text>
                                     <Text style={[styles.gstCell, styles.gstCellSCH]}>0.00</Text>
                                     <Text style={[styles.gstCell, styles.gstCellDIS]}>0.00</Text>
-                                    <Text style={[styles.gstCell, styles.gstCellSGST]}>{(taxAmount/2).toFixed(2)}</Text>
-                                    <Text style={[styles.gstCell, styles.gstCellCGST]}>{(taxAmount/2).toFixed(2)}</Text>
+                                    <Text style={[styles.gstCell, styles.gstCellSGST]}>{(taxAmount / 2).toFixed(2)}</Text>
+                                    <Text style={[styles.gstCell, styles.gstCellCGST]}>{(taxAmount / 2).toFixed(2)}</Text>
                                     <View style={styles.gstCellEMPTY}></View>
                                 </View>
                                 <View style={styles.leftBottomBox}>
                                     <Text style={styles.boldText}>Invoice Value In Words{numberToWords(finalAmount)}</Text>
                                 </View>
                                 <View style={styles.leftBottomBox}>
-                                    <Text style={[styles.boldText, {marginBottom: 2}]}>BANK DETAILS</Text>
-                                    <Text style={{fontSize: 8}}>Beneficiary: {(data.selectedBanks && data.selectedBanks.length > 0 && data.selectedBanks[0].beneficiary) ? data.selectedBanks[0].beneficiary : "-"}</Text>
-                                    <Text style={{fontSize: 8}}>Account No: {(data.selectedBanks && data.selectedBanks.length > 0 && data.selectedBanks[0].accountNo) ? data.selectedBanks[0].accountNo : "-"}    IFSC: {(data.selectedBanks && data.selectedBanks.length > 0 && data.selectedBanks[0].ifsc) ? data.selectedBanks[0].ifsc : "-"}    Branch: {(data.selectedBanks && data.selectedBanks.length > 0 && data.selectedBanks[0].branch) ? data.selectedBanks[0].branch : "-"}</Text>
+                                    <Text style={[styles.boldText, { marginBottom: 2 }]}>BANK DETAILS</Text>
+                                    <Text style={{ fontSize: 8 }}>Beneficiary: {(data.selectedBanks && data.selectedBanks.length > 0 && data.selectedBanks[0].beneficiary) ? data.selectedBanks[0].beneficiary : "-"}</Text>
+                                    <Text style={{ fontSize: 8 }}>Account No: {(data.selectedBanks && data.selectedBanks.length > 0 && data.selectedBanks[0].accountNo) ? data.selectedBanks[0].accountNo : "-"}    IFSC: {(data.selectedBanks && data.selectedBanks.length > 0 && data.selectedBanks[0].ifsc) ? data.selectedBanks[0].ifsc : "-"}    Branch: {(data.selectedBanks && data.selectedBanks.length > 0 && data.selectedBanks[0].branch) ? data.selectedBanks[0].branch : "-"}</Text>
                                 </View>
                                 <View style={styles.termsSignatoryRow}>
                                     <View style={styles.termsBox}>
-                                        <Text style={[styles.boldText, {marginBottom: 3, fontSize: 8}]}>TERMS & CONDITIONS</Text>
-                                        <Text style={{fontSize: 7.2, marginBottom: 1.5}}>Goods once sold will not be taken back or exchanged.</Text>
-                                        <Text style={{fontSize: 7.2, marginBottom: 1.5}}>Bills not paid due date will attract 24% interest.</Text>
-                                        <Text style={{fontSize: 7.2}}>All disputes subject to Jurisdication only.</Text>
+                                        <Text style={[styles.boldText, { marginBottom: 3, fontSize: 8 }]}>TERMS & CONDITIONS</Text>
+                                        <Text style={{ fontSize: 7.2, marginBottom: 1.5 }}>Goods once sold will not be taken back or exchanged.</Text>
+                                        <Text style={{ fontSize: 7.2, marginBottom: 1.5 }}>Bills not paid due date will attract 24% interest.</Text>
+                                        <Text style={{ fontSize: 7.2 }}>All disputes subject to Jurisdication only.</Text>
                                     </View>
                                     <View style={styles.signatoryBox}>
-                                        <Text style={{fontSize: 7.5, marginBottom: 20}}>FOR MANMED HEALTH PVT.LTD.</Text>
-                                        <Text style={[styles.boldText, {fontSize: 8.5}]}>Authorised Signatory</Text>
+                                        <Text style={{ fontSize: 7.5, marginBottom: 20 }}>FOR MANMED HEALTH PVT.LTD.</Text>
+                                        <Text style={[styles.boldText, { fontSize: 8.5 }]}>Authorised Signatory</Text>
                                     </View>
                                 </View>
                             </View>
@@ -626,17 +626,17 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                                 </View>
                                 <View style={styles.breakdownRow}>
                                     <Text style={styles.breakdownLabel}>CGST Payable</Text>
-                                    <Text style={styles.breakdownVal}>{(taxAmount/2).toFixed(2)}</Text>
+                                    <Text style={styles.breakdownVal}>{(taxAmount / 2).toFixed(2)}</Text>
                                 </View>
                                 <View style={styles.breakdownRow}>
                                     <Text style={styles.breakdownLabel}>SGST Payable</Text>
-                                    <Text style={styles.breakdownVal}>{(taxAmount/2).toFixed(2)}</Text>
+                                    <Text style={styles.breakdownVal}>{(taxAmount / 2).toFixed(2)}</Text>
                                 </View>
                                 <View style={styles.breakdownRow}>
                                     <Text style={styles.breakdownLabel}>Round off</Text>
                                     <Text style={styles.breakdownVal}>{roundOff}</Text>
                                 </View>
-                                <View style={[styles.breakdownRow, {borderBottom: '1px solid #000'}]}>
+                                <View style={[styles.breakdownRow, { borderBottom: '1px solid #000' }]}>
                                     <Text style={styles.breakdownLabel}>CR/DR Note</Text>
                                     <Text style={styles.breakdownVal}>0.00</Text>
                                 </View>
@@ -647,7 +647,7 @@ const SellInvoiceCreditPDF = ({ data }: { data: any }) => {
                             </View>
                         </View>
                         <View style={styles.finalRow}>
-                            <Text style={{fontSize: 6.8, lineHeight: 1.2}}>I/We(vendor) have to read and understood aforesaid and overleaf terms and conditions and have accepted the Invoice order on the side terms and conditions.</Text>
+                            <Text style={{ fontSize: 6.8, lineHeight: 1.2 }}>I/We(vendor) have to read and understood aforesaid and overleaf terms and conditions and have accepted the Invoice order on the side terms and conditions.</Text>
                         </View>
                     </View>
                 </View>

@@ -60,6 +60,7 @@ interface MedicineInfo {
     hsn?: string;
     itemCode?: string;
     isFromSearch?: boolean;
+    freeQuantity?: number | string;
 }
 
 interface MedicineInfoError {
@@ -366,6 +367,7 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
             gstAmount: med.gstAmount ?? 0,
             totalPrice: targetBatch?.mrp || med.mrp || 0,
             isFromSearch: true,
+            freeQuantity: 0,
         };
 
         setMedicines((prev) => [selectData, ...prev]);
@@ -454,7 +456,7 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
 
         let value: MedicineInfo[K] = rawValue;
         if (
-            ["mrp", "sellPrice", "gstRate", "quantity"].includes(field as string)
+            ["mrp", "sellPrice", "gstRate", "quantity", "freeQuantity"].includes(field as string)
         ) {
             // Allow empty string, otherwise convert to number
             if (rawValue === "" || rawValue === null || rawValue === undefined) {
@@ -475,7 +477,7 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
             const taxableAmount = sellPrice * quantity;
             const gstAmount = (taxableAmount * gstRate) / 100;
             const totalPrice = taxableAmount + gstAmount;
-            
+
             current.gstAmount = Number(gstAmount.toFixed(2));
             current.totalPrice = Number(totalPrice.toFixed(2));
         }
@@ -948,8 +950,8 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
                                                     }
                                                     readOnly={(field as any).readOnly}
                                                     className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 ${medicineErrors[index]?.[field.name]
-                                                            ? "border-red-500 focus:ring-red-500"
-                                                            : "border-slate-200 dark:border-neutral-700 focus:ring-green-500 focus:border-green-500 dark:focus:border-green-500"
+                                                        ? "border-red-500 focus:ring-red-500"
+                                                        : "border-slate-200 dark:border-neutral-700 focus:ring-green-500 focus:border-green-500 dark:focus:border-green-500"
                                                         }`}
                                                 />
                                             )}
@@ -1019,6 +1021,55 @@ const SellMedicine = forwardRef(({ onUpdate, loading, initialItems, initialPayme
                                                     handleChange(index, "quantity", Number(med.quantity) + 1);
                                                 }}
                                                 className="bg-green-500 hover:bg-green-600 text-white rounded-md p-1.5 shadow-sm transition-colors duration-200"
+                                            >
+                                                <IoMdAdd size={16} />
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* Free Quantity Control */}
+                                    <div>
+                                        <Label>Free Qty</Label>
+                                        <div className="flex items-center gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    if (Number(med.freeQuantity) > 0) {
+                                                        handleChange(index, "freeQuantity", Number(med.freeQuantity) - 1);
+                                                    }
+                                                }}
+                                                className="bg-amber-500 hover:bg-amber-600 text-white rounded-md p-1.5 shadow-sm transition-colors duration-200"
+                                            >
+                                                <IoMdRemove size={16} />
+                                            </button>
+                                            <Input
+                                                ref={(el) => {
+                                                    inputRefs.current[`${index}-freeQuantity`] = el;
+                                                }}
+                                                type="number"
+                                                name="freeQuantity"
+                                                id={`${index}-freeQuantity`}
+                                                value={med.freeQuantity ?? 0}
+                                                placeholder="Free"
+                                                onChange={(e) => {
+                                                    const value = e.target.value;
+                                                    if (value === "") {
+                                                        handleChange(index, "freeQuantity", "");
+                                                    } else {
+                                                        const numValue = Number(value);
+                                                        if (!Number.isNaN(numValue)) {
+                                                            handleChange(index, "freeQuantity", numValue);
+                                                        }
+                                                    }
+                                                }}
+                                                className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 text-center border-slate-200 dark:border-neutral-700 focus:ring-green-500 focus:border-green-500 dark:focus:border-green-500`}
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    handleChange(index, "freeQuantity", Number(med.freeQuantity || 0) + 1);
+                                                }}
+                                                className="bg-amber-500 hover:bg-amber-600 text-white rounded-md p-1.5 shadow-sm transition-colors duration-200"
                                             >
                                                 <IoMdAdd size={16} />
                                             </button>
