@@ -312,8 +312,8 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
                 type: "text",
                 required: false,
                 ref: gstinRef,
-                maxLength: 15,
-                pattern: "[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}",
+                // maxLength: 15,
+                // pattern: "[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}",
                 title: "GSTIN (27ABCDE1234F2Z5)",
                 icon: (
                     <TbFileCertificate
@@ -355,11 +355,13 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
         if (name === "phone") {
             // Allow +91 prefix and digits, Indian mobile format
             if (!/^(\+91[-\s]?)?[0-9]*$/.test(value) || value.length > 13) return;
-        } else if (name === "gstin") {
-            // GSTIN: 2 digits + 5 letters + 4 digits + 1 letter + 1 alphanumeric + Z + 1 alphanumeric
-            processedValue = value.toUpperCase();
-            if (!/^[0-9]{0,2}[A-Z]{0,5}[0-9]{0,4}[A-Z]{0,1}[1-9A-Z]{0,1}Z?[0-9A-Z]{0,1}$/.test(processedValue) || processedValue.length > 15) return;
-        } else if (name === "panNo") {
+        }
+        // else if (name === "gstin") {
+        // GSTIN: 2 digits + 5 letters + 4 digits + 1 letter + 1 alphanumeric + Z + 1 alphanumeric
+        // processedValue = value.toUpperCase();
+        // if (!/^[0-9]{0,2}[A-Z]{0,5}[0-9]{0,4}[A-Z]{0,1}[1-9A-Z]{0,1}Z?[0-9A-Z]{0,1}$/.test(processedValue) || processedValue.length > 15) return;
+        // } 
+        else if (name === "panNo") {
             processedValue = value.toUpperCase();
             if (processedValue.length > 10) return;
         }
@@ -493,13 +495,13 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
                     error = "Address must not exceed 250 characters";
                 }
                 break;
-            case "gstin":
-                if (value.trim()) {
-                    if (!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(value.trim())) {
-                        error = "Invalid GSTIN format (e.g., 27ABCDE1234F2Z5)";
-                    }
-                }
-                break;
+            // case "gstin":
+            //     if (value.trim()) {
+            //         if (!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(value.trim())) {
+            //             error = "Invalid GSTIN format (e.g., 27ABCDE1234F2Z5)";
+            //         }
+            //     }
+            //     break;
             case "drugLicenseNo":
                 if (value.trim() && value.trim().length < 5) {
                     error = "Drug License No must be at least 5 characters";
