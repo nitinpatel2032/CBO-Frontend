@@ -308,9 +308,9 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
             {
                 name: "gstin",
                 label: "GSTIN",
-                placeholder: "Enter GSTIN (Compulsory)",
+                placeholder: "Enter GSTIN (Optional)",
                 type: "text",
-                required: true,
+                required: false,
                 ref: gstinRef,
                 maxLength: 15,
                 pattern: "[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}",
@@ -494,15 +494,9 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
                 }
                 break;
             case "gstin":
-                if (scenario === "A") {
-                    if (!value.trim()) {
-                        error = "GSTIN is required in Scenario A";
-                    } else if (!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(value.trim())) {
-                        error = "Invalid GSTIN format (e.g., 27ABCDE1234F2Z5)";
-                    }
-                } else if (value.trim()) {
+                if (value.trim()) {
                     if (!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(value.trim())) {
-                        error = "Invalid GSTIN format";
+                        error = "Invalid GSTIN format (e.g., 27ABCDE1234F2Z5)";
                     }
                 }
                 break;
