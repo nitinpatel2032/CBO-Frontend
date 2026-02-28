@@ -92,8 +92,11 @@ const PurchaseInvoice = () => {
   useEffect(() => {
     if ((editMode || entryMode) && purchaseId) {
       setFetchingData(true);
+      const entryId = searchParams.get('entryId');
+      const url = `${BACKEND_URL}/purchases/${purchaseId}${entryId ? `?entryId=${entryId}` : ''}`;
+
       axios
-        .get(`${BACKEND_URL}/purchases/${purchaseId}`, {
+        .get(url, {
           headers: {
             Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
           },
@@ -120,7 +123,7 @@ const PurchaseInvoice = () => {
             if (!dateVal) return "";
             // If already MM/YYYY, return as is
             if (typeof dateVal === 'string' && /^\d{2}\/\d{4}$/.test(dateVal)) return dateVal;
-            
+
             try {
               const d = new Date(dateVal);
               if (isNaN(d.getTime())) return "";
@@ -187,7 +190,9 @@ const PurchaseInvoice = () => {
             deliveryDate: safeDateString(item.deliveryDate),
             itemCode: item.itemCode || "",
             manufacturingDate: formatToMMYYYY(item.manufacturingDate),
-            quantity: (entryMode && item.receivedQuantity) ? item.receivedQuantity : item.quantity,
+            quantity: purchaseData.isEditingEntry ? item.quantity : (entryMode ? (item.remainingQuantity !== undefined ? item.remainingQuantity : (item.quantity - (item.receivedQuantity || 0))) : item.quantity),
+            orderedQuantity: item.orderedQuantity || item.quantity,
+            receivedQuantity: item.receivedQuantity || 0,
             purchasePrice: item.purchasePrice,
             mrp: item.mrp,
             gstRate: item.gstPercent,
@@ -477,7 +482,7 @@ const PurchaseInvoice = () => {
               deliveryInfo: payload.deliveryInfo,
               supplierInfo: payload.supplierInfo,
               warehouseId: payload.warehouseId,
-              items: payload.items.map(item => ({
+              items: payload.items.filter(item => Number(item.quantity) > 0).map(item => ({
                 productId: item.productId,
                 // Batch info
                 batchNo: item.batchNumber,

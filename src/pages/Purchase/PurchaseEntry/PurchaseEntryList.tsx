@@ -369,10 +369,21 @@ const PurchaseEntryList = () => {
                                                     </div>
                                                 </TableCell>
                                                 <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 whitespace-nowrap">
-                                                    <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 px-2 py-1 rounded-full text-xs font-medium">
-                                                        {purchase.items.length} item
-                                                        {purchase.items.length > 1 ? "s" : ""}
-                                                    </span>
+                                                    <div className="flex flex-col gap-1">
+                                                        <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 px-2 py-0.5 rounded-full text-[10px] font-medium w-fit text-center">
+                                                            {purchase.items.length} item{purchase.items.length > 1 ? "s" : ""}
+                                                        </span>
+                                                        {purchase.status === 'PARTIAL' && (
+                                                            <span className="bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300 px-2 py-0.5 rounded-full text-[10px] font-medium w-fit text-center">
+                                                                Partial
+                                                            </span>
+                                                        )}
+                                                        {purchase.status === 'COMPLETED' && (
+                                                            <span className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 px-2 py-0.5 rounded-full text-[10px] font-medium w-fit text-center">
+                                                                Completed
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                 </TableCell>
                                                 <TableCell className="px-4 py-2 text-xs font-semibold text-gray-900 dark:text-gray-100 border-b dark:border-gray-700 whitespace-nowrap">
                                                     {formatCurrency(purchase.receivedAmount || purchase.netAmount)}
@@ -390,7 +401,11 @@ const PurchaseEntryList = () => {
                                                         {!purchase.hasSales && (
                                                             <>
                                                                 <button
-                                                                    onClick={() => navigate(`/purchase-invoice?entry=true&id=${purchase._id}&editEntry=true`)}
+                                                                    onClick={() => {
+                                                                        const poId = purchase.poId || purchase._id;
+                                                                        const entryId = purchase.isEntry ? purchase._id : "";
+                                                                        navigate(`/purchase-invoice?entry=true&id=${poId}${entryId ? `&entryId=${entryId}` : ""}&editEntry=true`);
+                                                                    }}
                                                                     className="p-1 text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/20 rounded-md transition"
                                                                     title="Edit Entry"
                                                                 >
@@ -453,11 +468,23 @@ const PurchaseEntryList = () => {
                                                     PO: {purchase.invoiceNo}
                                                 </div>
                                             </div>
-                                            <span className="text-xs font-semibold px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded-full">
-                                                {formatDate(purchase.invoiceDate)}
-                                            </span>
+                                            <div className="flex flex-col items-end gap-1">
+                                                <span className="text-xs font-semibold px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded-full">
+                                                    {formatDate(purchase.invoiceDate)}
+                                                </span>
+                                                {purchase.status === 'PARTIAL' && (
+                                                    <span className="bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300 px-2 py-0.5 rounded-full text-[10px] font-medium w-fit">
+                                                        Partial
+                                                    </span>
+                                                )}
+                                                {purchase.status === 'COMPLETED' && (
+                                                    <span className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 px-2 py-0.5 rounded-full text-[10px] font-medium w-fit">
+                                                        Completed
+                                                    </span>
+                                                )}
+                                            </div>
                                         </div>
-                                        
+
                                         <div className="mb-3">
                                             <div className="font-medium text-sm text-gray-800 dark:text-gray-200">
                                                 {purchase.supplierId.name}
@@ -469,58 +496,58 @@ const PurchaseEntryList = () => {
 
                                         <div className="flex justify-between items-center pt-3 border-t border-gray-100 dark:border-gray-700">
                                             <div className="font-bold text-gray-900 dark:text-white">
-                                                 {formatCurrency(purchase.receivedAmount || purchase.netAmount)}
+                                                {formatCurrency(purchase.receivedAmount || purchase.netAmount)}
                                             </div>
-                                            
+
                                             <div className="flex gap-3">
-                                                  <button
-                                                        onClick={() => handleView(purchase)}
-                                                        className="text-blue-600 hover:text-blue-800"
-                                                    >
-                                                        <FiEye size={18} />
-                                                    </button>
-                                                    {!purchase.hasSales && (
-                                                        <>
-                                                            <button
-                                                                onClick={() => navigate(`/purchase-invoice?entry=true&id=${purchase._id}&editEntry=true`)}
-                                                                className="text-yellow-600 hover:text-yellow-800"
-                                                            >
-                                                                <FiEdit size={18} />
-                                                            </button>
-                                                            <button
-                                                                onClick={() => {
-                                                                     Swal.fire({
-                                                                        title: "Delete Entry?",
-                                                                        text: "This will revert the stock and delete this entry. PO status will be reset to Pending.",
-                                                                        icon: "warning",
-                                                                        showCancelButton: true,
-                                                                        confirmButtonColor: "#d33",
-                                                                        cancelButtonColor: "#3085d6",
-                                                                        confirmButtonText: "Yes, Delete it!"
-                                                                    }).then(async (result) => {
-                                                                        if (result.isConfirmed) {
-                                                                            try {
-                                                                                setLoading(true);
-                                                                                 await axios.delete(`${BACKEND_URL}/purchases/${purchase._id}/entry`, {
-                                                                                    headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` }
-                                                                                });
-                                                                                Swal.fire("Deleted!", "Purchase entry has been deleted.", "success");
-                                                                                fetchPurchaseHistory(currentPage);
-                                                                                fetchPendingPOs();
-                                                                            } catch (err: any) {
-                                                                                Swal.fire("Error", err?.response?.data?.message || "Failed to delete entry", "error");
-                                                                            } finally {
-                                                                                setLoading(false);
-                                                                            }
+                                                <button
+                                                    onClick={() => handleView(purchase)}
+                                                    className="text-blue-600 hover:text-blue-800"
+                                                >
+                                                    <FiEye size={18} />
+                                                </button>
+                                                {!purchase.hasSales && (
+                                                    <>
+                                                        <button
+                                                            onClick={() => navigate(`/purchase-invoice?entry=true&id=${purchase._id}&editEntry=true`)}
+                                                            className="text-yellow-600 hover:text-yellow-800"
+                                                        >
+                                                            <FiEdit size={18} />
+                                                        </button>
+                                                        <button
+                                                            onClick={() => {
+                                                                Swal.fire({
+                                                                    title: "Delete Entry?",
+                                                                    text: "This will revert the stock and delete this entry. PO status will be reset to Pending.",
+                                                                    icon: "warning",
+                                                                    showCancelButton: true,
+                                                                    confirmButtonColor: "#d33",
+                                                                    cancelButtonColor: "#3085d6",
+                                                                    confirmButtonText: "Yes, Delete it!"
+                                                                }).then(async (result) => {
+                                                                    if (result.isConfirmed) {
+                                                                        try {
+                                                                            setLoading(true);
+                                                                            await axios.delete(`${BACKEND_URL}/purchases/${purchase._id}/entry`, {
+                                                                                headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` }
+                                                                            });
+                                                                            Swal.fire("Deleted!", "Purchase entry has been deleted.", "success");
+                                                                            fetchPurchaseHistory(currentPage);
+                                                                            fetchPendingPOs();
+                                                                        } catch (err: any) {
+                                                                            Swal.fire("Error", err?.response?.data?.message || "Failed to delete entry", "error");
+                                                                        } finally {
+                                                                            setLoading(false);
                                                                         }
-                                                                    });
-                                                                }}
-                                                                className="text-red-600 hover:text-red-800"
-                                                            >
-                                                                <MdDelete size={20} />
-                                                            </button>
-                                                        </>
-                                                    )}
+                                                                    }
+                                                                });
+                                                            }}
+                                                            className="text-red-600 hover:text-red-800"
+                                                        >
+                                                            <MdDelete size={20} />
+                                                        </button>
+                                                    </>
+                                                )}
                                             </div>
                                         </div>
                                     </div>

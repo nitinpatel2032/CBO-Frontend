@@ -238,7 +238,7 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
       label: "Contact Person",
       placeholder: "Enter contact person name",
       type: "text",
-      required: true,
+      required: false,
       ref: contactRef,
       maxLength: 50,
       pattern: "[a-zA-Z\\s.]{3,50}",
@@ -255,7 +255,7 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
       label: "Email",
       placeholder: "Enter supplier email",
       type: "email",
-      required: true,
+      required: false,
       ref: emailRef,
       maxLength: 100,
       pattern: "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}",
@@ -273,7 +273,7 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
       placeholder: "Enter phone number",
       type: "tel",
       ref: phoneRef,
-      required: true,
+      required: false,
       maxLength: 13,
       pattern: "(\\+91[-\\s]?)?[6-9][0-9]{9}",
       title: "Enter a valid Indian mobile number (10 digits starting with 6-9, optional +91)",
@@ -289,7 +289,7 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
       label: "Drug Licence (DL)",
       placeholder: "Enter DL No.",
       type: "text",
-      required: true,
+      required: false,
       ref: dlNoRef,
       maxLength: 100,
       pattern: "[A-Z0-9\\-\\/\\.\\s&]{3,100}",
@@ -323,7 +323,7 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
       label: "GSTIN",
       placeholder: "Enter GSTIN",
       type: "text",
-      required: true,
+      required: false,
       ref: gstinRef,
       maxLength: 15,
       pattern: "[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}",
@@ -340,7 +340,7 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
       label: "CIN",
       placeholder: "Enter CIN",
       type: "text",
-      required: true,
+      required: false,
       ref: cinRef,
       maxLength: 21,
       pattern: "[A-Z]{1}[0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}",
@@ -462,30 +462,30 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
         }
         break;
       case "contactPerson":
-        if (!value.trim()) {
-          error = "Contact person is required";
-        } else if (value.trim().length < 3) {
-          error = "Contact person name must be at least 3 characters";
-        } else if (value.trim().length > 50) {
-          error = "Contact person name must not exceed 50 characters";
-        } else if (!/^[a-zA-Z\s.]+$/.test(value.trim())) {
-          error = "Contact person name can only contain letters, spaces and dots";
+        if (value.trim()) {
+          if (value.trim().length < 3) {
+            error = "Contact person name must be at least 3 characters";
+          } else if (value.trim().length > 50) {
+            error = "Contact person name must not exceed 50 characters";
+          } else if (!/^[a-zA-Z\s.]+$/.test(value.trim())) {
+            error = "Contact person name can only contain letters, spaces and dots";
+          }
         }
         break;
       case "email":
-        if (!value.trim()) {
-          error = "Email is required";
-        } else if (value.trim().length > 100) {
-          error = "Email must not exceed 100 characters";
-        } else if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(value.trim())) {
-          error = "Invalid email address format";
+        if (value.trim()) {
+          if (value.trim().length > 100) {
+            error = "Email must not exceed 100 characters";
+          } else if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(value.trim())) {
+            error = "Invalid email address format";
+          }
         }
         break;
       case "phone":
-        if (!value.trim()) {
-          error = "Phone number is required";
-        } else if (!/^(\+91[-\s]?)?[6-9][0-9]{9}$/.test(value.trim())) {
-          error = "Phone must be a valid Indian mobile number (10 digits starting with 6-9)";
+        if (value.trim()) {
+          if (!/^(\+91[-\s]?)?[6-9][0-9]{9}$/.test(value.trim())) {
+            error = "Phone must be a valid Indian mobile number (10 digits starting with 6-9)";
+          }
         }
         break;
       case "address":
@@ -497,28 +497,27 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
           error = "Address must not exceed 250 characters";
         }
         break;
-      case "gstin":
-        if (!value.trim()) {
-          error = "GSTIN is required";
-        } else if (!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(value.trim())) {
-          error = "Invalid GSTIN format (e.g., 27ABCDE1234F2Z5)";
-        }
-        break;
-      /* ---------- Optional fields ---------- */
-      case "dlNo":
-        if (!value.trim()) {
-          error = "Drug Licence is required";
-        } else if (!/^[A-Z0-9\-\/\.\s&]{3,100}$/.test(value.trim())) {
-          error = "Invalid characters in Drug Licence";
-        }
-        break;
-      case "cin":
-        if (!value.trim()) {
-          error = "CIN is required";
-        } else if (!/^[A-Z]{1}[0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$/.test(value.trim())) {
-          error = "Invalid CIN format (e.g., L12345UP2025ABC123456)";
-        }
-        break;
+      // case "gstin":
+      //   if (!value.trim()) {
+      //     error = "GSTIN is required";
+      //   } else if (!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(value.trim())) {
+      //     error = "Invalid GSTIN format (e.g., 27ABCDE1234F2Z5)";
+      //   }
+      //   break;
+      // case "dlNo":
+      //   if (!value.trim()) {
+      //     error = "Drug Licence is required";
+      //   } else if (!/^[A-Z0-9\-\/\.\s&]{3,100}$/.test(value.trim())) {
+      //     error = "Invalid characters in Drug Licence";
+      //   }
+      //   break;
+      // case "cin":
+      //   if (!value.trim()) {
+      //     error = "CIN is required";
+      //   } else if (!/^[A-Z]{1}[0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$/.test(value.trim())) {
+      //     error = "Invalid CIN format (e.g., L12345UP2025ABC123456)";
+      //   }
+      //   break;
       default:
         break;
     }
