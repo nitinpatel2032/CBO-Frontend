@@ -88,6 +88,8 @@ interface Purchase {
     netAmount: number;
     status: string;
     hasSales?: boolean;
+    poId?: string;
+    isEntry?: boolean;
     createdAt: string;
     updatedAt: string;
 }

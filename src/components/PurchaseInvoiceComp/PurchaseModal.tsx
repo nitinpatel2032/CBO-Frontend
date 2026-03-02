@@ -75,6 +75,8 @@ interface Purchase {
     receivedAmount?: number;
     receivedGrossAmount?: number;
     receivedTotalGST?: number;
+    poId?: string;
+    isEntry?: boolean;
 }
 
 interface Props {
