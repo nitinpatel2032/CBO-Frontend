@@ -1,6 +1,7 @@
 export const sampleWarehouse = {
   name: "Main Warehouse",
-  address: "123 Medical Street, Mumbai, Maharashtra 400001",
+  address: "123 Medical Street, Mumbai, Maharashtra 200001",
+  pincode: "200001",
   gstin: "27AAACW1234A1Z5",
   cin: "U12345MH2023PTC123456",
   dlNo1: "MH-MZ4-123456",
@@ -22,6 +23,7 @@ export const sampleSupplier = {
   cin: "L12345MH2023ABC123456",
   drugLicenseNo: "DL-MH-2023-001234",
   address: "Plot 45, Industrial Area, Pune, Maharashtra 411001",
+  pincode: "411001",
   contactPersons: [
     {
       name: "Rajesh Kumar",
@@ -38,6 +40,7 @@ export const sampleCustomer = {
   panNo: "ABCDE1234F",
   drugLicenseNo: "DL-MH-2023-005678",
   address: "12, Hospital Road, Mumbai, Maharashtra 400012",
+  pincode: "400012",
   contactPersons: [
     {
       name: "Dr. Anjali Gupta",

@@ -13,6 +13,7 @@ export interface PurchasePayload {
     email: string;
     phone: string;
     address: string;
+    pincode: string;
     dlNo?: string;
     gstin: string;
     cin?: string;
@@ -24,6 +25,7 @@ export interface PurchasePayload {
     email?: string;
     phone?: string;
     address: string;
+    pincode: string;
     dlNo1: string;
     dlNo2?: string;
     gstin?: string;
@@ -39,6 +41,7 @@ export interface PurchasePayload {
     specification?: string;
     packSize: string;
     quantity: number | string;
+    caseLot: number | string;
     mrp: number | string;
     purchasePrice: number | string;
     gstRate?: number | string;

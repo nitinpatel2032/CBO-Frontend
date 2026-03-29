@@ -17,6 +17,7 @@ interface Warehouse {
     _id: string;
     name: string;
     address?: string;
+    pincode?: string;
     phone?: string;
     email?: string;
     gstin?: string;
@@ -44,6 +45,7 @@ export default function WarehouseList() {
     const [formData, setFormData] = useState({
         name: "",
         address: "",
+        pincode: "",
         phone: "",
         email: "",
         gstin: "",
@@ -138,6 +140,7 @@ export default function WarehouseList() {
         setFormData({
             name: warehouse.name,
             address: warehouse.address || "",
+            pincode: warehouse.pincode || "",
             phone: warehouse.phone || "",
             email: warehouse.email || "",
             gstin: warehouse.gstin || "",
@@ -182,6 +185,7 @@ export default function WarehouseList() {
         setFormData({
             name: sampleWarehouse.name,
             address: sampleWarehouse.address,
+            pincode: sampleWarehouse.pincode,
             phone: "9876543210, 9876543211",
             email: "demo@warehouse.com, admin@warehouse.com",
             gstin: "27ABCDE1234F1Z5",
@@ -208,6 +212,7 @@ export default function WarehouseList() {
         setFormData({
             name: "",
             address: "",
+            pincode: "",
             phone: "",
             email: "",
             gstin: "",
@@ -229,6 +234,13 @@ export default function WarehouseList() {
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const { name, value, type } = e.target;
+
+        if (name === "pincode") {
+            const numeric = value.replace(/\D/g, "").slice(0, 6);
+            setFormData(prev => ({ ...prev, pincode: numeric }));
+            return;
+        }
+
         setFormData(prev => ({
             ...prev,
             [name]: type === "checkbox" ? (e.target as HTMLInputElement).checked : value
@@ -356,7 +368,17 @@ export default function WarehouseList() {
 
 
                         {/* Contact Details */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <FormField
+                                label="Pincode"
+                                name="pincode"
+                                type="text"
+                                required
+                                value={formData.pincode}
+                                onChange={handleChange}
+                                placeholder="Enter pincode"
+                                maxLength={6}
+                            />
                             <FormField
                                 label="Phone"
                                 name="phone"

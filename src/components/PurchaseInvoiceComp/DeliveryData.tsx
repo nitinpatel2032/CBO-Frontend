@@ -18,7 +18,7 @@ import Input from "../form/input/InputField";
 import { RiUserFill } from "react-icons/ri";
 import { BiSolidUserCircle } from "react-icons/bi";
 import { MdEmail, MdPhone, MdLocationOn } from "react-icons/md";
-import { TbFileCertificate } from "react-icons/tb";
+import { TbFileCertificate, TbMapPin } from "react-icons/tb";
 import { AiFillSafetyCertificate } from "react-icons/ai";
 import Textarea from "../form/input/TextArea";
 import { FaWarehouse } from "react-icons/fa";
@@ -31,6 +31,7 @@ interface DeliveryInfo {
   email?: string;
   phone?: string;
   address: string;
+  pincode: string;
   dlNo1: string;
   dlNo2?: string;
   gstin?: string;
@@ -43,6 +44,7 @@ interface DeliveryInfoError {
   email?: string;
   phone?: string;
   address: string;
+  pincode: string;
   dlNo1: string;
   dlNo2?: string;
   gstin?: string;
@@ -66,6 +68,7 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
   const dlNoRef = useRef<HTMLInputElement>(null);
   const gstinRef = useRef<HTMLInputElement>(null);
   const cinRef = useRef<HTMLInputElement>(null);
+  const pinRef = useRef<HTMLInputElement>(null);
 
   /* ---------- States ---------- */
   const [deliveryInfo, setDeliveryInfo] = useState<DeliveryInfo>(initialData || {
@@ -74,6 +77,7 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
     email: "",
     phone: "",
     address: "",
+    pincode: "",
     dlNo1: "",
     dlNo2: "",
     gstin: "",
@@ -87,6 +91,7 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
       email: "",
       phone: "",
       address: "",
+      pincode: "",
       dlNo1: "",
       dlNo2: "",
       gstin: "",
@@ -142,6 +147,7 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
                   _id: matchedWh._id,
                   name: matchedWh.name,
                   address: matchedWh.address || "",
+                  pincode: matchedWh.pincode || "",
                   contactPerson: primaryContact.name || matchedWh.contactPerson || "",
                   email: primaryContact.email || matchedWh.email || "",
                   phone: primaryContact.phone || matchedWh.phone || "",
@@ -282,6 +288,23 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
       title: "CIN must be 21 characters",
       icon: <TbFileCertificate className="ml-0.5" size={18} />,
     },
+    {
+      name: "pincode",
+      label: "Pincode",
+      placeholder: "Enter Pincode",
+      type: "text",
+      required: true,
+      ref: pinRef,
+      maxLength: 6,
+      pattern: "[0-9]{6}",
+      title: "Pincode must be exactly 6 digits",
+      icon: (
+        <TbMapPin
+        className="ml-0.5 dark:text-white/9text-gray-800"
+        size={18}
+        />
+      ),
+    },
   ] as const;
 
 
@@ -306,6 +329,8 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
     } else if (name === "dlNo1" || name === "dlNo2") {
       processedValue = value.toUpperCase();
       if (!/^[A-Z0-9\-\/\.\s]*$/.test(processedValue) || processedValue.length > 50) return;
+    } else if (name === "pincode") {
+      processedValue = value.replace(/\D/g, "").slice(0, 6);
     }
 
     if (deliveryInfoError[name as keyof DeliveryInfoError]) {
@@ -341,6 +366,7 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
         _id: warehouse._id,
         name: warehouse.name,
         address: warehouse.address || "",
+        pincode: warehouse.pincode || "",
         contactPerson: primaryContact.name || warehouse.contactPerson || "",
         email: primaryContact.email || warehouse.email || "",
         phone: primaryContact.phone || warehouse.phone || "",
@@ -353,7 +379,7 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
       onUpdate(newData);
       // Clear errors
       setDeliveryInfoError({
-        name: "", contactPerson: "", email: "", phone: "", address: "", dlNo1: "", dlNo2: "", gstin: "", cin: ""
+        name: "", contactPerson: "", email: "", phone: "", address: "", pincode:"", dlNo1: "", dlNo2: "", gstin: "", cin: ""
       });
     }
   };
@@ -402,6 +428,13 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
       case "cin":
         if (!value.trim()) error = "CIN is required";
         break;
+      case "pincode":
+        if (!value.trim()) {
+          error = "Pincode is required";
+        } else if (!/^\d{6}$/.test(value.trim())) {
+          error = "Pincode must be exactly 6 digits";
+        }
+        break;
     }
     setDeliveryInfoError((prev) => ({ ...prev, [name]: error }));
     return error === "";
@@ -416,6 +449,7 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
       email: "amit.sharma@xyz.com",
       phone: "9876543210",
       address: "123 Street",
+      pincode: "201453",
       dlNo1: "ABC01D2025UP123456",
       dlNo2: "",
       gstin: "27ABCDE1234F1Z5",

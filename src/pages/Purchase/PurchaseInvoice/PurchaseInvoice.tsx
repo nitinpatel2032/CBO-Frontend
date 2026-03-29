@@ -23,23 +23,48 @@ import Swal from "sweetalert2";
 import { PurchasePayload } from "../../../types/purchase";
 
 /* ---------- PDF ---------- */
-import { pdf } from "@react-pdf/renderer";
-import InvoicePDF from "./InvoicePDF";
-import { FiDownload } from "react-icons/fi";
+// import { pdf } from "@react-pdf/renderer";
+// import InvoicePDF from "./InvoicePDF";
+// import { FiDownload } from "react-icons/fi";
+
+// UP state pincode prefixes
+const UP_PINCODE_PREFIXES = [
+  "20",
+  "21",
+  "22",
+  "23",
+  "24",
+  "25",
+  "26",
+  "27",
+  "28",
+];
+
+const isIntraState = (supplierPincode: string) => {
+  if (!supplierPincode) return false;
+  const prefix = String(supplierPincode).trim().substring(0, 2);
+  return UP_PINCODE_PREFIXES.includes(prefix);
+};
 
 const PurchaseInvoice = () => {
   /* ---------- Router ---------- */
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const editMode = searchParams.get('edit') === 'true';
-  const entryMode = searchParams.get('entry') === 'true';
-  const editEntryMode = searchParams.get('editEntry') === 'true'; // New Flag for updating existing entry
-  const purchaseId = searchParams.get('id');
+  const editMode = searchParams.get("edit") === "true";
+  const entryMode = searchParams.get("entry") === "true";
+  const editEntryMode = searchParams.get("editEntry") === "true"; // New Flag for updating existing entry
+  const purchaseId = searchParams.get("id");
 
   /* ---------- Refs ---------- */
   const invoiceRef = useRef<{ validate: () => boolean }>(null);
-  const supplierRef = useRef<{ validate: () => boolean; fillDummyData: () => void }>(null);
-  const deliveryRef = useRef<{ validate: () => boolean; fillDummyData: () => void }>(null);
+  const supplierRef = useRef<{
+    validate: () => boolean;
+    fillDummyData: () => void;
+  }>(null);
+  const deliveryRef = useRef<{
+    validate: () => boolean;
+    fillDummyData: () => void;
+  }>(null);
   const medicineRef = useRef<{ validate: () => boolean }>(null);
 
   /* ---------- States ---------- */
@@ -55,6 +80,7 @@ const PurchaseInvoice = () => {
       email: "",
       phone: "",
       address: "",
+      pincode: "",
       dlNo: "",
       gstin: "",
       cin: "",
@@ -65,6 +91,7 @@ const PurchaseInvoice = () => {
       email: "",
       phone: "",
       address: "",
+      pincode: "",
       dlNo1: "",
       dlNo2: "",
       gstin: "",
@@ -84,16 +111,14 @@ const PurchaseInvoice = () => {
   // NEW: Store initial loaded items separately to avoid loop
   const [loadedItems, setLoadedItems] = useState<any[]>([]);
   const [fetchingData, setFetchingData] = useState(false);
-  const [isDownloading, setIsDownloading] = useState(false);
-
-
+  // const [isDownloading, setIsDownloading] = useState(false);
 
   /* ---------- Fetch Purchase Data for Edit/Entry Mode ---------- */
   useEffect(() => {
     if ((editMode || entryMode) && purchaseId) {
       setFetchingData(true);
-      const entryId = searchParams.get('entryId');
-      const url = `${BACKEND_URL}/purchases/${purchaseId}${entryId ? `?entryId=${entryId}` : ''}`;
+      const entryId = searchParams.get("entryId");
+      const url = `${BACKEND_URL}/purchases/${purchaseId}${entryId ? `?entryId=${entryId}` : ""}`;
 
       axios
         .get(url, {
@@ -122,12 +147,13 @@ const PurchaseInvoice = () => {
           const formatToMMYYYY = (dateVal: any) => {
             if (!dateVal) return "";
             // If already MM/YYYY, return as is
-            if (typeof dateVal === 'string' && /^\d{2}\/\d{4}$/.test(dateVal)) return dateVal;
+            if (typeof dateVal === "string" && /^\d{2}\/\d{4}$/.test(dateVal))
+              return dateVal;
 
             try {
               const d = new Date(dateVal);
               if (isNaN(d.getTime())) return "";
-              const month = (d.getMonth() + 1).toString().padStart(2, '0');
+              const month = (d.getMonth() + 1).toString().padStart(2, "0");
               const year = d.getFullYear();
               return `${month}/${year}`;
             } catch (e) {
@@ -140,7 +166,9 @@ const PurchaseInvoice = () => {
             purchaseEntryNo: purchaseData.purchaseEntryNo || "",
             paymentTerms: purchaseData.paymentTerms || "",
             type: "purchase",
-            purchaseDate: purchaseData.invoiceDate ? new Date(purchaseData.invoiceDate) : new Date(),
+            purchaseDate: purchaseData.invoiceDate
+              ? new Date(purchaseData.invoiceDate)
+              : new Date(),
             supplierId: supplier?._id || "",
             warehouseId: warehouse?._id || "",
             supplierInfo: {
@@ -150,6 +178,7 @@ const PurchaseInvoice = () => {
               email: supplier?.contactPersons?.[0]?.email || "",
               phone: supplier?.contactPersons?.[0]?.phone || "",
               address: supplier?.address || "",
+              pincode: supplier?.pincode || "",
               gstin: supplier?.gstin || "",
               dlNo: supplier?.drugLicenseNo || "",
               cin: supplier?.cin || "",
@@ -157,13 +186,24 @@ const PurchaseInvoice = () => {
             deliveryInfo: {
               _id: warehouse?._id || "",
               name: purchaseData.deliveryInfo?.name || warehouse?.name || "",
-              address: purchaseData.deliveryInfo?.address || warehouse?.address || "",
+              address:
+                purchaseData.deliveryInfo?.address || warehouse?.address || "",
+              pincode:
+                purchaseData.deliveryInfo?.pincode || warehouse?.pincode || "",
               contactPerson: purchaseData.deliveryInfo?.contactPerson || "",
               email: purchaseData.deliveryInfo?.email || "",
               phone: purchaseData.deliveryInfo?.phone || "",
               gstin: purchaseData.deliveryInfo?.gstin || warehouse?.gstin || "",
-              dlNo1: purchaseData.deliveryInfo?.dlNo1 || purchaseData.deliveryInfo?.dlNoF || warehouse?.dlNo1 || "",
-              dlNo2: purchaseData.deliveryInfo?.dlNo2 || purchaseData.deliveryInfo?.dlNoS || warehouse?.dlNo2 || "",
+              dlNo1:
+                purchaseData.deliveryInfo?.dlNo1 ||
+                purchaseData.deliveryInfo?.dlNoF ||
+                warehouse?.dlNo1 ||
+                "",
+              dlNo2:
+                purchaseData.deliveryInfo?.dlNo2 ||
+                purchaseData.deliveryInfo?.dlNoS ||
+                warehouse?.dlNo2 ||
+                "",
               cin: purchaseData.deliveryInfo?.cin || warehouse?.cin || "",
             },
             items: [],
@@ -178,34 +218,44 @@ const PurchaseInvoice = () => {
           });
 
           // Set loaded items separately
-          setLoadedItems((purchaseData.items || []).map((item: any) => ({
-            productId: item.productId?._id,
-            name: item.productId?.brandName || "Unknown Product",
-            composition: item.productId?.composition || "",
-            category: item.productId?.category,
-            hsnCode: item.hsnCode || item.productId?.hsnCode || "",
-            packSize: item.productId?.packSize,
-            batchNumber: item.batchNo,
-            expiryDate: formatToMMYYYY(item.expiryDate),
-            deliveryDate: safeDateString(item.deliveryDate),
-            itemCode: item.itemCode || "",
-            manufacturingDate: formatToMMYYYY(item.manufacturingDate),
-            quantity: purchaseData.isEditingEntry ? item.quantity : (entryMode ? (item.remainingQuantity !== undefined ? item.remainingQuantity : (item.quantity - (item.receivedQuantity || 0))) : item.quantity),
-            orderedQuantity: item.orderedQuantity || item.quantity,
-            receivedQuantity: item.receivedQuantity || 0,
-            purchasePrice: item.purchasePrice,
-            mrp: item.mrp,
-            gstRate: item.gstPercent,
-            gstAmount: item.quantity ? item.gstAmount / item.quantity : 0,
-            totalPrice: item.quantity ? item.totalAmount / item.quantity : 0,
-            isFromSearch: true
-          })));
-
+          setLoadedItems(
+            (purchaseData.items || []).map((item: any) => ({
+              productId: item.productId?._id,
+              name: item.productId?.brandName || "Unknown Product",
+              composition: item.productId?.composition || "",
+              category: item.productId?.category,
+              hsnCode: item.hsnCode || item.productId?.hsnCode || "",
+              packSize: item.productId?.packSize,
+              batchNumber: item.batchNo,
+              expiryDate: formatToMMYYYY(item.expiryDate),
+              deliveryDate: safeDateString(item.deliveryDate),
+              itemCode: item.itemCode || "",
+              manufacturingDate: formatToMMYYYY(item.manufacturingDate),
+              quantity: purchaseData.isEditingEntry
+                ? item.quantity
+                : entryMode
+                  ? item.remainingQuantity !== undefined
+                    ? item.remainingQuantity
+                    : item.quantity - (item.receivedQuantity || 0)
+                  : item.quantity,
+              caseLot: item.caseLot,
+              orderedQuantity: item.orderedQuantity || item.quantity,
+              receivedQuantity: item.receivedQuantity || 0,
+              purchasePrice: item.purchasePrice,
+              mrp: item.mrp,
+              gstRate: item.gstPercent,
+              gstAmount: item.quantity ? item.gstAmount / item.quantity : 0,
+              totalPrice: item.quantity ? item.totalAmount / item.quantity : 0,
+              isFromSearch: true,
+            })),
+          );
         })
         .catch((err) => {
           console.error("Error fetching purchase data:", err); // Log full error
           Swal.fire({
-            text: err?.response?.data?.message || "Error while fetching purchase data (check console)",
+            text:
+              err?.response?.data?.message ||
+              "Error while fetching purchase data (check console)",
             icon: "error",
           });
           // navigate("/purchase-history"); // Commented out to allow debugging
@@ -217,76 +267,91 @@ const PurchaseInvoice = () => {
   }, [editMode, entryMode, purchaseId]);
 
   /* ---------- Handle PDF Download ---------- */
-  const handleDownload = async () => {
-    try {
-      setIsDownloading(true);
+  // const handleDownload = async () => {
+  //   try {
+  //     setIsDownloading(true);
 
-      let finalItems = payload.items;
-      // Fallback to loadedItems in Edit mode if payload.items is empty (e.g. initial load race condition)
-      if (finalItems.length === 0 && editMode && loadedItems.length > 0) {
-        finalItems = loadedItems;
-      }
+  //     let finalItems = payload.items;
+  //     // Fallback to loadedItems in Edit mode if payload.items is empty (e.g. initial load race condition)
+  //     if (finalItems.length === 0 && editMode && loadedItems.length > 0) {
+  //       finalItems = loadedItems;
+  //     }
 
-      if (finalItems.length === 0) {
-        Swal.fire("Error", "No items to generate PDF", "warning");
-        setIsDownloading(false);
-        return;
-      }
+  //     if (finalItems.length === 0) {
+  //       Swal.fire("Error", "No items to generate PDF", "warning");
+  //       setIsDownloading(false);
+  //       return;
+  //     }
 
-      const formatPDFDate = (dateStr?: string) => {
-        if (!dateStr) return "";
-        const date = new Date(dateStr);
-        if (isNaN(date.getTime())) return dateStr;
-        return date.toLocaleDateString("en-GB", {
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-        }).replace(/\//g, "-");
-      };
+  //     const formatPDFDate = (dateStr?: string) => {
+  //       if (!dateStr) return "";
+  //       const date = new Date(dateStr);
+  //       if (isNaN(date.getTime())) return dateStr;
+  //       return date
+  //         .toLocaleDateString("en-GB", {
+  //           day: "2-digit",
+  //           month: "2-digit",
+  //           year: "numeric",
+  //         })
+  //         .replace(/\//g, "-");
+  //     };
 
-      // Prepare data for PDF (Map composition to category as per PDF template)
-      const pdfData: PurchasePayload = {
-        ...payload,
-        items: finalItems.map(item => ({
-          ...item,
-          realCategory: item.category || "",
-          category: item.composition || item.category || "",
-          composition: item.composition || "",
-          packSize: item.packSize || "",
-          expiryDate: formatPDFDate(item.expiryDate),
-          deliveryDate: formatPDFDate(item.deliveryDate),
-          // Ensure calculated fields are present if missing
-          gstAmount: item.gstAmount !== undefined ? item.gstAmount : (Number(item.purchasePrice) * Number(item.gstRate || 0) / 100),
-          totalPrice: item.totalPrice !== undefined ? item.totalPrice : (Number(item.purchasePrice) + (Number(item.purchasePrice) * Number(item.gstRate || 0) / 100))
-        }))
-      };
+  //     // Prepare data for PDF (Map composition to category as per PDF template)
+  //     const pdfData: PurchasePayload = {
+  //       ...payload,
+  //       items: finalItems.map((item) => ({
+  //         ...item,
+  //         realCategory: item.category || "",
+  //         category: item.composition || item.category || "",
+  //         composition: item.composition || "",
+  //         packSize: item.packSize || "",
+  //         expiryDate: formatPDFDate(item.expiryDate),
+  //         deliveryDate: formatPDFDate(item.deliveryDate),
+  //         // Ensure calculated fields are present if missing
+  //         gstAmount:
+  //           item.gstAmount !== undefined
+  //             ? item.gstAmount
+  //             : (Number(item.purchasePrice) * Number(item.gstRate || 0)) / 100,
+  //         totalPrice:
+  //           item.totalPrice !== undefined
+  //             ? item.totalPrice
+  //             : Number(item.purchasePrice) +
+  //               (Number(item.purchasePrice) * Number(item.gstRate || 0)) / 100,
+  //       })),
+  //     };
 
-      const blob = await pdf(<InvoicePDF data={pdfData} />).toBlob();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `Invoice_${payload.purchaseOrderNumber || 'Draft'}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } catch (error) {
-      console.error(error);
-      Swal.fire("Error", "Failed to generate PDF", "error");
-    } finally {
-      setIsDownloading(false);
-    }
-  };
+  //     const blob = await pdf(<InvoicePDF data={pdfData} />).toBlob();
+  //     const url = URL.createObjectURL(blob);
+  //     const link = document.createElement("a");
+  //     link.href = url;
+  //     link.download = `Invoice_${payload.purchaseOrderNumber || "Draft"}.pdf`;
+  //     document.body.appendChild(link);
+  //     link.click();
+  //     document.body.removeChild(link);
+  //   } catch (error) {
+  //     console.error(error);
+  //     Swal.fire("Error", "Failed to generate PDF", "error");
+  //   } finally {
+  //     setIsDownloading(false);
+  //   }
+  // };
 
   /* ---------- Fetch Next PO Number for Create Mode ---------- */
   useEffect(() => {
     if (!editMode) {
       const fetchNextPO = async () => {
         try {
-          const res = await axios.get(`${BACKEND_URL}/purchases/next-po-number`, {
-            headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` }
-          });
+          const res = await axios.get(
+            `${BACKEND_URL}/purchases/next-po-number`,
+            {
+              headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
+            },
+          );
           if (res.data.success) {
-            setPayload(prev => ({ ...prev, purchaseOrderNumber: res.data.data }));
+            setPayload((prev) => ({
+              ...prev,
+              purchaseOrderNumber: res.data.data,
+            }));
           }
         } catch (err) {
           console.error("Failed to fetch next PO number", err);
@@ -301,11 +366,14 @@ const PurchaseInvoice = () => {
     if (entryMode && payload.purchaseEntryNo === "") {
       const fetchNextEntry = async () => {
         try {
-          const res = await axios.get(`${BACKEND_URL}/purchases/next-entry-number`, {
-            headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` }
-          });
+          const res = await axios.get(
+            `${BACKEND_URL}/purchases/next-entry-number`,
+            {
+              headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
+            },
+          );
           if (res.data.success) {
-            setPayload(prev => ({ ...prev, purchaseEntryNo: res.data.data }));
+            setPayload((prev) => ({ ...prev, purchaseEntryNo: res.data.data }));
           }
         } catch (err) {
           console.error("Failed to fetch next entry number", err);
@@ -326,17 +394,29 @@ const PurchaseInvoice = () => {
 
     // Check validation and show specific error messages
     if (!isInvoiceValid) {
-      Swal.fire("Validation Error", "Please fill all required invoice details", "error");
+      Swal.fire(
+        "Validation Error",
+        "Please fill all required invoice details",
+        "error",
+      );
       return;
     }
 
     if (!isSupplierValid) {
-      Swal.fire("Validation Error", "Please fill all required supplier details", "error");
+      Swal.fire(
+        "Validation Error",
+        "Please fill all required supplier details",
+        "error",
+      );
       return;
     }
 
     if (!isDeliveryValid) {
-      Swal.fire("Validation Error", "Please fill all required delivery details", "error");
+      Swal.fire(
+        "Validation Error",
+        "Please fill all required delivery details",
+        "error",
+      );
       return;
     }
 
@@ -346,7 +426,11 @@ const PurchaseInvoice = () => {
     }
 
     if (!isMedicineValid) {
-      Swal.fire("Validation Error", "Please fill all required product details", "error");
+      Swal.fire(
+        "Validation Error",
+        "Please fill all required product details",
+        "error",
+      );
       return;
     }
 
@@ -362,7 +446,7 @@ const PurchaseInvoice = () => {
         icon: "question",
         showCancelButton: true,
         confirmButtonText: "Yes, Save & Continue",
-        cancelButtonText: "No, Review"
+        cancelButtonText: "No, Review",
       });
 
       if (!result.isConfirmed) return;
@@ -377,22 +461,28 @@ const PurchaseInvoice = () => {
             cin: payload.supplierInfo.cin,
             drugLicenseNo: payload.supplierInfo.dlNo,
             address: payload.supplierInfo.address,
-            contactPersons: [{
-              name: payload.supplierInfo.contactPerson,
-              email: payload.supplierInfo.email,
-              phone: payload.supplierInfo.phone
-            }],
-            isActive: true
+            pincode: payload.supplierInfo.pincode,
+            contactPersons: [
+              {
+                name: payload.supplierInfo.contactPerson,
+                email: payload.supplierInfo.email,
+                phone: payload.supplierInfo.phone,
+              },
+            ],
+            isActive: true,
           },
           {
             headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
-          }
+          },
         );
         finalSupplierId = supRes.data.data?._id;
         Swal.fire("Success", "Supplier created successfully", "success");
       } catch (err: any) {
         setLoading(false);
-        const msg = err?.response?.data?.message || err.message || "Failed to create supplier";
+        const msg =
+          err?.response?.data?.message ||
+          err.message ||
+          "Failed to create supplier";
         Swal.fire("Error", `Could not create supplier: ${msg}`, "error");
         return;
       }
@@ -407,19 +497,19 @@ const PurchaseInvoice = () => {
     }
 
     // NEW: Handle New Products (Manual Entry)
-    const newItems = payload.items.filter(i => !i.productId);
+    const newItems = payload.items.filter((i) => !i.productId);
 
     if (newItems.length > 0) {
       const result = await Swal.fire({
         title: "New Products Detected",
         html: `The following products are new and will be added to Master:<br/>
               <ul style="text-align: left; list-style: disc; padding-left: 20px;">
-                ${newItems.map(i => `<li><b>${i.name}</b> (${i.packSize})</li>`).join('')}
+                ${newItems.map((i) => `<li><b>${i.name}</b> (${i.packSize})</li>`).join("")}
               </ul>`,
         icon: "info",
         showCancelButton: true,
         confirmButtonText: "Yes, Create & Save",
-        cancelButtonText: "No, Review"
+        cancelButtonText: "No, Review",
       });
 
       if (!result.isConfirmed) return;
@@ -434,36 +524,58 @@ const PurchaseInvoice = () => {
             packSize: item.packSize,
             gstPercent: item.gstRate || 0,
             composition: item.composition,
-            specification: ""
+            specification: "",
           };
 
           // Basic validation before API call to avoid 400
           if (!productPayload.category) productPayload.category = "Tablet";
 
-          const res = await axios.post(`${BACKEND_URL}/products`, productPayload, {
-            headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` }
-          });
+          const res = await axios.post(
+            `${BACKEND_URL}/products`,
+            productPayload,
+            {
+              headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
+            },
+          );
 
           if (res.data.success) {
             // Update the item in the local payload with the new ID
             item.productId = res.data.data._id;
           }
         }
-        Swal.fire("Success", "New products have been added to the master", "success");
-
+        Swal.fire(
+          "Success",
+          "New products have been added to the master",
+          "success",
+        );
       } catch (err: any) {
         setLoading(false);
         console.error("Failed to create product", err);
-        const msg = err?.response?.data?.message || err.message || "Failed to create new products";
+        const msg =
+          err?.response?.data?.message ||
+          err.message ||
+          "Failed to create new products";
         Swal.fire("Error", `Could not create product: ${msg}`, "error");
         return;
       }
     }
 
     Swal.fire({
-      title: entryMode ? (editEntryMode ? "Update Entry Details?" : "Create Purchase Entry?") : editMode ? "Update Purchase?" : "Save Purchase?",
+      title: entryMode
+        ? editEntryMode
+          ? "Update Entry Details?"
+          : "Create Purchase Entry?"
+        : editMode
+          ? "Update Purchase?"
+          : "Save Purchase?",
       showCancelButton: true,
-      confirmButtonText: entryMode ? (editEntryMode ? "Update Entry" : "Create Entry") : editMode ? "Update" : "Save",
+      confirmButtonText: entryMode
+        ? editEntryMode
+          ? "Update Entry"
+          : "Create Entry"
+        : editMode
+          ? "Update"
+          : "Save",
     }).then(async (result) => {
       if (result.isConfirmed) {
         setLoading(true);
@@ -482,17 +594,19 @@ const PurchaseInvoice = () => {
               deliveryInfo: payload.deliveryInfo,
               supplierInfo: payload.supplierInfo,
               warehouseId: payload.warehouseId,
-              items: payload.items.filter(item => Number(item.quantity) > 0).map(item => ({
-                productId: item.productId,
-                // Batch info
-                batchNo: item.batchNumber,
-                expiryDate: item.expiryDate,
-                deliveryDate: item.deliveryDate,
-                quantity: Number(item.quantity),
-                hsnCode: item.hsnCode,
-                itemCode: item.itemCode,
-                manufacturingDate: item.manufacturingDate
-              }))
+              items: payload.items
+                .filter((item) => Number(item.quantity) > 0)
+                .map((item) => ({
+                  productId: item.productId,
+                  // Batch info
+                  batchNo: item.batchNumber,
+                  expiryDate: item.expiryDate,
+                  deliveryDate: item.deliveryDate,
+                  quantity: Number(item.quantity),
+                  hsnCode: item.hsnCode,
+                  itemCode: item.itemCode,
+                  manufacturingDate: item.manufacturingDate,
+                })),
             };
 
             if (editEntryMode) {
@@ -500,20 +614,35 @@ const PurchaseInvoice = () => {
               await axios.put(
                 `${BACKEND_URL}/purchases/${purchaseId}/entry`,
                 entryPayload,
-                { headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` } }
+                {
+                  headers: {
+                    Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
+                  },
+                },
               );
-              Swal.fire("Success", "Purchase Entry updated successfully!", "success");
+              Swal.fire(
+                "Success",
+                "Purchase Entry updated successfully!",
+                "success",
+              );
             } else {
               // Create New Entry (POST)
               await axios.post(
                 `${BACKEND_URL}/purchases/${purchaseId}/entry`,
                 entryPayload,
-                { headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` } }
+                {
+                  headers: {
+                    Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
+                  },
+                },
               );
-              Swal.fire("Success", "Purchase Entry created successfully!", "success");
+              Swal.fire(
+                "Success",
+                "Purchase Entry created successfully!",
+                "success",
+              );
             }
             setTimeout(() => navigate("/purchase-entry"), 1000);
-
           } else {
             // Create or Edit Purchase Order (Without Batch Details)
             const apiPayload = {
@@ -526,11 +655,14 @@ const PurchaseInvoice = () => {
                 productId: item.productId,
                 packSize: item.packSize,
                 quantity: Number(item.quantity),
+                caseLot: Number(item.caseLot),
                 mrp: Number(item.mrp),
                 purchasePrice: Number(item.purchasePrice),
                 gstPercent: Number(item.gstRate || 0),
                 gstAmount: Number(item.gstAmount || 0),
-                totalAmount: Number(Number(item.totalPrice) * Number(item.quantity)),
+                totalAmount: Number(
+                  Number(item.totalPrice) * Number(item.quantity),
+                ),
                 // No batch details here for PO
               })),
               grossAmount: payload.grossAmount,
@@ -545,22 +677,29 @@ const PurchaseInvoice = () => {
               await axios.put(
                 `${BACKEND_URL}/purchases/${purchaseId}`,
                 apiPayload,
-                { headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` } }
+                {
+                  headers: {
+                    Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
+                  },
+                },
               );
               Swal.fire("Success", "Purchase updated successfully!", "success");
             } else {
-              await axios.post(
-                `${BACKEND_URL}/purchases`,
-                apiPayload,
-                { headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` } }
-              );
+              await axios.post(`${BACKEND_URL}/purchases`, apiPayload, {
+                headers: {
+                  Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
+                },
+              });
               Swal.fire("Success", "Purchase created successfully!", "success");
             }
             setTimeout(() => navigate("/purchase-history"), 1000);
           }
         } catch (error: any) {
           console.error(error);
-          const errorMsg = error?.response?.data?.message || error?.message || "An error occurred";
+          const errorMsg =
+            error?.response?.data?.message ||
+            error?.message ||
+            "An error occurred";
           Swal.fire("Error", errorMsg, "error");
         } finally {
           setLoading(false);
@@ -579,7 +718,9 @@ const PurchaseInvoice = () => {
           <div className="flex justify-center items-center py-20">
             <div className="text-center">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-              <p className="text-gray-600 dark:text-gray-400">Loading purchase data...</p>
+              <p className="text-gray-600 dark:text-gray-400">
+                Loading purchase data...
+              </p>
             </div>
           </div>
         </div>
@@ -588,7 +729,13 @@ const PurchaseInvoice = () => {
           {/* Heading */}
           <div className="w-full bg-blue-600 dark:text-gray-300 dark:bg-blue-800 px-4 py-2 rounded-tl-lg rounded-tr-lg text-white flex justify-between items-center">
             <span className="text-lg font-semibold dark:text-gray-100">
-              {entryMode ? (editEntryMode ? "Edit Purchase Entry" : "Create Purchase Entry") : editMode ? "Edit Purchase Invoice" : "Create Purchase Invoice"}
+              {entryMode
+                ? editEntryMode
+                  ? "Edit Purchase Entry"
+                  : "Create Purchase Entry"
+                : editMode
+                  ? "Edit Purchase Invoice"
+                  : "Create Purchase Invoice"}
             </span>
 
             <div className="flex items-center gap-3">
@@ -605,11 +752,17 @@ const PurchaseInvoice = () => {
             ref={invoiceRef}
             entryMode={entryMode}
             editEntryMode={editEntryMode}
-            initialData={(!fetchingData && payload.purchaseOrderNumber) ? {
-              purchaseOrderNumber: payload.purchaseOrderNumber,
-              type: payload.type,
-              purchaseDate: new Date(payload.purchaseDate).toISOString().split("T")[0],
-            } : undefined}
+            initialData={
+              !fetchingData && payload.purchaseOrderNumber
+                ? {
+                    purchaseOrderNumber: payload.purchaseOrderNumber,
+                    type: payload.type,
+                    purchaseDate: new Date(payload.purchaseDate)
+                      .toISOString()
+                      .split("T")[0],
+                  }
+                : undefined
+            }
             onUpdate={(data) =>
               setPayload((prev) => ({
                 ...prev,
@@ -625,12 +778,16 @@ const PurchaseInvoice = () => {
             ref={supplierRef}
             entryMode={entryMode}
             editEntryMode={editEntryMode}
-            initialData={(editMode || entryMode) && payload.supplierInfo?.name ? payload.supplierInfo : undefined}
+            initialData={
+              (editMode || entryMode) && payload.supplierInfo?.name
+                ? payload.supplierInfo
+                : undefined
+            }
             onUpdate={(data) =>
               setPayload((prev) => ({
                 ...prev,
                 supplierInfo: data,
-                supplierId: data._id // Capture Supplier ID
+                supplierId: data._id, // Capture Supplier ID
               }))
             }
           />
@@ -642,12 +799,16 @@ const PurchaseInvoice = () => {
             ref={deliveryRef}
             entryMode={entryMode}
             editEntryMode={editEntryMode}
-            initialData={(editMode || entryMode) && payload.deliveryInfo?.name ? payload.deliveryInfo : undefined}
+            initialData={
+              (editMode || entryMode) && payload.deliveryInfo?.name
+                ? payload.deliveryInfo
+                : undefined
+            }
             onUpdate={(data) =>
               setPayload((prev) => ({
                 ...prev,
                 deliveryInfo: data,
-                warehouseId: data._id // Capture Warehouse ID
+                warehouseId: data._id, // Capture Warehouse ID
               }))
             }
           />
@@ -663,7 +824,9 @@ const PurchaseInvoice = () => {
             purchaseStatus={payload.status}
             initialItems={loadedItems.length > 0 ? loadedItems : undefined}
             paymentTerms={payload.paymentTerms}
-            onPaymentTermsChange={(value) => setPayload((prev) => ({ ...prev, paymentTerms: value }))}
+            onPaymentTermsChange={(value) =>
+              setPayload((prev) => ({ ...prev, paymentTerms: value }))
+            }
             onUpdate={(data) =>
               setPayload((prev) => ({
                 ...prev,
@@ -676,6 +839,7 @@ const PurchaseInvoice = () => {
                 dueAmount: data.checkout.dueAmount,
               }))
             }
+            isIntra={isIntraState(payload.supplierInfo.pincode ?? "")}
           />
 
           <div className="flex justify-end m-4 gap-2">
@@ -686,7 +850,7 @@ const PurchaseInvoice = () => {
               {editMode || entryMode ? "Cancel" : "Back to History"}
             </button>
             <div className="flex gap-2">
-              {(editMode || entryMode) && !entryMode ? <button
+              {/* {(editMode || entryMode) && !entryMode ? <button
                 onClick={handleDownload}
                 disabled={isDownloading}
                 className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition disabled:opacity-50"
@@ -697,22 +861,34 @@ const PurchaseInvoice = () => {
                   <FiDownload size={16} />
                 )}
                 PDF
-              </button> : null}
+              </button> : null} */}
 
               <button
                 onClick={handleSave}
                 disabled={payload.items.length === 0 || loading}
                 className={`bg-blue-600 text-white px-4 py-1.5 text-sm rounded-md hover:bg-blue-700 transition 
-            ${payload.items.length === 0 || loading
-                    ? "cursor-not-allowed opacity-50"
-                    : "cursor-pointer opacity-100"
-                  }
+            ${
+              payload.items.length === 0 || loading
+                ? "cursor-not-allowed opacity-50"
+                : "cursor-pointer opacity-100"
+            }
             `}
               >
                 {loading
-                  ? (entryMode ? (editEntryMode ? "Updating Entry..." : "Creating Entry...") : editMode ? "Updating Invoice..." : "Saving Invoice...")
-                  : (entryMode ? (editEntryMode ? "Update Entry" : "Create Entry") : editMode ? "Update" : "Save")
-                }
+                  ? entryMode
+                    ? editEntryMode
+                      ? "Updating Entry..."
+                      : "Creating Entry..."
+                    : editMode
+                      ? "Updating Invoice..."
+                      : "Saving Invoice..."
+                  : entryMode
+                    ? editEntryMode
+                      ? "Update Entry"
+                      : "Create Entry"
+                    : editMode
+                      ? "Update"
+                      : "Save"}
               </button>
             </div>
           </div>

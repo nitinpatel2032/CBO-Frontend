@@ -16,7 +16,7 @@ import Input from "../form/input/InputField";
 import { RiUserFill } from "react-icons/ri";
 import { BiSolidUserCircle } from "react-icons/bi";
 import { MdEmail, MdPhone, MdLocationOn } from "react-icons/md";
-import { TbFileCertificate } from "react-icons/tb";
+import { TbFileCertificate, TbMapPin } from "react-icons/tb";
 import { IoSearch } from "react-icons/io5";
 import { MdLocalPharmacy } from "react-icons/md";
 import { IoMdSad } from "react-icons/io";
@@ -38,6 +38,7 @@ interface SupplierInfo {
   email: string;
   phone: string;
   address: string;
+  pincode: string;
   dlNo?: string;
   gstin: string;
   cin?: string;
@@ -50,6 +51,7 @@ interface SupplierInfoError {
   email: string;
   phone: string;
   address: string;
+  pincode: string;
   dlNo?: string;
   gstin: string;
   cin?: string;
@@ -74,6 +76,7 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
   const dlNoRef = useRef<HTMLInputElement>(null);
   const gstinRef = useRef<HTMLInputElement>(null);
   const cinRef = useRef<HTMLInputElement>(null);
+  const pinRef = useRef<HTMLInputElement>(null);
 
 
   /* ---------- States ---------- */
@@ -83,6 +86,7 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
     email: "",
     phone: "",
     address: "",
+    pincode: "",
     dlNo: "",
     gstin: "",
     cin: "",
@@ -96,10 +100,10 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
       email: "",
       phone: "",
       address: "",
+      pincode: "",
       dlNo: "",
       gstin: "",
       cin: "",
-
     }
   );
 
@@ -352,7 +356,23 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
         />
       ),
     },
-
+    {
+      name: "pincode",
+      label: "Pincode",
+      placeholder: "Enter Pincode",
+      type: "text",
+      required: true,
+      ref: pinRef,
+      maxLength: 6,
+      pattern: "[0-9]{6}",
+      title: "Pincode must be exactly 6 digits",
+      icon: (
+        <TbMapPin
+        className="ml-0.5 dark:text-white/90 text-gray-800"
+        size={18}
+        />
+      ),
+    },
   ] as const;
 
   /* ---------- Handlers ---------- */
@@ -378,6 +398,8 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
       // DL: Allow alphanumeric, dash, slash, dot, space
       processedValue = value.toUpperCase();
       if (!/^[A-Z0-9\-\/\.\s&]*$/.test(processedValue) || processedValue.length > 100) return;
+    } else if (name === "pincode") {
+      processedValue = value.replace(/\D/g, "").slice(0, 6);
     }
 
     if (supplierInfoError[name as keyof SupplierInfoError]) {
@@ -412,6 +434,7 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
       email: "",
       phone: "",
       address: "",
+      pincode: "",
       dlNo: "",
       gstin: "",
       cin: "",
@@ -426,6 +449,7 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
       email: "rajesh.kumar@abcpharma.com",
       phone: "+91-9876543210",
       address: "123, Industrial Area, Phase 2, Sector 15, Mumbai, Maharashtra - 400001",
+      pincode: "400001",
       dlNo: "ABC01D2025UP123456",
       gstin: "27ABCDE1234F2Z5",
       cin: "L12345UP2025ABC123456",
@@ -439,6 +463,7 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
       email: "",
       phone: "",
       address: "",
+      pincode: "",
       dlNo: "",
       gstin: "",
       cin: "",
@@ -495,6 +520,13 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
           error = "Address must be at least 10 characters";
         } else if (value.trim().length > 250) {
           error = "Address must not exceed 250 characters";
+        }
+        break;
+      case "pincode":
+        if (!value.trim()) {
+          error = "Pincode is required";
+        } else if (!/^\d{6}$/.test(value.trim())) {
+          error = "Pincode must be exactly 6 digits";
         }
         break;
       // case "gstin":
