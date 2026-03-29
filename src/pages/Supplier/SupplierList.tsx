@@ -23,6 +23,7 @@ interface Supplier {
     cin?: string;
     drugLicenseNo?: string;
     address: string;
+    pincode: string;
     contactPersons: ContactPerson[];
 
     isActive: boolean;
@@ -38,6 +39,7 @@ export default function SupplierList() {
         cin: "",
         drugLicenseNo: "",
         address: "",
+        pincode: "",
         contactPersons: [{ name: "", phone: "", email: "" }],
 
         isActive: true
@@ -105,6 +107,7 @@ export default function SupplierList() {
             cin: supplier.cin || "",
             drugLicenseNo: supplier.drugLicenseNo || "",
             address: supplier.address,
+            pincode: supplier.pincode,
             contactPersons: supplier.contactPersons.length > 0
                 ? supplier.contactPersons.map(cp => ({
                     name: cp.name,
@@ -150,6 +153,7 @@ export default function SupplierList() {
             cin: sampleSupplier.cin || "",
             drugLicenseNo: sampleSupplier.drugLicenseNo || "",
             address: sampleSupplier.address,
+            pincode: sampleSupplier.pincode,
             contactPersons: sampleSupplier.contactPersons || [],
 
             isActive: sampleSupplier.isActive
@@ -166,6 +170,7 @@ export default function SupplierList() {
             cin: "",
             drugLicenseNo: "",
             address: "",
+            pincode: "",
             contactPersons: [{ name: "", phone: "", email: "" }],
 
             isActive: true
@@ -174,6 +179,13 @@ export default function SupplierList() {
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const { name, value, type } = e.target;
+
+        if (name === "pincode") {
+            const numeric = value.replace(/\D/g, "").slice(0, 6);
+            setFormData(prev => ({ ...prev, pincode: numeric }));
+            return;
+        }
+
         setFormData(prev => ({
             ...prev,
             [name]: type === "checkbox" ? (e.target as HTMLInputElement).checked : value
@@ -296,6 +308,17 @@ export default function SupplierList() {
                             required
                             placeholder="Enter supplier address"
                             rows={2}
+                        />
+
+                         <FormField
+                            label="Pincode"
+                            name="pincode"
+                            type="text"
+                            required
+                            value={formData.pincode}
+                            onChange={handleChange}
+                            placeholder="Enter pincode"
+                            maxLength={6}
                         />
 
                         <div className="border-t pt-4">

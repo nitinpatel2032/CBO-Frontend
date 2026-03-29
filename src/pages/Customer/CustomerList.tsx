@@ -19,6 +19,7 @@ interface Customer {
     panNo?: string;
     drugLicenseNo?: string;
     address: string;
+    pincode: string;
     contactPersons: { name: string; phone?: string; email?: string }[];
     warehouseId?: string | { _id: string; name: string };
     isActive: boolean;
@@ -41,6 +42,7 @@ export default function CustomerList() {
         panNo: "",
         drugLicenseNo: "",
         address: "",
+        pincode: "",
         warehouseId: "",
         contactPersons: [{ name: "", phone: "", email: "" }],
         isActive: true
@@ -155,6 +157,7 @@ export default function CustomerList() {
             panNo: customer.panNo || "",
             drugLicenseNo: customer.drugLicenseNo || "",
             address: customer.address,
+            pincode: customer.pincode,
             warehouseId: typeof customer.warehouseId === 'object' ? customer.warehouseId?._id : customer.warehouseId || "",
             contactPersons: contactPersons,
             isActive: customer.isActive
@@ -195,6 +198,7 @@ export default function CustomerList() {
             panNo: sampleCustomer.panNo || "",
             drugLicenseNo: sampleCustomer.drugLicenseNo || "",
             address: sampleCustomer.address,
+            pincode: sampleCustomer.pincode,
             warehouseId: "",
             contactPersons: sampleCustomer.contactPersons || [],
             isActive: sampleCustomer.isActive
@@ -211,6 +215,7 @@ export default function CustomerList() {
             panNo: "",
             drugLicenseNo: "",
             address: "",
+            pincode: "",
             warehouseId: "",
             contactPersons: [{ name: "", phone: "", email: "" }],
             isActive: true
@@ -362,6 +367,17 @@ export default function CustomerList() {
                             required
                             placeholder="Enter customer address"
                             rows={2}
+                        />
+
+                        <FormField
+                            label="Pincode"
+                            name="pincode"
+                            type="text"
+                            required
+                            value={formData.pincode}
+                            onChange={handleChange}
+                            placeholder="Enter pincode"
+                            maxLength={6}
                         />
 
                         <div className="border-t pt-4">
