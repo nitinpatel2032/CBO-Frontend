@@ -19,7 +19,7 @@ import { FaChartLine, FaCog, FaUserShield, FaWarehouse, FaTruck, FaUsers, FaCaps
 import { FiFileText } from "react-icons/fi";
 
 import { useSidebar } from "../context/SidebarContext";
-import SidebarWidget from "./SidebarWidget";
+// import SidebarWidget from "./SidebarWidget";
 
 // Logo
 import logo from "../components/auth/Assets/MANMED_LOGO_TS.png";
@@ -414,7 +414,7 @@ const AppSidebar: React.FC = () => {
             </div>
           </div>
         </nav>
-        {isExpanded || isHovered || isMobileOpen ? <SidebarWidget /> : null}
+        {/* {isExpanded || isHovered || isMobileOpen ? <SidebarWidget /> : null} */}
       </div>
     </aside>
   );
