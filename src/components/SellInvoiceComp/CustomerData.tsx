@@ -15,7 +15,7 @@ import Input from "../form/input/InputField";
 import { RiUserFill } from "react-icons/ri";
 import { BiSolidUserCircle } from "react-icons/bi";
 import { MdEmail, MdPhone, MdLocationOn } from "react-icons/md";
-import { TbFileCertificate } from "react-icons/tb";
+import { TbFileCertificate, TbMapPin } from "react-icons/tb";
 import { IoSearch } from "react-icons/io5";
 import { MdLocalPharmacy } from "react-icons/md";
 import { IoMdSad } from "react-icons/io";
@@ -39,6 +39,7 @@ interface CustomerInfo {
     email: string;
     phone: string;
     address: string;
+    pincode: string;
     gstin?: string;
     contactPersons?: { name: string; phone: string; email: string }[];
     drugLicenseNo?: string;
@@ -53,6 +54,7 @@ interface CustomerInfoError {
     email: string;
     phone: string;
     address: string;
+    pincode: string;
     gstin?: string;
     drugLicenseNo?: string;
     panNo?: string;
@@ -75,6 +77,7 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
     const gstinRef = useRef<HTMLInputElement>(null);
     const drugLicenseRef = useRef<HTMLInputElement>(null);
     const cinRef = useRef<HTMLInputElement>(null);
+    const pinRef = useRef<HTMLInputElement>(null);
 
     /* ---------- States ---------- */
     const [customerInfo, setCustomerInfo] = useState<CustomerInfo>(initialData || {
@@ -83,6 +86,7 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
         email: "",
         phone: "",
         address: "",
+        pincode: "",
         gstin: "",
         drugLicenseNo: "",
         panNo: "",
@@ -95,6 +99,7 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
             email: "",
             phone: "",
             address: "",
+            pincode: "",
             gstin: "",
         }
     );
@@ -304,6 +309,23 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
                 />
             ),
         },
+        {
+            name: "pincode",
+            label: "Pincode",
+            placeholder: "Enter Pincode",
+            type: "text",
+            required: true,
+            ref: pinRef,
+            maxLength: 6,
+            pattern: "[0-9]{6}",
+            title: "Pincode must be exactly 6 digits",
+            icon: (
+              <TbMapPin
+              className="ml-0.5 dark:text-white/90 text-gray-800"
+              size={18}
+              />
+            ),
+        },
         ...(scenario === "A" ? [
             {
                 name: "gstin",
@@ -365,6 +387,9 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
             processedValue = value.toUpperCase();
             if (processedValue.length > 10) return;
         }
+        else if (name === "pincode") {
+            processedValue = value.replace(/\D/g, "").slice(0, 6);
+        }
 
         if (customerInfoError[name as keyof CustomerInfoError]) {
             setCustomerInfoError((prev) => ({ ...prev, [name]: "" }));
@@ -399,6 +424,8 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
             warehouseId: data.warehouseId,
         };
 
+        console.log(mappedData);
+        
         setCustomerInfo(mappedData);
         onUpdate(mappedData);
         setCustomerDetails(allCustomers);
@@ -410,6 +437,7 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
             email: "",
             phone: "",
             address: "",
+            pincode:"",
             gstin: "",
             drugLicenseNo: "",
             panNo: "",
@@ -424,6 +452,7 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
             email: "priya.sharma@cityhospital.com",
             phone: "+91-9876543210",
             address: "456, Medical District, Sector 21, Delhi, NCR - 110001",
+            pincode: "110001",
             gstin: "07ABCDE1234F2Z5",
             drugLicenseNo: "DL-MH-2023-005678",
             panNo: "ABCDE1234F",
@@ -436,6 +465,7 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
             email: "",
             phone: "",
             address: "",
+            pincode: "",
             gstin: "",
             drugLicenseNo: "",
             panNo: "",
@@ -493,6 +523,13 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
                     error = "Address must be at least 10 characters";
                 } else if (value.trim().length > 250) {
                     error = "Address must not exceed 250 characters";
+                }
+                break;
+            case "pincode":
+                if (!value.trim()) {
+                    error = "Pincode is required";
+                } else if (!/^\d{6}$/.test(value.trim())) {
+                    error = "Pincode must be exactly 6 digits";
                 }
                 break;
             // case "gstin":
