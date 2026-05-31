@@ -2,6 +2,7 @@
 export interface PDFPurchaseItem {
   // Product Info
   name: string;
+  productCode?: string;
   composition: string;
   specification: string;
   category: string;

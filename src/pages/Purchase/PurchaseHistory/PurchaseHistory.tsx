@@ -379,6 +379,8 @@ const PurchaseHistory = () => {
       items: purchase.items.map((item) => ({
         // Product Info
         name: item.productId?.brandName || "",
+        productCode:
+          (item.productId as any)?.productCode || item.productId?.hsnCode || "",
         composition: (item.productId as any)?.composition || "",
         specification: (item.productId as any)?.specification || "",
         category: item.productId?.category || "",
