@@ -11,27 +11,26 @@ import numberToWords from "../../../helper/numToWords";
 import { PDFPurchaseData } from "../../../types/purchaseInvoice.type";
 
 const COL = {
-  SN: 28,
-  BRAND: 76,
-  CODE: 78,
-  COMP: 76,
-  SPEC: 66,
-  PACK: 54,
-  RATE: 50,
-  QTY: 50,
-  MRP: 40,
-  CASELOT: 48,
-  AMOUNT: 54,
-  GST: 56,
-  GST_AMOUNT: 64,
-  TOTAL: 88,
+  SN: 30,
+  BRAND: 96,
+  COMP: 96,
+  SPEC: 80,
+  PACK: 56,
+  RATE: 52,
+  QTY: 48,
+  MRP: 42,
+  CASELOT: 50,
+  AMOUNT: 58,
+  GST: 54,
+  GST_AMOUNT: 66,
+  TOTAL: 96,
 };
 
 const S = StyleSheet.create({
   page: {
-    fontSize: 7.7,
+    fontSize: 8.4,
     backgroundColor: "#fff",
-    padding: 6,
+    padding: 14,
     color: "#000",
   },
   main: {
@@ -41,8 +40,8 @@ const S = StyleSheet.create({
     flexDirection: "row",
   },
   topLeft: {
-    width: COL.SN + COL.BRAND + COL.CODE + COL.COMP + COL.SPEC,
-    height: 58,
+    width: COL.SN + COL.BRAND + COL.COMP + COL.SPEC,
+    height: 62,
     borderRight: "1pt solid #000",
     borderBottom: "1pt solid #000",
     alignItems: "center",
@@ -59,7 +58,7 @@ const S = StyleSheet.create({
       COL.GST +
       COL.GST_AMOUNT +
       COL.TOTAL,
-    height: 58,
+    height: 62,
     borderBottom: "1pt solid #000",
     alignItems: "center",
     justifyContent: "center",
@@ -70,50 +69,50 @@ const S = StyleSheet.create({
     objectFit: "contain",
   },
   logoCaption: {
-    fontSize: 6,
+    fontSize: 8.5,
     marginTop: 1,
   },
   title: {
-    fontSize: 15,
+    fontSize: 16.5,
     fontWeight: 700,
   },
   infoLeft: {
-    width: COL.SN + COL.BRAND + COL.CODE + COL.COMP + COL.SPEC,
-    height: 154,
+    width: COL.SN + COL.BRAND + COL.COMP + COL.SPEC,
+    minHeight: 116,
     borderRight: "1pt solid #000",
     borderBottom: "1pt solid #000",
-    padding: "24 3 3 3",
+    padding: "8 5 5 5",
   },
   poBox: {
     width: COL.PACK + COL.RATE + COL.QTY + COL.MRP,
-    height: 154,
+    minHeight: 116,
     borderRight: "1pt solid #000",
     borderBottom: "1pt solid #000",
-    padding: "4 3",
+    padding: "6 5",
   },
   supplierBox: {
     width: COL.CASELOT + COL.AMOUNT + COL.GST + COL.GST_AMOUNT + COL.TOTAL,
-    height: 154,
+    minHeight: 116,
     borderBottom: "1pt solid #000",
-    padding: "4 3",
+    padding: "6 5",
   },
   companyName: {
-    fontSize: 9.2,
+    fontSize: 10,
     fontWeight: 700,
-    marginBottom: 2,
+    marginBottom: 3,
   },
   line: {
-    fontSize: 7.4,
-    lineHeight: 1.25,
+    fontSize: 7.9,
+    lineHeight: 1.32,
   },
   lineBold: {
-    fontSize: 7.4,
-    lineHeight: 1.25,
+    fontSize: 7.9,
+    lineHeight: 1.32,
     fontWeight: 700,
   },
   fieldLine: {
-    fontSize: 7.4,
-    lineHeight: 1.45,
+    fontSize: 7.9,
+    lineHeight: 1.55,
     fontWeight: 700,
   },
   fieldValue: {
@@ -130,17 +129,17 @@ const S = StyleSheet.create({
     borderRight: "1pt solid #000",
     borderBottom: "1pt solid #000",
     backgroundColor: "#d8e6f8",
-    padding: "2 2",
-    fontSize: 7.3,
+    padding: "3 2",
+    fontSize: 7.8,
     fontWeight: 700,
     textAlign: "center",
   },
   bodyCell: {
     borderRight: "1pt solid #000",
     borderBottom: "0.5pt solid #cfcfcf",
-    padding: "3 2",
-    fontSize: 7.1,
-    lineHeight: 1.18,
+    padding: "4 3",
+    fontSize: 7.7,
+    lineHeight: 1.25,
     textAlign: "center",
     minHeight: 16,
   },
@@ -154,30 +153,30 @@ const S = StyleSheet.create({
     borderRightWidth: 0,
   },
   dataRow: {
-    minHeight: 48,
+    minHeight: 52,
   },
   blankRow: {
-    height: 16,
+    height: 18,
   },
   totalLabel: {
     borderTop: "1pt solid #000",
     borderRight: "1pt solid #000",
     borderBottom: "1pt solid #000",
-    padding: "4 3",
-    fontSize: 8,
+    padding: "5 4",
+    fontSize: 8.7,
     fontWeight: 700,
   },
   totalCell: {
     borderTop: "1pt solid #000",
     borderRight: "1pt solid #000",
     borderBottom: "1pt solid #000",
-    padding: "4 3",
-    fontSize: 8,
+    padding: "5 4",
+    fontSize: 8.7,
     fontWeight: 700,
     textAlign: "right",
   },
   sectionTitle: {
-    fontSize: 8.5,
+    fontSize: 9.2,
     fontWeight: 700,
     marginBottom: 2,
   },
@@ -185,7 +184,6 @@ const S = StyleSheet.create({
     width:
       COL.SN +
       COL.BRAND +
-      COL.CODE +
       COL.COMP +
       COL.SPEC +
       COL.PACK +
@@ -195,30 +193,30 @@ const S = StyleSheet.create({
       COL.CASELOT,
     borderRight: "1pt solid #000",
     borderBottom: "1pt solid #000",
-    padding: "3 4",
-    minHeight: 76,
+    padding: "5 5",
+    minHeight: 82,
   },
   termsText: {
-    fontSize: 7.6,
-    lineHeight: 1.3,
+    fontSize: 8,
+    lineHeight: 1.35,
   },
   signRight: {
     width: COL.AMOUNT + COL.GST + COL.GST_AMOUNT + COL.TOTAL,
     borderBottom: "1pt solid #000",
-    padding: "26 4 4 4",
-    minHeight: 76,
+    padding: "28 5 5 5",
+    minHeight: 82,
   },
   signCompany: {
-    fontSize: 8.4,
+    fontSize: 8.9,
     marginBottom: 4,
   },
   signAuth: {
-    fontSize: 8.4,
+    fontSize: 8.9,
   },
   acceptance: {
-    minHeight: 18,
-    padding: "4 4",
-    fontSize: 8.3,
+    minHeight: 22,
+    padding: "5 5",
+    fontSize: 8.8,
   },
   wm: {
     position: "absolute",
@@ -247,7 +245,6 @@ const TableHeader = () => (
   <View style={S.tRow}>
     <Text style={[S.headerCell, { width: COL.SN }]}>S.No.</Text>
     <Text style={[S.headerCell, { width: COL.BRAND }]}>Brand Name</Text>
-    <Text style={[S.headerCell, { width: COL.CODE }]}>Product Code</Text>
     <Text style={[S.headerCell, { width: COL.COMP }]}>Composition</Text>
     <Text style={[S.headerCell, { width: COL.SPEC }]}>Specification</Text>
     <Text style={[S.headerCell, { width: COL.PACK }]}>Pack Size</Text>
@@ -391,9 +388,6 @@ const InvoicePDF = ({ data }: { data: PDFPurchaseData }) => {
                   >
                     {item.name || "-"}
                   </Text>
-                  <Text style={[S.bodyCell, S.lCell, { width: COL.CODE }]}>
-                    {item.productCode || ""}
-                  </Text>
                   <Text style={[S.bodyCell, S.lCell, { width: COL.COMP }]}>
                     {item.composition || item.category || "-"}
                   </Text>
@@ -444,7 +438,6 @@ const InvoicePDF = ({ data }: { data: PDFPurchaseData }) => {
               <View key={`blank-${i}`} style={[S.tRow, S.blankRow]}>
                 <Text style={[S.bodyCell, { width: COL.SN }]} />
                 <Text style={[S.bodyCell, { width: COL.BRAND }]} />
-                <Text style={[S.bodyCell, { width: COL.CODE }]} />
                 <Text style={[S.bodyCell, { width: COL.COMP }]} />
                 <Text style={[S.bodyCell, { width: COL.SPEC }]} />
                 <Text style={[S.bodyCell, { width: COL.PACK }]} />
@@ -467,7 +460,6 @@ const InvoicePDF = ({ data }: { data: PDFPurchaseData }) => {
                     width:
                       COL.SN +
                       COL.BRAND +
-                      COL.CODE +
                       COL.COMP +
                       COL.SPEC +
                       COL.PACK +
