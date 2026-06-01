@@ -78,23 +78,23 @@ const S = StyleSheet.create({
   },
   infoLeft: {
     width: COL.SN + COL.BRAND + COL.COMP + COL.SPEC,
-    minHeight: 116,
+    minHeight: 84,
     borderRight: "1pt solid #000",
     borderBottom: "1pt solid #000",
-    padding: "8 5 5 5",
+    padding: "5 5 4 5",
   },
   poBox: {
     width: COL.PACK + COL.RATE + COL.QTY + COL.MRP,
-    minHeight: 116,
+    minHeight: 84,
     borderRight: "1pt solid #000",
     borderBottom: "1pt solid #000",
-    padding: "6 5",
+    padding: "5 5",
   },
   supplierBox: {
     width: COL.CASELOT + COL.AMOUNT + COL.GST + COL.GST_AMOUNT + COL.TOTAL,
-    minHeight: 116,
+    minHeight: 84,
     borderBottom: "1pt solid #000",
-    padding: "6 5",
+    padding: "5 5",
   },
   companyName: {
     fontSize: 10,
@@ -103,16 +103,16 @@ const S = StyleSheet.create({
   },
   line: {
     fontSize: 7.9,
-    lineHeight: 1.32,
+    lineHeight: 1.22,
   },
   lineBold: {
     fontSize: 7.9,
-    lineHeight: 1.32,
+    lineHeight: 1.22,
     fontWeight: 700,
   },
   fieldLine: {
     fontSize: 7.9,
-    lineHeight: 1.55,
+    lineHeight: 1.35,
     fontWeight: 700,
   },
   fieldValue: {
@@ -178,7 +178,7 @@ const S = StyleSheet.create({
   sectionTitle: {
     fontSize: 9.2,
     fontWeight: 700,
-    marginBottom: 2,
+    marginBottom: 1,
   },
   termsLeft: {
     width:
@@ -193,18 +193,18 @@ const S = StyleSheet.create({
       COL.CASELOT,
     borderRight: "1pt solid #000",
     borderBottom: "1pt solid #000",
-    padding: "5 5",
-    minHeight: 82,
+    padding: "3 5",
+    minHeight: 52,
   },
   termsText: {
     fontSize: 8,
-    lineHeight: 1.35,
+    lineHeight: 1.2,
   },
   signRight: {
     width: COL.AMOUNT + COL.GST + COL.GST_AMOUNT + COL.TOTAL,
     borderBottom: "1pt solid #000",
-    padding: "28 5 5 5",
-    minHeight: 82,
+    padding: "10 5 3 5",
+    minHeight: 52,
   },
   signCompany: {
     fontSize: 8.9,
@@ -214,8 +214,8 @@ const S = StyleSheet.create({
     fontSize: 8.9,
   },
   acceptance: {
-    minHeight: 22,
-    padding: "5 5",
+    minHeight: 14,
+    padding: "3 5",
     fontSize: 8.8,
   },
   wm: {
