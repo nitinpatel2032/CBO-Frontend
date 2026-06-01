@@ -470,6 +470,9 @@ const InvoicePDF = ({ data }: { data: PDFPurchaseData }) => {
               >
                 Purchase Value In Words:-{" "}
                 <Text style={S.fieldValue}>{numberToWords(data.finalAmount)}</Text>
+                {"\n"}
+                Payment terms:-{" "}
+                <Text style={S.fieldValue}>{data.paymentTerms || "-"}</Text>
               </Text>
               <Text style={[S.totalLabel, { width: COL.MRP + COL.CASELOT }]}>
                 Grand Total
