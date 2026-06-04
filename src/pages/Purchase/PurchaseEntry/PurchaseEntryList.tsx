@@ -22,9 +22,12 @@ import { BACKEND_URL } from "../../../helper/BaseUrl";
 /* ---------- Reusable Components ---------- */
 import PurchaseModal from "../../../components/PurchaseInvoiceComp/PurchaseModal";
 import { formatMonthYear } from "../../../helper/dateUtils";
+import { pdf } from "@react-pdf/renderer";
+import PurchaseEntryPDF from "../PurchaseInvoice/PurchaseEntryPDF";
+import { PDFPurchaseData } from "../../../types/purchaseInvoice.type";
 
 /* ---------- Icons ---------- */
-import { FiEye, FiPlus, FiEdit } from "react-icons/fi";
+import { FiEye, FiPlus, FiEdit, FiDownload } from "react-icons/fi";
 import { MdDelete } from "react-icons/md";
 
 /* ---------- Interfaces ---------- */
@@ -33,13 +36,27 @@ interface PurchaseItem {
     _id: string;
     brandName: string;
     category?: string;
+    composition?: string;
+    specification?: string;
+    packSize?: string;
+    hsnCode?: string;
   };
   packSize: string;
+  hsnCode?: string;
   quantity: number;
+  caseLot?: number;
+  freeQuantity?: number;
   mrp: number;
   purchasePrice: number;
   gstPercent: number;
+  cgstPercent?: number;
+  sgstPercent?: number;
+  igstPercent?: number;
+  cgstAmount?: number;
+  sgstAmount?: number;
+  igstAmount?: number;
   gstAmount: number;
+  taxableAmount?: number;
   totalAmount: number;
   deliveryDate: string;
   batchNo: string;
@@ -55,6 +72,7 @@ interface Purchase {
   purchaseEntryNo?: string;
   receivedAmount?: number;
   invoiceDate: string;
+  entryDate?: string;
   deliveryInfo?: {
     name: string;
     contactPerson: string;
@@ -67,6 +85,17 @@ interface Purchase {
     cin: string;
   };
   paymentTerms?: string;
+  supplierInfo?: {
+    name?: string;
+    contactPerson?: string;
+    email?: string;
+    phone?: string;
+    dlNo?: string;
+    address?: string;
+    pincode?: string;
+    gstin?: string;
+    cin?: string;
+  };
   supplierId: {
     _id: string;
     name: string;
@@ -84,9 +113,10 @@ interface Purchase {
   grossAmount: number;
   totalGST: number;
   netAmount: number;
-  status: string;
+  status: "PENDING" | "PARTIAL" | "COMPLETED" | "CANCELLED";
   hasSales?: boolean;
   poId?: string;
+  entryId?: string;
   isEntry?: boolean;
   createdAt: string;
   updatedAt: string;
@@ -117,6 +147,7 @@ const PurchaseEntryList = () => {
     null,
   );
   const [showViewModal, setShowViewModal] = useState(false);
+  const [isDownloading, setIsDownloading] = useState<string | null>(null);
 
   // Pending POs for creating new entry
   const [pendingPOs, setPendingPOs] = useState<
@@ -188,11 +219,22 @@ const PurchaseEntryList = () => {
   const handleView = async (purchase: Purchase) => {
     try {
       setLoading(true);
-      const res = await axios.get(`${BACKEND_URL}/purchases/${purchase._id}`, {
-        headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
-      });
+      const poId = purchase.poId || purchase._id;
+      const entryId = purchase.isEntry ? purchase._id : "";
+      const res = await axios.get(
+        `${BACKEND_URL}/purchases/${poId}${entryId ? `?entryId=${entryId}` : ""}`,
+        {
+          headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
+        },
+      );
       if (res.data.success) {
-        setSelectedPurchase(res.data.data);
+        setSelectedPurchase({
+          ...res.data.data,
+          poId,
+          entryId,
+          isEntry: Boolean(entryId),
+          hasSales: purchase.hasSales,
+        });
         setShowViewModal(true);
       }
     } catch (err) {
@@ -233,7 +275,138 @@ const PurchaseEntryList = () => {
   };
 
   const handleEdit = (purchaseId: string) => {
-    navigate(`/purchase-invoice?entry=true&id=${purchaseId}&editEntry=true`);
+    const poId = selectedPurchase?.poId || purchaseId;
+    const entryId = selectedPurchase?.entryId;
+    navigate(
+      `/purchase-invoice?entry=true&id=${poId}${entryId ? `&entryId=${entryId}` : ""}&editEntry=true`,
+    );
+  };
+
+  const mapToEntryPDFData = (purchase: Purchase): PDFPurchaseData => ({
+    supplierInfo: {
+      name: purchase.supplierInfo?.name || purchase.supplierId?.name || "",
+      address:
+        purchase.supplierInfo?.address || purchase.supplierId?.address || "",
+      gstin: purchase.supplierInfo?.gstin || purchase.supplierId?.gstin || "",
+      cin: purchase.supplierInfo?.cin || "",
+      dlNo:
+        purchase.supplierInfo?.dlNo ||
+        purchase.supplierId?.drugLicenseNo ||
+        "",
+      phone:
+        purchase.supplierInfo?.phone ||
+        purchase.supplierId?.contactPersons?.[0]?.phone ||
+        "",
+      email:
+        purchase.supplierInfo?.email ||
+        purchase.supplierId?.contactPersons?.[0]?.email ||
+        "",
+      contactPerson:
+        purchase.supplierInfo?.contactPerson ||
+        purchase.supplierId?.contactPersons?.[0]?.name ||
+        "",
+      pincode: purchase.supplierInfo?.pincode || "",
+    },
+    deliveryInfo: {
+      name: purchase.deliveryInfo?.name || purchase.warehouseId?.name || "",
+      address: purchase.deliveryInfo?.address || "",
+      gstin: purchase.deliveryInfo?.gstin || "",
+      cin: purchase.deliveryInfo?.cin || "",
+      dlNo1: purchase.deliveryInfo?.dlNo1 || "",
+      dlNo2: purchase.deliveryInfo?.dlNo2 || "",
+      phone: purchase.deliveryInfo?.phone || "",
+      email: purchase.deliveryInfo?.email || "",
+      contactPerson: purchase.deliveryInfo?.contactPerson || "",
+      pincode: "",
+    },
+    purchaseOrderNumber: purchase.invoiceNo,
+    purchaseEntryNumber: purchase.purchaseEntryNo || "",
+    purchaseDate: purchase.invoiceDate,
+    entryDate: purchase.entryDate || purchase.updatedAt,
+    paymentTerms: purchase.paymentTerms || "",
+    status: purchase.status,
+    finalAmount: purchase.netAmount,
+    grossAmount: purchase.grossAmount,
+    totalGST: purchase.totalGST,
+    items: purchase.items.map((item) => {
+      const taxableAmount =
+        item.taxableAmount !== undefined
+          ? item.taxableAmount
+          : Number(item.purchasePrice || 0) * Number(item.quantity || 0);
+      const gstAmount =
+        item.gstAmount !== undefined
+          ? item.gstAmount
+          : (taxableAmount * Number(item.gstPercent || 0)) / 100;
+
+      return {
+        name: item.productId?.brandName || "",
+        productCode: item.productId?.hsnCode || "",
+        hsnCode: item.hsnCode || item.productId?.hsnCode || "",
+        batchNumber: item.batchNo || "",
+        itemCode: item.itemCode || "",
+        deliveryDate: item.deliveryDate,
+        manufacturingDate: item.manufacturingDate || "",
+        expiryDate: item.expiryDate || "",
+        composition: item.productId?.composition || "",
+        specification: item.productId?.specification || "",
+        category: item.productId?.category || "",
+        packSize: item.packSize || item.productId?.packSize || "",
+        mrp: Number(item.mrp || 0),
+        purchasePrice: Number(item.purchasePrice || 0),
+        quantity: Number(item.quantity || 0),
+        caseLot: Number(item.caseLot || 0),
+        freeQuantity: Number(item.freeQuantity || 0),
+        gstPercent: Number(item.gstPercent || 0),
+        cgstPercent: Number(item.cgstPercent || 0),
+        sgstPercent: Number(item.sgstPercent || 0),
+        igstPercent: Number(item.igstPercent || 0),
+        cgstAmount: Number(item.cgstAmount || 0),
+        sgstAmount: Number(item.sgstAmount || 0),
+        igstAmount: Number(item.igstAmount || 0),
+        gstAmount: Number(gstAmount || 0),
+        taxableAmount: Number(taxableAmount || 0),
+        totalAmount: Number(item.totalAmount || taxableAmount + gstAmount || 0),
+      };
+    }),
+  });
+
+  const handleDownload = async (purchase: Purchase) => {
+    try {
+      setIsDownloading(purchase._id);
+      const poId = purchase.poId || purchase._id;
+      const entryId = purchase.isEntry ? purchase._id : purchase.entryId || "";
+      const res = await axios.get(
+        `${BACKEND_URL}/purchases/${poId}${entryId ? `?entryId=${entryId}` : ""}`,
+        {
+          headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
+        },
+      );
+
+      if (res.data.success) {
+        const fullData = {
+          ...res.data.data,
+          poId,
+          entryId,
+          isEntry: Boolean(entryId),
+        };
+        const blob = await pdf(
+          <PurchaseEntryPDF data={mapToEntryPDFData(fullData)} />,
+        ).toBlob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `PurchaseEntry_${fullData.purchaseEntryNo || purchase.purchaseEntryNo || purchase._id}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+    } catch (err) {
+      console.error(err);
+      Swal.fire("Error", "Failed to download purchase entry PDF", "error");
+    } finally {
+      setIsDownloading(null);
+    }
   };
 
   return (
@@ -401,6 +574,18 @@ const PurchaseEntryList = () => {
                             >
                               <FiEye size={16} />
                             </button>
+                            <button
+                              onClick={() => handleDownload(purchase)}
+                              disabled={isDownloading === purchase._id}
+                              className="p-1 text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-900/20 rounded-md transition disabled:opacity-60"
+                              title="Download PDF"
+                            >
+                              {isDownloading === purchase._id ? (
+                                <div className="w-4 h-4 rounded-full border-2 border-purple-600 border-t-transparent animate-spin" />
+                              ) : (
+                                <FiDownload size={16} />
+                              )}
+                            </button>
 
                             {!purchase.hasSales && (
                               <>
@@ -532,6 +717,17 @@ const PurchaseEntryList = () => {
                           className="text-blue-600 hover:text-blue-800"
                         >
                           <FiEye size={18} />
+                        </button>
+                        <button
+                          onClick={() => handleDownload(purchase)}
+                          disabled={isDownloading === purchase._id}
+                          className="text-purple-600 hover:text-purple-800 disabled:opacity-60"
+                        >
+                          {isDownloading === purchase._id ? (
+                            <div className="w-4 h-4 rounded-full border-2 border-purple-600 border-t-transparent animate-spin" />
+                          ) : (
+                            <FiDownload size={18} />
+                          )}
                         </button>
                         {!purchase.hasSales && (
                           <>

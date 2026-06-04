@@ -1690,7 +1690,10 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(
                           Total GST
                         </span>
                         <span className="font-semibold text-sm text-green-600 dark:text-green-400">
-                          ₹{Number(med.gstAmount).toFixed(2)}
+                          ₹
+                          {(
+                            Number(med.gstAmount) * Number(med.quantity)
+                          ).toFixed(2)}
                         </span>
                       </div>
                     </div>

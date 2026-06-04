@@ -6,24 +6,25 @@ import {
   StyleSheet,
   Image,
 } from "@react-pdf/renderer";
+import type { ReactNode } from "react";
 import logo from "../../../logo/logo_light.png";
 import numberToWords from "../../../helper/numToWords";
 import { PDFPurchaseData } from "../../../types/purchaseInvoice.type";
 
 const COL = {
   SN: 30,
-  BRAND: 96,
-  COMP: 96,
-  SPEC: 80,
-  PACK: 56,
-  RATE: 52,
-  QTY: 48,
-  MRP: 42,
-  CASELOT: 50,
-  AMOUNT: 58,
-  GST: 54,
-  GST_AMOUNT: 66,
-  TOTAL: 96,
+  BRAND: 88,
+  COMP: 120,
+  SPEC: 104,
+  PACK: 52,
+  RATE: 48,
+  QTY: 44,
+  MRP: 40,
+  CASELOT: 46,
+  AMOUNT: 54,
+  GST: 50,
+  GST_AMOUNT: 62,
+  TOTAL: 86,
 };
 
 const S = StyleSheet.create({
@@ -125,6 +126,13 @@ const S = StyleSheet.create({
     flexDirection: "row",
     minHeight: 14,
   },
+  noWrapRow: {
+    flexDirection: "row",
+    minHeight: 14,
+  },
+  rowOverlap: {
+    marginTop: -1,
+  },
   headerCell: {
     borderRight: "1pt solid #000",
     borderBottom: "1pt solid #000",
@@ -135,13 +143,16 @@ const S = StyleSheet.create({
     textAlign: "center",
   },
   bodyCell: {
+    borderTop: "1pt solid #000",
     borderRight: "1pt solid #000",
-    borderBottom: "0.5pt solid #cfcfcf",
+    borderBottom: "1pt solid #000",
     padding: "4 3",
+    minHeight: 16,
+  },
+  bodyCellText: {
     fontSize: 7.7,
     lineHeight: 1.25,
     textAlign: "center",
-    minHeight: 16,
   },
   lCell: {
     textAlign: "left",
@@ -152,8 +163,12 @@ const S = StyleSheet.create({
   noRight: {
     borderRightWidth: 0,
   },
+  noTop: {
+    borderTopWidth: 0,
+  },
   dataRow: {
     minHeight: 52,
+    alignItems: "stretch",
   },
   blankRow: {
     height: 18,
@@ -165,6 +180,20 @@ const S = StyleSheet.create({
     padding: "5 4",
     fontSize: 8.7,
     fontWeight: 700,
+  },
+  purchaseSummaryCell: {
+    borderTop: "1pt solid #000",
+    borderRight: "1pt solid #000",
+    borderBottom: "1pt solid #000",
+    fontSize: 8.7,
+    fontWeight: 700,
+  },
+  purchaseSummaryLine: {
+    padding: "4 4",
+  },
+  paymentTermsLine: {
+    borderTop: "1pt solid #000",
+    padding: "4 4",
   },
   totalCell: {
     borderTop: "1pt solid #000",
@@ -240,6 +269,10 @@ const S = StyleSheet.create({
 const fmt2 = (n: any) => Number(n || 0).toFixed(2);
 const fmtDate = (d?: string) =>
   d ? new Date(d).toLocaleDateString("en-GB") : "-";
+const fmtPONumber = (poNumber?: string) =>
+  poNumber
+    ? poNumber.replace(/\/0*(\d+)$/, (_, seq) => `/${Number(seq).toString().padStart(3, "0")}`)
+    : "-";
 
 const TableHeader = () => (
   <View style={S.tRow}>
@@ -258,6 +291,22 @@ const TableHeader = () => (
     <Text style={[S.headerCell, S.noRight, { width: COL.TOTAL }]}>
       Total Amount
     </Text>
+  </View>
+);
+
+const BodyCell = ({
+  children,
+  width,
+  textStyle,
+  cellStyle,
+}: {
+  children?: ReactNode;
+  width: number;
+  textStyle?: any;
+  cellStyle?: any;
+}) => (
+  <View style={[S.bodyCell, cellStyle, { width }]}>
+    <Text style={[S.bodyCellText, textStyle]}>{children}</Text>
   </View>
 );
 
@@ -303,71 +352,72 @@ const InvoicePDF = ({ data }: { data: PDFPurchaseData }) => {
             <View style={S.infoLeft}>
               <Text style={S.companyName}>MANMED HEALTH PVT. LTD.</Text>
               <Text style={S.line}>
-                <Text style={S.lineBold}>Registered Office: </Text>
+                <Text style={S.lineBold}>Registered Office : </Text>
                 H. No.A-29, Ground Floor, H-1 Block B, Sector-Pi/2,
                 Alpha, Greater Noida,Noida,Gautam Buddha Nagar-201310,Uttar
                 Pradesh
               </Text>
               <Text style={S.line}>
-                <Text style={S.lineBold}>Warehouse Address: </Text>
+                <Text style={S.lineBold}>Warehouse Address : </Text>
                 Near MUKHYALAY GATE PHARENDA ROAD, KHASRA NO 444, CHAUPARIYA,
                 SADAR, Maharajganj ,Uttar Pradesh ,India-273303
               </Text>
               <Text style={S.line}>
-                <Text style={S.lineBold}>Contact No.</Text>
+                <Text style={S.lineBold}>Contact No. : </Text>
                 7703070895, 9310337574
               </Text>
               <Text style={S.line}>
-                <Text style={S.lineBold}>Email Id: </Text>
+                <Text style={S.lineBold}>Email Id : </Text>
                 purchase@manmedhealth.com, contact@manmedhealth.com
               </Text>
               <Text style={S.line}>
-                <Text style={S.lineBold}>GSTIN No.: </Text>
+                <Text style={S.lineBold}>GSTIN No. : </Text>
                 {companyGstin}
-                <Text style={S.lineBold}> CIN No.: </Text>
+                <Text style={S.lineBold}> CIN No. : </Text>
                 {companyCin}
-                <Text style={S.lineBold}> DL No.1: </Text>
+              </Text>
+              <Text style={S.line}>
+                <Text style={S.lineBold}>DL No. : </Text>
                 {companyDl || "WLF20B2025UP009270, WLF21B2025UP009242"}
               </Text>
             </View>
 
             <View style={S.poBox}>
               <Text style={S.fieldLine}>
-                PO No.:- <Text style={S.fieldValue}>{data.purchaseOrderNumber}</Text>
+                PO No. :- <Text style={S.fieldValue}>{fmtPONumber(data.purchaseOrderNumber)}</Text>
               </Text>
               <Text style={S.fieldLine}>
-                Date:- <Text style={S.fieldValue}>{fmtDate(data.purchaseDate)}</Text>
+                Date :- <Text style={S.fieldValue}>{fmtDate(data.purchaseDate)}</Text>
               </Text>
               <Text style={S.fieldLine}>
-                Order No. <Text style={S.fieldValue}></Text>
+                Order No. :- <Text style={S.fieldValue}>{"..."}</Text>
               </Text>
               <Text style={S.fieldLine}>
-                Delivery Date :- <Text style={S.fieldValue}>{data.deliveryDate || "-"}</Text>
+                Delivery Date :- <Text style={S.fieldValue}>{data.deliveryDate || "..."}</Text>
               </Text>
             </View>
 
             <View style={S.supplierBox}>
               <Text style={S.fieldLine}>
-                Manufacturer Name :-{" "}
-                <Text style={S.fieldValue}>{data.supplierInfo?.name || ".........."}</Text>
+                Manufacturer Name :- <Text style={S.fieldValue}>{data.supplierInfo?.name || ".........."}</Text>
               </Text>
               <Text style={S.fieldLine}>
-                Address:- <Text style={S.fieldValue}>{data.supplierInfo?.address || ""}</Text>
+                Address :- <Text style={S.fieldValue}>{data.supplierInfo?.address || "..."}</Text>
               </Text>
               <Text style={S.fieldLine}>
-                PHONE:<Text style={S.fieldValue}>{data.supplierInfo?.phone || ""}</Text>
+                Phone :- <Text style={S.fieldValue}>{data.supplierInfo?.phone || "..."}</Text>
               </Text>
               <Text style={S.fieldLine}>
-                GSTIN:- <Text style={S.fieldValue}>{data.supplierInfo?.gstin || "............"}</Text>
+                GSTIN :- <Text style={S.fieldValue}>{data.supplierInfo?.gstin || "..."}</Text>
               </Text>
               <Text style={S.fieldLine}>
-                D.L.No. : <Text style={S.fieldValue}>{data.supplierInfo?.dlNo || "............"}</Text>
+                D.L.No. :- <Text style={S.fieldValue}>{data.supplierInfo?.dlNo || "..."}</Text>
               </Text>
               <Text style={S.fieldLine}>
-                Email:- <Text style={S.fieldValue}>{data.supplierInfo?.email || ""}</Text>
+                Email Id :- <Text style={S.fieldValue}>{data.supplierInfo?.email || "..."}</Text>
               </Text>
               <Text style={S.fieldLine}>
-                Contact Person:-<Text style={S.fieldValue}>{data.supplierInfo?.contactPerson || ".............."}</Text>
+                Contact Person :- <Text style={S.fieldValue}>{data.supplierInfo?.contactPerson || "..."}</Text>
               </Text>
             </View>
           </View>
@@ -377,85 +427,158 @@ const InvoicePDF = ({ data }: { data: PDFPurchaseData }) => {
 
             {data.items.map((item, i) => {
               return (
-                <View key={i} style={[S.tRow, S.dataRow]}>
-                  <Text style={[S.bodyCell, { width: COL.SN }]}>{i + 1}</Text>
-                  <Text
-                    style={[
-                      S.bodyCell,
-                      S.lCell,
-                      { width: COL.BRAND, fontWeight: 700 },
-                    ]}
+                <View
+                  key={i}
+                  style={i > 0 ? [S.noWrapRow, S.dataRow, S.rowOverlap] : [S.noWrapRow, S.dataRow]}
+                  wrap={false}
+                >
+                  <BodyCell width={COL.SN} cellStyle={i === 0 ? S.noTop : undefined}>
+                    {i + 1}
+                  </BodyCell>
+                  <BodyCell
+                    width={COL.BRAND}
+                    textStyle={[S.lCell, { fontWeight: 700 }]}
+                    cellStyle={i === 0 ? S.noTop : undefined}
                   >
                     {item.name || "-"}
-                  </Text>
-                  <Text style={[S.bodyCell, S.lCell, { width: COL.COMP }]}>
+                  </BodyCell>
+                  <BodyCell
+                    width={COL.COMP}
+                    textStyle={S.lCell}
+                    cellStyle={i === 0 ? S.noTop : undefined}
+                  >
                     {item.composition || item.category || "-"}
-                  </Text>
-                  <Text style={[S.bodyCell, S.lCell, { width: COL.SPEC }]}>
+                  </BodyCell>
+                  <BodyCell
+                    width={COL.SPEC}
+                    textStyle={S.lCell}
+                    cellStyle={i === 0 ? S.noTop : undefined}
+                  >
                     {item.specification || "-"}
-                  </Text>
-                  <Text style={[S.bodyCell, { width: COL.PACK }]}>
+                  </BodyCell>
+                  <BodyCell width={COL.PACK} cellStyle={i === 0 ? S.noTop : undefined}>
                     {item.packSize || "-"}
-                  </Text>
-                  <Text style={[S.bodyCell, S.rCell, { width: COL.RATE }]}>
+                  </BodyCell>
+                  <BodyCell
+                    width={COL.RATE}
+                    textStyle={S.rCell}
+                    cellStyle={i === 0 ? S.noTop : undefined}
+                  >
                     {fmt2(item.purchasePrice)}
-                  </Text>
-                  <Text style={[S.bodyCell, { width: COL.QTY }]}>
+                  </BodyCell>
+                  <BodyCell width={COL.QTY} cellStyle={i === 0 ? S.noTop : undefined}>
                     {Number(item.quantity || 0)}
-                  </Text>
-                  <Text style={[S.bodyCell, S.rCell, { width: COL.MRP }]}>
+                  </BodyCell>
+                  <BodyCell
+                    width={COL.MRP}
+                    textStyle={S.rCell}
+                    cellStyle={i === 0 ? S.noTop : undefined}
+                  >
                     {fmt2(item.mrp)}
-                  </Text>
-                  <Text style={[S.bodyCell, { width: COL.CASELOT }]}>
+                  </BodyCell>
+                  <BodyCell width={COL.CASELOT} cellStyle={i === 0 ? S.noTop : undefined}>
                     {Number(item.caseLot || 0)}
-                  </Text>
-                  <Text style={[S.bodyCell, S.rCell, { width: COL.AMOUNT }]}>
+                  </BodyCell>
+                  <BodyCell
+                    width={COL.AMOUNT}
+                    textStyle={S.rCell}
+                    cellStyle={i === 0 ? S.noTop : undefined}
+                  >
                     {fmt2(item.taxableAmount)}
-                  </Text>
-                  <Text style={[S.bodyCell, { width: COL.GST }]}>
+                  </BodyCell>
+                  <BodyCell width={COL.GST} cellStyle={i === 0 ? S.noTop : undefined}>
                     {Number(item.gstPercent || 0)}%
-                  </Text>
-                  <Text
-                    style={[S.bodyCell, S.rCell, { width: COL.GST_AMOUNT }]}
+                  </BodyCell>
+                  <BodyCell
+                    width={COL.GST_AMOUNT}
+                    textStyle={S.rCell}
+                    cellStyle={i === 0 ? S.noTop : undefined}
                   >
                     {fmt2(item.gstAmount)}
-                  </Text>
-                  <Text
-                    style={[
-                      S.bodyCell,
-                      S.rCell,
-                      S.noRight,
-                      { width: COL.TOTAL },
-                    ]}
+                  </BodyCell>
+                  <BodyCell
+                    width={COL.TOTAL}
+                    textStyle={S.rCell}
+                    cellStyle={[S.noRight, i === 0 ? S.noTop : undefined]}
                   >
                     {fmt2(item.totalAmount)}
-                  </Text>
+                  </BodyCell>
                 </View>
               );
             })}
 
             {Array.from({ length: blankRows }).map((_, i) => (
-              <View key={`blank-${i}`} style={[S.tRow, S.blankRow]}>
-                <Text style={[S.bodyCell, { width: COL.SN }]} />
-                <Text style={[S.bodyCell, { width: COL.BRAND }]} />
-                <Text style={[S.bodyCell, { width: COL.COMP }]} />
-                <Text style={[S.bodyCell, { width: COL.SPEC }]} />
-                <Text style={[S.bodyCell, { width: COL.PACK }]} />
-                <Text style={[S.bodyCell, { width: COL.RATE }]} />
-                <Text style={[S.bodyCell, { width: COL.QTY }]} />
-                <Text style={[S.bodyCell, { width: COL.MRP }]} />
-                <Text style={[S.bodyCell, { width: COL.CASELOT }]} />
-                <Text style={[S.bodyCell, { width: COL.AMOUNT }]} />
-                <Text style={[S.bodyCell, { width: COL.GST }]} />
-                <Text style={[S.bodyCell, { width: COL.GST_AMOUNT }]} />
-                <Text style={[S.bodyCell, S.noRight, { width: COL.TOTAL }]} />
+              <View
+                key={`blank-${i}`}
+                style={
+                  data.items.length > 0 || i > 0
+                    ? [S.tRow, S.blankRow, S.rowOverlap]
+                    : [S.tRow, S.blankRow]
+                }
+                wrap={false}
+              >
+                <BodyCell
+                  width={COL.SN}
+                  cellStyle={data.items.length === 0 && i === 0 ? S.noTop : undefined}
+                />
+                <BodyCell
+                  width={COL.BRAND}
+                  cellStyle={data.items.length === 0 && i === 0 ? S.noTop : undefined}
+                />
+                <BodyCell
+                  width={COL.COMP}
+                  cellStyle={data.items.length === 0 && i === 0 ? S.noTop : undefined}
+                />
+                <BodyCell
+                  width={COL.SPEC}
+                  cellStyle={data.items.length === 0 && i === 0 ? S.noTop : undefined}
+                />
+                <BodyCell
+                  width={COL.PACK}
+                  cellStyle={data.items.length === 0 && i === 0 ? S.noTop : undefined}
+                />
+                <BodyCell
+                  width={COL.RATE}
+                  cellStyle={data.items.length === 0 && i === 0 ? S.noTop : undefined}
+                />
+                <BodyCell
+                  width={COL.QTY}
+                  cellStyle={data.items.length === 0 && i === 0 ? S.noTop : undefined}
+                />
+                <BodyCell
+                  width={COL.MRP}
+                  cellStyle={data.items.length === 0 && i === 0 ? S.noTop : undefined}
+                />
+                <BodyCell
+                  width={COL.CASELOT}
+                  cellStyle={data.items.length === 0 && i === 0 ? S.noTop : undefined}
+                />
+                <BodyCell
+                  width={COL.AMOUNT}
+                  cellStyle={data.items.length === 0 && i === 0 ? S.noTop : undefined}
+                />
+                <BodyCell
+                  width={COL.GST}
+                  cellStyle={data.items.length === 0 && i === 0 ? S.noTop : undefined}
+                />
+                <BodyCell
+                  width={COL.GST_AMOUNT}
+                  cellStyle={data.items.length === 0 && i === 0 ? S.noTop : undefined}
+                />
+                <BodyCell
+                  width={COL.TOTAL}
+                  cellStyle={[
+                    S.noRight,
+                    data.items.length === 0 && i === 0 ? S.noTop : undefined,
+                  ]}
+                />
               </View>
             ))}
 
-            <View style={S.tRow}>
-              <Text
+            <View style={[S.tRow, S.rowOverlap]} wrap={false}>
+              <View
                 style={[
-                  S.totalLabel,
+                  S.purchaseSummaryCell,
                   {
                     width:
                       COL.SN +
@@ -468,12 +591,15 @@ const InvoicePDF = ({ data }: { data: PDFPurchaseData }) => {
                   },
                 ]}
               >
-                Purchase Value In Words:-{" "}
-                <Text style={S.fieldValue}>{numberToWords(data.finalAmount)}</Text>
-                {"\n"}
-                Payment terms:-{" "}
-                <Text style={S.fieldValue}>{data.paymentTerms || "-"}</Text>
-              </Text>
+                <Text style={S.purchaseSummaryLine}>
+                  Purchase Value In Words:-{" "}
+                  <Text style={S.fieldValue}>{numberToWords(data.finalAmount)}</Text>
+                </Text>
+                <Text style={S.paymentTermsLine}>
+                  Payment terms:-{" "}
+                  <Text style={S.fieldValue}>{data.paymentTerms || "-"}</Text>
+                </Text>
+              </View>
               <Text style={[S.totalLabel, { width: COL.MRP + COL.CASELOT }]}>
                 Grand Total
               </Text>
@@ -490,7 +616,7 @@ const InvoicePDF = ({ data }: { data: PDFPurchaseData }) => {
             </View>
           </View>
 
-          <View style={S.row}>
+          <View style={S.row} wrap={false}>
             <View style={S.termsLeft}>
               <Text style={S.sectionTitle}>TERMS & CONDITIONS</Text>
               <Text style={S.termsText}>

@@ -3,6 +3,11 @@ export interface PDFPurchaseItem {
   // Product Info
   name: string;
   productCode?: string;
+  hsnCode?: string;
+  batchNumber?: string;
+  itemCode?: string;
+  deliveryDate?: string;
+  manufacturingDate?: string;
   composition: string;
   specification: string;
   category: string;
@@ -66,7 +71,9 @@ export interface PDFPurchaseData {
   deliveryInfo: PDFDeliveryInfo;
 
   purchaseOrderNumber: string;
+  purchaseEntryNumber?: string;
   purchaseDate: string;
+  entryDate?: string;
   paymentTerms: string;
   status: "PENDING" | "PARTIAL" | "COMPLETED" | "CANCELLED";
 
