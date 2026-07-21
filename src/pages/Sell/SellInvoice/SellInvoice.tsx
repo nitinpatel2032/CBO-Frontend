@@ -227,16 +227,28 @@ const SellInvoice = () => {
     }
   }, [editMode, sellId]);
 
+  const lastFetchedSellKeyRef = useRef<string>("");
+
   const fetchNextSO = async () => {
     if (!payload.scenario || editMode) return;
+    const formattedDate = payload.sellDate
+      ? new Date(payload.sellDate).toISOString().split("T")[0]
+      : "";
+    const currentKey = `${payload.scenario}_${formattedDate}`;
+    if (lastFetchedSellKeyRef.current === currentKey && payload.sellOrderNumber) {
+      return;
+    }
+
     try {
+      const dateParam = formattedDate ? `&date=${formattedDate}` : "";
       const res = await axios.get(
-        `${BACKEND_URL}/sells/next-sell-number?scenario=${payload.scenario}`,
+        `${BACKEND_URL}/sells/next-sell-number?scenario=${payload.scenario}${dateParam}`,
         {
           headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
         },
       );
       if (res.data.success) {
+        lastFetchedSellKeyRef.current = currentKey;
         setPayload((prev) => ({ ...prev, sellOrderNumber: res.data.data }));
       }
     } catch (err) {
@@ -249,7 +261,7 @@ const SellInvoice = () => {
     if (!editMode && payload.scenario) {
       fetchNextSO();
     }
-  }, [editMode, payload.scenario]);
+  }, [editMode, payload.scenario, payload.sellDate, payload.sellOrderNumber]);
 
   /* ---------- Save Sell Order & Generate Invoice ---------- */
   const handleSave = async () => {

@@ -25,6 +25,7 @@ import { AiFillSafetyCertificate } from "react-icons/ai";
 /* ---------- Server ---------- */
 import axios from "axios";
 import { BACKEND_URL } from "../../helper/BaseUrl";
+import { getCachedSupplier, setCachedSupplier } from "../../helper/sessionCache";
 
 /* ---------- UI ---------- */
 import Spinner from "../ui/Spinner/Spinner";
@@ -138,34 +139,15 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
       const token = Cookies.get("CBO-Token");
 
       try {
-        const res = await axios.get(`${BACKEND_URL}/suppliers`, {
+        const res = await axios.get(`${BACKEND_URL}/suppliers?namesOnly=true`, {
           headers: { Authorization: `Bearer ${token}` }
         });
 
         const suppliers = res?.data?.data || [];
-        const mappedSuppliers: any[] = [];
-
-        suppliers.forEach((s: any) => {
-          if (s.contactPersons && s.contactPersons.length > 0) {
-            s.contactPersons.forEach((cp: any) => {
-              mappedSuppliers.push({
-                ...s,
-                contactPerson: cp.name,
-                email: cp.email || "",
-                phone: cp.phone || "",
-                dlNo: s.drugLicenseNo || s.dlNo || "",
-              });
-            });
-          } else {
-            mappedSuppliers.push({
-              ...s,
-              contactPerson: s.contactPerson || "",
-              email: s.email || "",
-              phone: s.phone || "",
-              dlNo: s.drugLicenseNo || s.dlNo || "",
-            });
-          }
-        });
+        const mappedSuppliers = suppliers.map((s: any) => ({
+          _id: s._id,
+          name: s.name || "",
+        }));
 
         setAllSuppliers(mappedSuppliers);
         setSupplierDetails(mappedSuppliers); // Show all by default
@@ -423,7 +405,74 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
     setShowDropdown(true); // Show dropdown when typing
   };
 
-  const handleSelectSupplierDetails = (data: SupplierInfo) => {
+  const handleSelectSupplierDetails = async (data: SupplierInfo) => {
+    if (data._id) {
+      const cached = getCachedSupplier(data._id);
+      if (cached) {
+        setSupplierInfo(cached);
+        onUpdate(cached);
+        setShowDropdown(false);
+        setSearchSupplier("");
+        setSupplierInfoError({
+          name: "",
+          contactPerson: "",
+          email: "",
+          phone: "",
+          address: "",
+          pincode: "",
+          dlNo: "",
+          gstin: "",
+          cin: "",
+        });
+        return;
+      }
+
+      try {
+        setSearchSupplierLoading(true);
+        const token = Cookies.get("CBO-Token");
+        const res = await axios.get(`${BACKEND_URL}/suppliers/${data._id}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        if (res.data.success && res.data.data) {
+          const s = res.data.data;
+          const fullData: SupplierInfo = {
+            _id: s._id,
+            name: s.name || data.name || "",
+            contactPerson: s.contactPersons?.[0]?.name || data.contactPerson || "",
+            email: s.contactPersons?.[0]?.email || data.email || "",
+            phone: s.contactPersons?.[0]?.phone || data.phone || "",
+            address: s.address || data.address || "",
+            pincode: s.pincode || data.pincode || "",
+            dlNo: s.drugLicenseNo || data.dlNo || "",
+            gstin: s.gstin || data.gstin || "",
+            cin: s.cin || data.cin || "",
+          };
+          setCachedSupplier(data._id, fullData);
+          setSupplierInfo(fullData);
+          onUpdate(fullData);
+          setShowDropdown(false);
+          setSearchSupplier("");
+          setSupplierInfoError({
+            name: "",
+            contactPerson: "",
+            email: "",
+            phone: "",
+            address: "",
+            pincode: "",
+            dlNo: "",
+            gstin: "",
+            cin: "",
+          });
+          return;
+        }
+      } catch (err) {
+        console.error("Error fetching full supplier details:", err);
+      } finally {
+        setSearchSupplierLoading(false);
+      }
+    }
+
     setSupplierInfo(data);
     onUpdate(data);
     setShowDropdown(false);
@@ -589,7 +638,7 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
         <span>Supplier Details</span>
 
         {/* Combobox */}
-        {(!entryMode || editEntryMode) && (
+        {!entryMode && !editEntryMode && (
           <div className="relative w-1/2 md:w-1/3" ref={dropdownRef}>
             <div className="flex gap-2 items-center flex-1 border border-slate-300 dark:border-slate-600 text-sm focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 px-3 py-1 rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 text-slate-800">
               <IoSearch className="dark:text-white/90 text-gray-800" size={16} />
@@ -660,9 +709,9 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
                 onBlur={handleBlur}
                 resize={false}
                 maxLength={250}
-                readOnly={entryMode && !editEntryMode}
-                disabled={entryMode && !editEntryMode}
-                className={`h-28 px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 ${entryMode ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${supplierInfoError[field.name]
+                readOnly={entryMode || editEntryMode}
+                disabled={entryMode || editEntryMode}
+                className={`h-28 px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 ${(entryMode || editEntryMode) ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${supplierInfoError[field.name]
                   ? "border-red-500 focus:ring-red-500"
                   : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500"
                   }`}
@@ -682,9 +731,9 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
                 maxLength={field.maxLength}
                 pattern={field.pattern}
                 title={field.title}
-                disabled={(field as any).disabled || (entryMode && !editEntryMode)}
-                readOnly={entryMode && !editEntryMode}
-                className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 ${entryMode ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${supplierInfoError[field.name as keyof SupplierInfoError]
+                disabled={(field as any).disabled || entryMode || editEntryMode}
+                readOnly={entryMode || editEntryMode}
+                className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 ${(entryMode || editEntryMode) ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${supplierInfoError[field.name as keyof SupplierInfoError]
                   ? "border-red-500 focus:ring-red-500"
                   : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500"
                   }`}

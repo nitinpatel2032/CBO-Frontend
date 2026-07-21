@@ -24,6 +24,7 @@ import { IoMdSad } from "react-icons/io";
 /* ---------- Server ---------- */
 import axios from "axios";
 import { BACKEND_URL } from "../../helper/BaseUrl";
+import { getCachedCustomer, setCachedCustomer } from "../../helper/sessionCache";
 import Cookies from "js-cookie";
 
 /* ---------- UI ---------- */
@@ -135,7 +136,7 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
             setSearchCustomerLoading(true);
             try {
                 const token = Cookies.get("CBO-Token");
-                const res = await axios.get(`${BACKEND_URL}/customers`, {
+                const res = await axios.get(`${BACKEND_URL}/customers?namesOnly=true`, {
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },
@@ -411,7 +412,57 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
         setSearchCustomer(e.target.value);
     };
 
-    const handleSelectCustomerDetails = (data: CustomerInfo) => {
+    const handleSelectCustomerDetails = async (data: CustomerInfo) => {
+        if (data._id) {
+            const cached = getCachedCustomer(data._id);
+            if (cached) {
+                setCustomerInfo(cached);
+                onUpdate(cached);
+                setShowDropdown(false);
+                setSearchCustomer("");
+                return;
+            }
+
+            try {
+                setSearchCustomerLoading(true);
+                const token = Cookies.get("CBO-Token");
+                const res = await axios.get(`${BACKEND_URL}/customers/${data._id}`, {
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+
+                if (res.data.success && res.data.data) {
+                    const c = res.data.data;
+                    const contact = c.contactPersons && c.contactPersons.length > 0 ? c.contactPersons[0] : null;
+
+                    const fullData: CustomerInfo = {
+                        ...c,
+                        _id: c._id,
+                        name: c.name || data.name || "",
+                        contactPerson: contact?.name || data.contactPerson || "",
+                        phone: contact?.phone || data.phone || "",
+                        email: contact?.email || data.email || "",
+                        address: c.address || data.address || "",
+                        pincode: c.pincode || data.pincode || "",
+                        gstin: c.gstin || data.gstin || "",
+                        panNo: c.panNo || data.panNo || "",
+                        drugLicenseNo: c.drugLicenseNo || data.drugLicenseNo || "",
+                        warehouseId: c.warehouseId || data.warehouseId,
+                    };
+
+                    setCachedCustomer(data._id, fullData);
+                    setCustomerInfo(fullData);
+                    onUpdate(fullData);
+                    setShowDropdown(false);
+                    setSearchCustomer("");
+                    return;
+                }
+            } catch (err) {
+                console.error("Error fetching full customer details:", err);
+            } finally {
+                setSearchCustomerLoading(false);
+            }
+        }
+
         // Map first contact person to flat fields if available
         const contact = data.contactPersons && data.contactPersons.length > 0 ? data.contactPersons[0] : null;
 
@@ -424,8 +475,6 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
             warehouseId: data.warehouseId,
         };
 
-        console.log(mappedData);
-        
         setCustomerInfo(mappedData);
         onUpdate(mappedData);
         setCustomerDetails(allCustomers);

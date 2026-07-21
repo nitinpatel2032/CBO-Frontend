@@ -14,6 +14,7 @@ import Input from "../form/input/InputField";
 /* ---------- Server ---------- */
 import axios from "axios";
 import { BACKEND_URL } from "../../helper/BaseUrl";
+import { getCachedWarehouse, setCachedWarehouse } from "../../helper/sessionCache";
 
 /* ---------- Storage ---------- */
 import Cookies from "js-cookie";
@@ -53,12 +54,7 @@ interface Props {
     isWarehouseLocked?: boolean;
 }
 
-/* ---------- Generate Invoice ID ---------- */
-const generateInvoiceId = (): string => {
-    const now = Date.now().toString(36).toUpperCase(); // timestamp in base36 (unique per ms)
-    const randomPart = Math.random().toString(36).substring(2, 5).toUpperCase(); // randomness
-    return `MD/SO/${now}-${randomPart}`;
-};
+
 
 const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }: Props, ref) => {
     /* ---------- Refs ---------- */
@@ -91,12 +87,45 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }
     useEffect(() => {
         const fetchWarehouses = async () => {
             try {
+                const token = Cookies.get("CBO-Token");
                 const role = Cookies.get("CBO-Role");
                 if (role) setCurrentUserRole(role);
 
-                const res = await axios.get(`${BACKEND_URL}/warehouses`, {
+                let assignedWhId = "";
+                const assignedWhCookie = Cookies.get("CBO-AssignedWarehouse");
+                if (assignedWhCookie) {
+                    try {
+                        const parsed = JSON.parse(assignedWhCookie);
+                        assignedWhId = parsed._id || parsed;
+                    } catch (e) {
+                        assignedWhId = assignedWhCookie;
+                    }
+                }
+
+                const isSuperAdmin = role?.toLowerCase() === "superadmin" || role?.toLowerCase() === "super_admin";
+
+                if (!isSuperAdmin && assignedWhId) {
+                    let fullWh = getCachedWarehouse(assignedWhId);
+                    if (!fullWh) {
+                        const res = await axios.get(`${BACKEND_URL}/warehouses/${assignedWhId}`, {
+                            headers: { Authorization: `Bearer ${token}` },
+                        });
+                        fullWh = res.data.data || res.data;
+                        if (fullWh) setCachedWarehouse(assignedWhId, fullWh);
+                    }
+
+                    if (fullWh) {
+                        setWarehouses([fullWh]);
+                        const updated = { ...invoice, warehouseId: fullWh._id };
+                        setInvoice(updated);
+                        onUpdate(updated);
+                    }
+                    return;
+                }
+
+                const res = await axios.get(`${BACKEND_URL}/warehouses?namesOnly=true`, {
                     headers: {
-                        Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
+                        Authorization: `Bearer ${token}`,
                     },
                 });
                 if (res.data.success) {
@@ -135,7 +164,7 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }
             }
 
             const data: Invoice = {
-                sellOrderNumber: initialData?.sellOrderNumber || generateInvoiceId(),
+                sellOrderNumber: initialData?.sellOrderNumber || "",
                 warehouseId: initialData?.warehouseId || defaultWarehouseId,
                 sellDate: initialData?.sellDate || new Date().toISOString().split('T')[0],
                 deliveryDate: initialData?.deliveryDate || new Date().toISOString().split('T')[0],

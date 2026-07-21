@@ -104,7 +104,7 @@ export default function UserList() {
     const fetchWarehouses = async () => {
         try {
             const token = Cookies.get("CBO-Token");
-            const res = await axios.get(`${BACKEND_URL}/warehouses`, {
+            const res = await axios.get(`${BACKEND_URL}/warehouses?minimal=true`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             setWarehouses(res.data.data || res.data || []);

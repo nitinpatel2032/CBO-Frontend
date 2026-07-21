@@ -65,7 +65,8 @@ export interface PurchaseModalType {
   };
   supplierId: SupplierInfo;
   warehouseId: WarehouseInfo;
-  items: PurchaseItem[];
+  items?: PurchaseItem[];
+  itemCount?: number;
   grossAmount: number;
   totalGST: number;
   netAmount: number;
@@ -467,7 +468,7 @@ const PurchaseModal: React.FC<Props> = ({
           </svg>
         }
         iconColor="orange"
-        badge={`${purchase.items.length} ${purchase.items.length === 1 ? "Item" : "Items"}`}
+        badge={`${purchase.itemCount ?? purchase.items?.length ?? 0} ${(purchase.itemCount ?? purchase.items?.length ?? 0) === 1 ? "Item" : "Items"}`}
         badgeColor="orange"
       >
         <div className="overflow-x-auto rounded border border-gray-200 dark:border-gray-700">
@@ -507,7 +508,7 @@ const PurchaseModal: React.FC<Props> = ({
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-900">
-              {purchase.items.map((item, index) => {
+              {(purchase.items || []).map((item, index) => {
                 // Calculate values based on view mode
                 const displayQty =
                   isEntryView && item.receivedQuantity !== undefined

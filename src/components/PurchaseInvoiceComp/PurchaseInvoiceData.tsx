@@ -10,6 +10,7 @@ import React, {
 /* ---------- Components ---------- */
 import Label from "../form/Label";
 import Input from "../form/input/InputField";
+import { getFiscalYearBounds } from "../../helper/dateUtils";
 
 /* ---------- Icons ---------- */
 // Invoice Number Icon
@@ -36,25 +37,27 @@ interface Props {
   initialData?: Invoice;
   entryMode?: boolean;
   editEntryMode?: boolean;
+  editMode?: boolean;
 }
 
-/* ---------- Generate Invoice ID ---------- */
-const generateInvoiceId = (): string => {
-  const now = Date.now().toString(36).toUpperCase(); // timestamp in base36 (unique per ms)
-  const randomPart = Math.random().toString(36).substring(2, 5).toUpperCase(); // randomness
-  return `MD/PO/${now}-${randomPart}`;
-};
+export interface PurchaseInvoiceDataRef {
+  validate: () => boolean;
+}
 
-const PurchaseInvoiceData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMode }: Props, ref) => {
+const PurchaseInvoiceData = forwardRef<PurchaseInvoiceDataRef, Props>(({ onUpdate, initialData, entryMode = false, editEntryMode = false, editMode = false }, ref) => {
   /* ---------- Refs ---------- */
   const purchaseOrderNumberRef = useRef<HTMLInputElement>(null);
   const purchaseDateRef = useRef<HTMLInputElement>(null);
 
+  const fyBounds = useMemo(() => {
+    return getFiscalYearBounds(initialData?.purchaseDate ? new Date(initialData.purchaseDate) : new Date());
+  }, [initialData?.purchaseDate]);
+
   /* ---------- States ---------- */
   const [invoice, setInvoice] = useState<Invoice>({
-    purchaseOrderNumber: "",
-    type: "Purchase",
-    purchaseDate: new Date().toISOString().split("T")[0],
+    purchaseOrderNumber: initialData?.purchaseOrderNumber || "",
+    type: initialData?.type || "Purchase",
+    purchaseDate: initialData?.purchaseDate || new Date().toISOString().split("T")[0],
   });
 
   const [invoiceError, setInvoiceError] = useState<InvoiceError>({
@@ -64,24 +67,44 @@ const PurchaseInvoiceData = forwardRef(({ onUpdate, initialData, entryMode, edit
   });
 
   const initializedRef = useRef(false);
-  const initialDataString = useMemo(() => JSON.stringify(initialData), [initialData]);
-
-  /* -------- Effect -------- */
+  /* -------- Keep Local State Synced with Parent Props -------- */
   useEffect(() => {
     if (!initializedRef.current) {
       const data = initialData || {
-        purchaseOrderNumber: generateInvoiceId(),
+        purchaseOrderNumber: "",
         type: "Purchase",
         purchaseDate: new Date().toISOString().split("T")[0],
       };
-
       setInvoice(data);
       onUpdate(data);
       initializedRef.current = true;
-    } else if (initialData && initialDataString !== JSON.stringify(invoice)) {
-      setInvoice(initialData);
+    } else if (initialData) {
+      setInvoice((prev) => {
+        const hasPOChange =
+          initialData.purchaseOrderNumber !== undefined &&
+          initialData.purchaseOrderNumber !== prev.purchaseOrderNumber;
+        const hasDateChange =
+          initialData.purchaseDate !== undefined &&
+          initialData.purchaseDate !== prev.purchaseDate;
+        const hasTypeChange =
+          initialData.type !== undefined && initialData.type !== prev.type;
+
+        if (hasPOChange || hasDateChange || hasTypeChange) {
+          return {
+            ...prev,
+            ...(initialData.purchaseOrderNumber !== undefined
+              ? { purchaseOrderNumber: initialData.purchaseOrderNumber }
+              : {}),
+            ...(initialData.purchaseDate !== undefined
+              ? { purchaseDate: initialData.purchaseDate }
+              : {}),
+            ...(initialData.type !== undefined ? { type: initialData.type } : {}),
+          };
+        }
+        return prev;
+      });
     }
-  }, [initialDataString]);
+  }, [initialData?.purchaseOrderNumber, initialData?.purchaseDate, initialData?.type]);
 
   /* ------- Input Config (for loop rendering) ------- */
   const invoiceFields = [
@@ -209,8 +232,22 @@ const PurchaseInvoiceData = forwardRef(({ onUpdate, initialData, entryMode, edit
               `}
               hint={invoiceError[field.name]}
               error={Boolean(invoiceError[field.name])}
-              readOnly={field.name === "purchaseOrderNumber" ? (field.readOnly || entryMode) : (entryMode && !editEntryMode)}
-              disabled={field.name === "purchaseOrderNumber" ? entryMode : false}
+              readOnly={
+                field.name === "purchaseOrderNumber"
+                  ? field.readOnly || entryMode || editMode
+                  : field.name === "purchaseDate"
+                  ? entryMode || editEntryMode
+                  : entryMode && !editEntryMode
+              }
+              disabled={
+                field.name === "purchaseOrderNumber"
+                  ? entryMode || editMode
+                  : field.name === "purchaseDate"
+                  ? entryMode || editEntryMode
+                  : false
+              }
+              min={field.name === "purchaseDate" && (editMode || editEntryMode) ? fyBounds.minDate : undefined}
+              max={field.name === "purchaseDate" && (editMode || editEntryMode) ? fyBounds.maxDate : undefined}
             />
           </div>
         ))}

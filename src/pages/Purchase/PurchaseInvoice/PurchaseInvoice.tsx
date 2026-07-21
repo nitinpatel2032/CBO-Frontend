@@ -108,6 +108,8 @@ const PurchaseInvoice = () => {
     status: "",
   });
   const [loading, setLoading] = useState(false);
+  const lastFetchedPoDateRef = useRef<string>("");
+  const lastFetchedEntryDateRef = useRef<string>("");
   // NEW: Store initial loaded items separately to avoid loop
   const [loadedItems, setLoadedItems] = useState<any[]>([]);
   const [fetchingData, setFetchingData] = useState(false);
@@ -143,18 +145,27 @@ const PurchaseInvoice = () => {
             }
           };
 
-          // Helper to format date to MM/YYYY (for text inputs)
+          // Helper to format date to MM/YY (for text inputs)
           const formatToMMYYYY = (dateVal: any) => {
             if (!dateVal) return "";
-            // If already MM/YYYY, return as is
-            if (typeof dateVal === "string" && /^\d{2}\/\d{4}$/.test(dateVal))
-              return dateVal;
+            if (typeof dateVal === "string") {
+              const trimmed = dateVal.trim();
+              if (/^\d{2}\/\d{2}$/.test(trimmed)) return trimmed;
+              if (/^\d{2}\/\d{4}$/.test(trimmed)) {
+                const [m, y] = trimmed.split("/");
+                return `${m}/${y.slice(-2)}`;
+              }
+              if (/^\d{4}-\d{2}$/.test(trimmed)) {
+                const [y, m] = trimmed.split("-");
+                return `${m}/${y.slice(-2)}`;
+              }
+            }
 
             try {
               const d = new Date(dateVal);
               if (isNaN(d.getTime())) return "";
               const month = (d.getMonth() + 1).toString().padStart(2, "0");
-              const year = d.getFullYear();
+              const year = d.getFullYear().toString().slice(-2);
               return `${month}/${year}`;
             } catch (e) {
               return "";
@@ -338,16 +349,25 @@ const PurchaseInvoice = () => {
 
   /* ---------- Fetch Next PO Number for Create Mode ---------- */
   useEffect(() => {
-    if (!editMode) {
+    if (!editMode && !entryMode && !editEntryMode) {
+      const formattedDate = payload.purchaseDate
+        ? new Date(payload.purchaseDate).toISOString().split("T")[0]
+        : "";
+      if (lastFetchedPoDateRef.current === formattedDate && payload.purchaseOrderNumber) {
+        return;
+      }
+
       const fetchNextPO = async () => {
         try {
+          const dateParam = formattedDate ? `?date=${formattedDate}` : "";
           const res = await axios.get(
-            `${BACKEND_URL}/purchases/next-po-number`,
+            `${BACKEND_URL}/purchases/next-po-number${dateParam}`,
             {
               headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
             },
           );
           if (res.data.success) {
+            lastFetchedPoDateRef.current = formattedDate;
             setPayload((prev) => ({
               ...prev,
               purchaseOrderNumber: res.data.data,
@@ -359,20 +379,29 @@ const PurchaseInvoice = () => {
       };
       fetchNextPO();
     }
-  }, [editMode]);
+  }, [editMode, entryMode, editEntryMode, payload.purchaseDate, payload.purchaseOrderNumber]);
 
-  /* ---------- Fetch Next Purchase Entry Number for Entry Mode ---------- */
+  /* ---------- Fetch Next Purchase Entry Number for New Entry Mode ---------- */
   useEffect(() => {
-    if (entryMode && payload.purchaseEntryNo === "") {
+    if (entryMode && !editEntryMode) {
+      const formattedDate = payload.purchaseDate
+        ? new Date(payload.purchaseDate).toISOString().split("T")[0]
+        : "";
+      if (lastFetchedEntryDateRef.current === formattedDate && payload.purchaseEntryNo) {
+        return;
+      }
+
       const fetchNextEntry = async () => {
         try {
+          const dateParam = formattedDate ? `?date=${formattedDate}` : "";
           const res = await axios.get(
-            `${BACKEND_URL}/purchases/next-entry-number`,
+            `${BACKEND_URL}/purchases/next-entry-number${dateParam}`,
             {
               headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
             },
           );
           if (res.data.success) {
+            lastFetchedEntryDateRef.current = formattedDate;
             setPayload((prev) => ({ ...prev, purchaseEntryNo: res.data.data }));
           }
         } catch (err) {
@@ -380,10 +409,9 @@ const PurchaseInvoice = () => {
         }
       };
 
-      // Delay slightly to avoid overwriting existing if api loads slow
-      if (!payload.purchaseEntryNo) fetchNextEntry();
+      fetchNextEntry();
     }
-  }, [entryMode, payload.purchaseEntryNo]);
+  }, [entryMode, editEntryMode, payload.purchaseDate, payload.purchaseEntryNo]);
 
   /* ---------- Save Purchase Order & Generate Invoice ---------- */
   const handleSave = async () => {
@@ -603,6 +631,7 @@ const PurchaseInvoice = () => {
                   expiryDate: item.expiryDate,
                   deliveryDate: item.deliveryDate,
                   quantity: Number(item.quantity),
+                  caseLot: Number(item.caseLot) || 1,
                   hsnCode: item.hsnCode,
                   itemCode: item.itemCode,
                   manufacturingDate: item.manufacturingDate,
@@ -750,12 +779,13 @@ const PurchaseInvoice = () => {
           {/* Purchase Invoice Data Form */}
           <PurchaseInvoiceData
             ref={invoiceRef}
+            editMode={editMode}
             entryMode={entryMode}
             editEntryMode={editEntryMode}
             initialData={
-              !fetchingData && payload.purchaseOrderNumber
+              !fetchingData
                 ? {
-                    purchaseOrderNumber: payload.purchaseOrderNumber,
+                    purchaseOrderNumber: payload.purchaseOrderNumber || "",
                     type: payload.type,
                     purchaseDate: new Date(payload.purchaseDate)
                       .toISOString()

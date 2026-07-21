@@ -8,6 +8,7 @@ import React, {
 } from "react";
 import axios from "axios";
 import { BACKEND_URL } from "../../helper/BaseUrl";
+import { getCachedWarehouse, setCachedWarehouse } from "../../helper/sessionCache";
 import Cookies from "js-cookie";
 
 /* ---------- Components ---------- */
@@ -113,53 +114,99 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
         const role = Cookies.get("CBO-Role");
         if (role) setCurrentUserRole(role);
 
-        const res = await axios.get(`${BACKEND_URL}/warehouses`, {
-          headers: { Authorization: `Bearer ${token}` }
+        let assignedWhId = "";
+        const assignedWhCookie = Cookies.get("CBO-AssignedWarehouse");
+        if (assignedWhCookie) {
+          try {
+            const parsed = JSON.parse(assignedWhCookie);
+            assignedWhId = parsed._id || parsed;
+          } catch (e) {
+            assignedWhId = assignedWhCookie;
+          }
+        }
+
+        const isSuperAdmin = role?.toLowerCase() === "superadmin" || role?.toLowerCase() === "super_admin";
+
+        // NON-SUPERADMIN: Fetch full warehouse details directly for assigned warehouse
+        if (!isSuperAdmin && assignedWhId) {
+          let fullWh = getCachedWarehouse(assignedWhId);
+          if (!fullWh) {
+            const res = await axios.get(`${BACKEND_URL}/warehouses/${assignedWhId}`, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+            fullWh = res.data.data || res.data;
+            if (fullWh) setCachedWarehouse(assignedWhId, fullWh);
+          }
+
+          if (fullWh) {
+            setWarehouses([fullWh]);
+            if (!initialData || !initialData.name) {
+              let primaryContact = { name: "", email: "", phone: "" };
+              if (fullWh.contacts && fullWh.contacts.length > 0) {
+                primaryContact = fullWh.contacts.find((c: any) => c.isDefault) || fullWh.contacts[0];
+              }
+
+              const newData: DeliveryInfo = {
+                _id: fullWh._id,
+                name: fullWh.name,
+                address: fullWh.address || "",
+                pincode: fullWh.pincode || "",
+                contactPerson: primaryContact.name || fullWh.contactPerson || "",
+                email: primaryContact.email || fullWh.email || "",
+                phone: primaryContact.phone || fullWh.phone || "",
+                gstin: fullWh.gstin || "",
+                dlNo1: fullWh.dlNo1 || "",
+                dlNo2: fullWh.dlNo2 || "",
+                cin: fullWh.cin || "",
+              };
+              setDeliveryInfo(newData);
+              onUpdate(newData);
+            }
+          }
+          return;
+        }
+
+        // SUPERADMIN: Fetch lightweight names list for dropdown
+        const res = await axios.get(`${BACKEND_URL}/warehouses?namesOnly=true`, {
+          headers: { Authorization: `Bearer ${token}` },
         });
         const whList = res.data.data || res.data || [];
         setWarehouses(whList);
 
-        // AUTO-SELECT Logic
-        // Run if:
-        // 1. Initial Data is empty (New Entry)
-        // We do NOT want to overwrite existing data in Edit mode, even for non-super admins.
         if (!initialData || !initialData.name) {
-          const assignedWhCookie = Cookies.get("CBO-AssignedWarehouse");
-          if (assignedWhCookie) {
-            try {
-              // It might be stored as an object or string
-              let assignedWhId = "";
-              try {
-                  const parsed = JSON.parse(assignedWhCookie); 
-                  assignedWhId = parsed._id || parsed;
-              } catch(e) {
-                  assignedWhId = assignedWhCookie;
-              }
-              
-              const matchedWh = whList.find((w: any) => w._id === assignedWhId);
-              if (matchedWh) {
-                let primaryContact = { name: "", email: "", phone: "" };
-                if (matchedWh.contacts && matchedWh.contacts.length > 0) {
-                  primaryContact = matchedWh.contacts.find((c: any) => c.isDefault) || matchedWh.contacts[0];
-                }
+          const targetId = assignedWhId || (whList[0]?._id);
+          if (targetId) {
+            let fullWh = getCachedWarehouse(targetId);
+            if (!fullWh) {
+              const fullRes = await axios.get(`${BACKEND_URL}/warehouses/${targetId}`, {
+                headers: { Authorization: `Bearer ${token}` },
+              });
+              fullWh = fullRes.data.data || fullRes.data;
+              if (fullWh) setCachedWarehouse(targetId, fullWh);
+            }
 
-                const newData: DeliveryInfo = {
-                  _id: matchedWh._id,
-                  name: matchedWh.name,
-                  address: matchedWh.address || "",
-                  pincode: matchedWh.pincode || "",
-                  contactPerson: primaryContact.name || matchedWh.contactPerson || "",
-                  email: primaryContact.email || matchedWh.email || "",
-                  phone: primaryContact.phone || matchedWh.phone || "",
-                  gstin: matchedWh.gstin || "",
-                  dlNo1: matchedWh.dlNo1 || "",
-                  dlNo2: matchedWh.dlNo2 || "",
-                  cin: matchedWh.cin || ""
-                };
-                setDeliveryInfo(newData);
-                onUpdate(newData);
+            if (fullWh) {
+              let primaryContact = { name: "", email: "", phone: "" };
+              if (fullWh.contacts && fullWh.contacts.length > 0) {
+                primaryContact = fullWh.contacts.find((c: any) => c.isDefault) || fullWh.contacts[0];
               }
-            } catch (e) { console.error("Error parsing assigned warehouse cookie", e); }
+
+              const newData: DeliveryInfo = {
+                _id: fullWh._id,
+                name: fullWh.name,
+                address: fullWh.address || "",
+                pincode: fullWh.pincode || "",
+                contactPerson: primaryContact.name || fullWh.contactPerson || "",
+                email: primaryContact.email || fullWh.email || "",
+                phone: primaryContact.phone || fullWh.phone || "",
+                gstin: fullWh.gstin || "",
+                dlNo1: fullWh.dlNo1 || "",
+                dlNo2: fullWh.dlNo2 || "",
+                cin: fullWh.cin || "",
+              };
+              setDeliveryInfo(newData);
+              onUpdate(newData);
+            }
           }
         }
       } catch (err) {
@@ -349,38 +396,55 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
     validateField(name, value);
   };
 
-  const handleSelectWarehouse = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  const handleSelectWarehouse = async (e: React.ChangeEvent<HTMLSelectElement>) => {
     const warehouseId = e.target.value;
-    const warehouse = warehouses.find(w => w._id === warehouseId);
+    if (!warehouseId) return;
 
-    if (warehouse) {
-      // Map Warehouse to DeliveryInfo
-      // Assume warehouse has: name, address, contactPerson, email, phone... 
-      // If fields missing, keep defaults or empty
-      let primaryContact = { name: "", email: "", phone: "" };
-      if (warehouse.contacts && warehouse.contacts.length > 0) {
-        primaryContact = warehouse.contacts.find((c: any) => c.isDefault) || warehouse.contacts[0];
-      }
-
-      const newData: DeliveryInfo = {
-        _id: warehouse._id,
-        name: warehouse.name,
-        address: warehouse.address || "",
-        pincode: warehouse.pincode || "",
-        contactPerson: primaryContact.name || warehouse.contactPerson || "",
-        email: primaryContact.email || warehouse.email || "",
-        phone: primaryContact.phone || warehouse.phone || "",
-        gstin: warehouse.gstin || "",
-        dlNo1: warehouse.dlNo1 || "",
-        dlNo2: warehouse.dlNo2 || "",
-        cin: warehouse.cin || ""
-      };
-      setDeliveryInfo(newData);
-      onUpdate(newData);
-      // Clear errors
+    const cached = getCachedWarehouse(warehouseId);
+    if (cached) {
+      setDeliveryInfo(cached);
+      onUpdate(cached);
       setDeliveryInfoError({
         name: "", contactPerson: "", email: "", phone: "", address: "", pincode:"", dlNo1: "", dlNo2: "", gstin: "", cin: ""
       });
+      return;
+    }
+
+    try {
+      const token = Cookies.get("CBO-Token");
+      const res = await axios.get(`${BACKEND_URL}/warehouses/${warehouseId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      const warehouse = res.data.data || res.data;
+      if (warehouse) {
+        let primaryContact = { name: "", email: "", phone: "" };
+        if (warehouse.contacts && warehouse.contacts.length > 0) {
+          primaryContact = warehouse.contacts.find((c: any) => c.isDefault) || warehouse.contacts[0];
+        }
+
+        const newData: DeliveryInfo = {
+          _id: warehouse._id,
+          name: warehouse.name,
+          address: warehouse.address || "",
+          pincode: warehouse.pincode || "",
+          contactPerson: primaryContact.name || warehouse.contactPerson || "",
+          email: primaryContact.email || warehouse.email || "",
+          phone: primaryContact.phone || warehouse.phone || "",
+          gstin: warehouse.gstin || "",
+          dlNo1: warehouse.dlNo1 || "",
+          dlNo2: warehouse.dlNo2 || "",
+          cin: warehouse.cin || ""
+        };
+        setCachedWarehouse(warehouseId, newData);
+        setDeliveryInfo(newData);
+        onUpdate(newData);
+        setDeliveryInfoError({
+          name: "", contactPerson: "", email: "", phone: "", address: "", pincode:"", dlNo1: "", dlNo2: "", gstin: "", cin: ""
+        });
+      }
+    } catch (err) {
+      console.error("Error fetching full warehouse details:", err);
     }
   };
 
@@ -487,7 +551,7 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
         <span>Delivery Details</span>
 
         {/* Warehouse Dropdown */}
-        {!entryMode && currentUserRole === "SUPER_ADMIN" && (
+        {!entryMode && !editEntryMode && currentUserRole === "SUPER_ADMIN" && (
           <div className="flex items-center gap-2">
             <FaWarehouse size={16} />
             <select
@@ -517,11 +581,11 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
                 value={deliveryInfo[field.name as keyof DeliveryInfo] as string}
                 onChange={handleChange}
                 onBlur={handleBlur}
-                readOnly={entryMode && !editEntryMode}
-                disabled={entryMode && !editEntryMode}
+                readOnly={entryMode || editEntryMode}
+                disabled={entryMode || editEntryMode}
                 hint={deliveryInfoError[field.name as keyof DeliveryInfoError]}
                 error={Boolean(deliveryInfoError[field.name as keyof DeliveryInfoError])}
-                className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 w-full ${entryMode ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${deliveryInfoError[field.name as keyof DeliveryInfoError]
+                className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 w-full ${(entryMode || editEntryMode) ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${deliveryInfoError[field.name as keyof DeliveryInfoError]
                   ? "border border-red-500 focus:ring-red-500"
                   : "border border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500"
                   }`}
@@ -534,11 +598,11 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
                 value={deliveryInfo[field.name as keyof DeliveryInfo] as string}
                 onChange={handleChange}
                 onBlur={handleBlur}
-                readOnly={entryMode && !editEntryMode}
-                disabled={entryMode && !editEntryMode}
+                readOnly={entryMode || editEntryMode}
+                disabled={entryMode || editEntryMode}
                 hint={deliveryInfoError[field.name as keyof DeliveryInfoError]}
                 error={Boolean(deliveryInfoError[field.name as keyof DeliveryInfoError])}
-                className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 ${entryMode ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${deliveryInfoError[field.name as keyof DeliveryInfoError]
+                className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 ${(entryMode || editEntryMode) ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${deliveryInfoError[field.name as keyof DeliveryInfoError]
                   ? "border border-red-500 focus:ring-red-500"
                   : "border border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500"
                   }`}

@@ -231,13 +231,13 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(
       {
         name: "manufacturingDate",
         label: "Mfg Date",
-        placeholder: "MM/YYYY",
+        placeholder: "MM/YY",
         type: "text",
       },
       {
         name: "expiryDate",
         label: "Expiry Date",
-        placeholder: "MM/YYYY",
+        placeholder: "MM/YY",
         type: "text",
       },
       {
@@ -289,36 +289,33 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(
       onUpdate({ medicine: medicines, checkout });
     }, [medicines, checkout]);
 
-    /* ---------- Fetch All Products on Mount ---------- */
-    useEffect(() => {
-      const fetchAllProducts = async () => {
-        setSearchMedicineLoading(true);
-        try {
-          const res = await axios.get(
-            `${BACKEND_URL}/purchases/search-purchase-medicine`,
-            {
-              headers: {
-                Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-              },
+    /* ---------- Fetch All Products On-Demand ---------- */
+    const fetchAllProducts = async () => {
+      if (allProducts.length > 0) return; // Avoid duplicate fetching if already loaded
+      setSearchMedicineLoading(true);
+      try {
+        const res = await axios.get(
+          `${BACKEND_URL}/purchases/search-purchase-medicine`,
+          {
+            headers: {
+              Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
             },
-          );
-          const products = res.data.medicines || [];
-          setAllProducts(products);
-          setMedicineDetails(products); // Show all by default
-          setMedicineDetailsError("");
-        } catch (err: any) {
-          setAllProducts([]);
-          setMedicineDetails([]);
-          setMedicineDetailsError(
-            err?.response?.data?.message || "Failed to load products",
-          );
-        } finally {
-          setSearchMedicineLoading(false);
-        }
-      };
-
-      fetchAllProducts();
-    }, []);
+          },
+        );
+        const products = res.data.medicines || [];
+        setAllProducts(products);
+        setMedicineDetails(products); // Show all by default
+        setMedicineDetailsError("");
+      } catch (err: any) {
+        setAllProducts([]);
+        setMedicineDetails([]);
+        setMedicineDetailsError(
+          err?.response?.data?.message || "Failed to load products",
+        );
+      } finally {
+        setSearchMedicineLoading(false);
+      }
+    };
 
     /* ---------- Filter Products Locally ---------- */
     useEffect(() => {
@@ -491,7 +488,7 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(
       }
 
       if (
-        ["mrp", "purchasePrice", "gstRate", "quantity"].includes(
+        ["mrp", "purchasePrice", "gstRate", "quantity", "caseLot"].includes(
           field as string,
         )
       ) {
@@ -774,9 +771,9 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(
               errorSummary.push(`Row ${index + 1}: Expiry Date is required`);
               if (!firstInvalidKey) firstInvalidKey = `${index}-expiryDate`;
             } else if (!isValidMonthYear(med.expiryDate.toString())) {
-              errors.expiryDate = "Format: MM/YYYY";
+              errors.expiryDate = "Format: MM/YY";
               errorSummary.push(
-                `Row ${index + 1}: Invalid Expiry Date format (use MM/YYYY)`,
+                `Row ${index + 1}: Invalid Expiry Date format (use MM/YY)`,
               );
               if (!firstInvalidKey) firstInvalidKey = `${index}-expiryDate`;
             }
@@ -787,9 +784,9 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(
               med.manufacturingDate.toString().trim()
             ) {
               if (!isValidMonthYear(med.manufacturingDate.toString())) {
-                errors.manufacturingDate = "Format: MM/YYYY";
+                errors.manufacturingDate = "Format: MM/YY";
                 errorSummary.push(
-                  `Row ${index + 1}: Invalid Mfg Date format (use MM/YYYY)`,
+                  `Row ${index + 1}: Invalid Mfg Date format (use MM/YY)`,
                 );
                 if (!firstInvalidKey)
                   firstInvalidKey = `${index}-manufacturingDate`;
@@ -880,7 +877,7 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(
       <div className="w-full">
         {/* Sticky Part */}
         <div className="w-full p-3 sticky top-16 bg-gray-50 dark:bg-slate-900 z-10 border-b border-gray-200 dark:border-gray-700 shadow-sm">
-          {!entryMode && purchaseStatus !== "COMPLETED" && (
+          {!entryMode && !editEntryMode && purchaseStatus !== "COMPLETED" && (
             <>
               {/* Medicine Search Details*/}
               <div className="flex gap-2 flex-col w-full mb-3">
@@ -901,7 +898,10 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(
                         placeholder="Search or select product..."
                         value={searchMedicine}
                         onChange={(e) => setSearchMedicine(e.target.value)}
-                        onFocus={() => setShowProductDropdown(true)}
+                        onFocus={() => {
+                          setShowProductDropdown(true);
+                          fetchAllProducts();
+                        }}
                       />
                       {/* Search Loading */}
                       <div className="w-4 h-4">
@@ -1084,7 +1084,7 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(
               </div>
             </>
           )}
-          {entryMode && (
+          {(entryMode || editEntryMode) && (
             <div className="w-full p-3 bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 dark:border-blue-600 rounded-md shadow-sm">
               <p className="font-medium text-sm text-blue-800 dark:text-blue-300">
                 Purchase Entry Mode: You can only update HSN Code, Batch Number,
@@ -1118,7 +1118,7 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(
 
                     {/* Buttons Section */}
                     <div className="flex items-center gap-2">
-                      {!entryMode
+                      {!entryMode && !editEntryMode
                         ? purchaseStatus !== "COMPLETED" &&
                           [
                             {
@@ -1163,7 +1163,7 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(
                             </div>
                           ))
                         : // Entry Mode Actions (Split Batch & Delete)
-                          !editEntryMode && (
+                          (entryMode || editEntryMode) && (
                             <div className="flex gap-2">
                               <div className="relative flex items-center group">
                                 <IoDuplicate
@@ -1226,7 +1226,7 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(
                           "itemCode",
                           "manufacturingDate",
                         ];
-                        if (!entryMode && batchFields.includes(field.name)) {
+                        if (!entryMode && !editEntryMode && batchFields.includes(field.name)) {
                           return false;
                         }
                         return true;

@@ -52,7 +52,8 @@ interface Sell {
     totalGST: number;
     warehouseId: WarehouseInfo | string; // Could be string if not populated, but typically populated
     customerInfo: CustomerInfo;
-    items: SellItem[];
+    items?: SellItem[];
+    itemCount?: number;
     status: string;
     paymentTerms?: string;
     createdAt: string;
@@ -94,7 +95,7 @@ const SellModal: React.FC<Props> = ({ sell, onClose, onEdit }) => {
         }).format(amount);
     };
 
-    const calculatedTotalGST = sell.items.reduce((acc, item) => {
+    const calculatedTotalGST = (sell.items || []).reduce((acc, item) => {
         const itemGST = (item.salePrice * item.quantity * item.gstPercent) / 100;
         return acc + itemGST;
     }, 0);
@@ -254,7 +255,7 @@ const SellModal: React.FC<Props> = ({ sell, onClose, onEdit }) => {
                     </svg>
                 }
                 iconColor="orange"
-                badge={`${sell.items.length} ${sell.items.length === 1 ? 'Item' : 'Items'}`}
+                badge={`${sell.itemCount ?? sell.items?.length ?? 0} ${(sell.itemCount ?? sell.items?.length ?? 0) === 1 ? 'Item' : 'Items'}`}
                 badgeColor="orange"
             >
                 <div className="overflow-x-auto rounded border border-gray-200 dark:border-gray-700">
@@ -297,7 +298,7 @@ const SellModal: React.FC<Props> = ({ sell, onClose, onEdit }) => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-900">
-                            {sell.items.map((item, index) => {
+                            {(sell.items || []).map((item, index) => {
                                 const prod = typeof item.productId === 'object' ? item.productId : { brandName: 'Unknown', genericName: '', packSize: '-' };
                                 const batch = typeof item.batchId === 'object' ? item.batchId : { batchNo: '-', hsnCode: '', expiryDate: '', itemCode: '', manufacturingDate: '' };
                                 const rowTotal = item.quantity * item.salePrice * (1 + item.gstPercent / 100);
