@@ -18,6 +18,7 @@ import Pagination from "../../../components/common/Pagination";
 
 /* ---------- Server ---------- */
 import { BACKEND_URL } from "../../../helper/BaseUrl";
+import { getCachedList, setCachedList } from "../../../helper/sessionCache";
 
 /* ---------- Reusable Components ---------- */
 import PurchaseModal from "../../../components/PurchaseInvoiceComp/PurchaseModal";
@@ -158,6 +159,12 @@ const PurchaseEntryList = () => {
 
   /* ---------- Fetch Pending POs ---------- */
   const fetchPendingPOs = async () => {
+    const cached = getCachedList("pending_pos");
+    if (cached) {
+      setPendingPOs(cached);
+      return;
+    }
+
     try {
       const response = await axios.get(
         `${BACKEND_URL}/purchases?status=PENDING&limit=100`, // PENDING = Waiting for Entry
@@ -171,6 +178,7 @@ const PurchaseEntryList = () => {
         value: po._id,
         label: `${po.invoiceNo} - ${formatMonthYear(po.invoiceDate)}`,
       }));
+      setCachedList("pending_pos", options);
       setPendingPOs(options);
     } catch (error) {
       console.error("Error fetching pending POs", error);
@@ -218,10 +226,19 @@ const PurchaseEntryList = () => {
   /* ---------- Handle View ---------- */
 
   const handleView = async (purchase: Purchase) => {
+    const poId = purchase.poId || purchase._id;
+    const entryId = purchase.isEntry ? purchase._id : "";
+    const cacheKey = `purchase_detail_${poId}_${entryId || ""}`;
+
+    const cachedData = getCachedList(cacheKey);
+    if (cachedData) {
+      setSelectedPurchase(cachedData);
+      setShowViewModal(true);
+      return;
+    }
+
     try {
       setLoading(true);
-      const poId = purchase.poId || purchase._id;
-      const entryId = purchase.isEntry ? purchase._id : "";
       const res = await axios.get(
         `${BACKEND_URL}/purchases/${poId}${entryId ? `?entryId=${entryId}` : ""}`,
         {
@@ -229,13 +246,15 @@ const PurchaseEntryList = () => {
         },
       );
       if (res.data.success) {
-        setSelectedPurchase({
+        const fullDetails = {
           ...res.data.data,
           poId,
           entryId,
           isEntry: Boolean(entryId),
           hasSales: purchase.hasSales,
-        });
+        };
+        setCachedList(cacheKey, fullDetails);
+        setSelectedPurchase(fullDetails);
         setShowViewModal(true);
       }
     } catch (err) {

@@ -6,6 +6,7 @@ import { FiCheckCircle, FiXCircle, FiEdit } from "react-icons/fi";
 import Cookies from "js-cookie";
 import axios from "axios";
 import { BACKEND_URL } from "../../helper/BaseUrl";
+import { getCachedList, setCachedList } from "../../helper/sessionCache";
 import { usePermission } from "../../context/PermissionContext";
 import Swal from "sweetalert2";
 import BatchEditModal from "./BatchEditModal";
@@ -67,11 +68,19 @@ const BatchList = () => {
     }, [filter, pagination.page]);
 
     const fetchWarehouses = async () => {
+        const cached = getCachedList("warehouses_active");
+        if (cached) {
+            setWarehouses(cached);
+            return;
+        }
+
         try {
             const res = await axios.get(`${BACKEND_URL}/warehouses?active=true`, {
                 headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` }
             });
-            setWarehouses(res.data.data);
+            const whs = res.data.data;
+            setCachedList("warehouses_active", whs);
+            setWarehouses(whs);
         } catch (error) {
             console.error("Error fetching warehouses", error);
         }

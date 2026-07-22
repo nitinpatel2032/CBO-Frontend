@@ -32,6 +32,7 @@ interface CustomerInfo {
     email: string;
     phone: string;
     address: string;
+    pincode?: string;
     gstin: string;
     panNo?: string;
     dlNo?: string;
@@ -50,7 +51,8 @@ interface Sell {
     netAmount: number;
     grossAmount: number;
     totalGST: number;
-    warehouseId: WarehouseInfo | string; // Could be string if not populated, but typically populated
+    warehouseId: WarehouseInfo | string;
+    customerId?: any;
     customerInfo: CustomerInfo;
     items?: SellItem[];
     itemCount?: number;
@@ -99,6 +101,18 @@ const SellModal: React.FC<Props> = ({ sell, onClose, onEdit }) => {
         const itemGST = (item.salePrice * item.quantity * item.gstPercent) / 100;
         return acc + itemGST;
     }, 0);
+
+    const cust = {
+        name: sell.customerInfo?.name || (typeof sell.customerId === 'object' ? (sell.customerId as any)?.name : "") || "N/A",
+        contactPerson: sell.customerInfo?.contactPerson || "",
+        phone: sell.customerInfo?.phone || (typeof sell.customerId === 'object' ? (sell.customerId as any)?.phone : "") || "",
+        email: sell.customerInfo?.email || (typeof sell.customerId === 'object' ? (sell.customerId as any)?.email : "") || "",
+        gstin: sell.customerInfo?.gstin || (typeof sell.customerId === 'object' ? (sell.customerId as any)?.gstin : "") || "",
+        panNo: sell.customerInfo?.panNo || (typeof sell.customerId === 'object' ? (sell.customerId as any)?.panNo : "") || "",
+        dlNo: sell.customerInfo?.dlNo || (typeof sell.customerId === 'object' ? (sell.customerId as any)?.drugLicenseNo : "") || "",
+        address: sell.customerInfo?.address || (typeof sell.customerId === 'object' ? (sell.customerId as any)?.address : "") || "",
+        pincode: sell.customerInfo?.pincode || (typeof sell.customerId === 'object' ? (sell.customerId as any)?.pincode : "") || "",
+    };
 
     return (
         <Modal
@@ -181,7 +195,7 @@ const SellModal: React.FC<Props> = ({ sell, onClose, onEdit }) => {
                             Customer Details
                         </label>
                         <p className="text-sm font-bold text-gray-900 dark:text-white">
-                            {sell.customerInfo.name}
+                            {cust.name}
                         </p>
                     </div>
 
@@ -192,16 +206,16 @@ const SellModal: React.FC<Props> = ({ sell, onClose, onEdit }) => {
                         </label>
                         <div className="flex flex-col gap-1 mt-1">
                             <p className="text-xs text-gray-500 mt-1">
-                                <span className="font-semibold text-gray-900 dark:text-white">{sell.customerInfo.contactPerson || "N/A"}</span>
+                                <span className="font-semibold text-gray-900 dark:text-white">{cust.contactPerson || "N/A"}</span>
                             </p>
-                            {sell.customerInfo.phone && (
+                            {cust.phone && (
                                 <div className="text-xs text-blue-600 dark:text-blue-400 hover:underline cursor-pointer flex items-center gap-1">
-                                    <span>Phone:</span> {sell.customerInfo.phone}
+                                    <span>Phone:</span> {cust.phone}
                                 </div>
                             )}
-                            {sell.customerInfo.email && (
+                            {cust.email && (
                                 <div className="text-xs text-blue-600 dark:text-blue-400 hover:underline cursor-pointer flex items-center gap-1">
-                                    <span>Email:</span> {sell.customerInfo.email}
+                                    <span>Email:</span> {cust.email}
                                 </div>
                             )}
                         </div>
@@ -213,22 +227,22 @@ const SellModal: React.FC<Props> = ({ sell, onClose, onEdit }) => {
                             GSTIN & License Info
                         </label>
                         <div className="flex flex-col gap-1 mt-1">
-                            {sell.customerInfo.gstin && (
+                            {cust.gstin && (
                                 <div className="text-xs">
                                     <span className="text-gray-500 mr-1">GSTIN:</span>
-                                    <span className="font-mono text-gray-800 dark:text-gray-200">{sell.customerInfo.gstin}</span>
+                                    <span className="font-mono text-gray-800 dark:text-gray-200">{cust.gstin}</span>
                                 </div>
                             )}
-                            {sell.customerInfo.panNo && (
+                            {cust.panNo && (
                                 <div className="text-xs">
                                     <span className="text-gray-500 mr-1">PAN:</span>
-                                    <span className="font-mono text-gray-800 dark:text-gray-200">{sell.customerInfo.panNo}</span>
+                                    <span className="font-mono text-gray-800 dark:text-gray-200">{cust.panNo}</span>
                                 </div>
                             )}
-                            {sell.customerInfo.dlNo && (
+                            {cust.dlNo && (
                                 <div className="text-xs">
                                     <span className="text-gray-500 mr-1">DL No:</span>
-                                    <span className="font-mono text-gray-800 dark:text-gray-200">{sell.customerInfo.dlNo}</span>
+                                    <span className="font-mono text-gray-800 dark:text-gray-200">{cust.dlNo}</span>
                                 </div>
                             )}
                         </div>
@@ -240,7 +254,7 @@ const SellModal: React.FC<Props> = ({ sell, onClose, onEdit }) => {
                             Address
                         </label>
                         <p className="text-sm text-gray-700 dark:text-gray-300">
-                            {sell.customerInfo.address}
+                            {cust.address} {cust.pincode ? `- ${cust.pincode}` : ""}
                         </p>
                     </div>
                 </div>
@@ -334,10 +348,10 @@ const SellModal: React.FC<Props> = ({ sell, onClose, onEdit }) => {
                                             )}
                                         </td>
                                         <td className="px-3 py-2 text-sm text-center text-gray-700 dark:text-gray-300">
-                                            {batch.itemCode || "-"}
+                                            {batch.itemCode || (item as any).itemCode || "-"}
                                         </td>
                                         <td className="px-3 py-2 text-sm text-center text-gray-700 dark:text-gray-300">
-                                            {batch.hsnCode || "-"}
+                                            {batch.hsnCode || (prod as any).hsnCode || (item as any).hsn || (item as any).hsnCode || "-"}
                                         </td>
                                         <td className="px-3 py-2 text-sm text-center">
                                             <Badge variant="blue" size="sm">

@@ -24,7 +24,7 @@ import { IoMdSad } from "react-icons/io";
 /* ---------- Server ---------- */
 import axios from "axios";
 import { BACKEND_URL } from "../../helper/BaseUrl";
-import { getCachedCustomer, setCachedCustomer } from "../../helper/sessionCache";
+import { getCachedCustomer, setCachedCustomer, getCachedList, setCachedList } from "../../helper/sessionCache";
 import Cookies from "js-cookie";
 
 /* ---------- UI ---------- */
@@ -133,6 +133,13 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
     /* ---------- Fetch All Customers on Mount ---------- */
     useEffect(() => {
         const fetchAllCustomers = async () => {
+            const cached = getCachedList("customers_namesOnly");
+            if (cached) {
+                setAllCustomers(cached);
+                setCustomerDetails(cached);
+                return;
+            }
+
             setSearchCustomerLoading(true);
             try {
                 const token = Cookies.get("CBO-Token");
@@ -142,6 +149,7 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
                     },
                 });
                 const customers = res?.data?.customers || res?.data?.data || [];
+                setCachedList("customers_namesOnly", customers);
                 setAllCustomers(customers);
                 setCustomerDetails(customers);
             } catch (err) {

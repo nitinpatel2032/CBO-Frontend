@@ -18,6 +18,7 @@ import Pagination from "../../../components/common/Pagination";
 
 /* ---------- Server ---------- */
 import { BACKEND_URL } from "../../../helper/BaseUrl";
+import { getCachedList, setCachedList } from "../../../helper/sessionCache";
 
 /* ---------- Icons ---------- */
 import { FiEdit, FiEye, FiDownload, FiPlus } from "react-icons/fi";
@@ -95,7 +96,8 @@ interface Sell {
     customerInfo: CustomerInfo;
     deliveryInfo?: DeliveryInfo;
     warehouseId: WarehouseInfo;
-    items: SellItem[];
+    items?: SellItem[];
+    itemCount?: number;
     netAmount: number;
     paymentMode?: string;
     paymentTerms?: string;
@@ -238,9 +240,30 @@ const SellHistory = () => {
     };
 
     /* ---------- Handle Download ---------- */
-    const handleDownload = (sell: Sell) => {
-        setSellForPDF(sell);
-        setShowPDFModal(true);
+    const handleDownload = async (sell: Sell) => {
+        const cacheKey = `sell_detail_${sell._id}`;
+        let fullSell = getCachedList(cacheKey);
+        if (!fullSell) {
+            try {
+                setLoading(true);
+                const res = await axios.get(`${BACKEND_URL}/sells/${sell._id}`, {
+                    headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
+                });
+                if (res.data.success) {
+                    fullSell = res.data.data;
+                    setCachedList(cacheKey, fullSell);
+                }
+            } catch (err) {
+                Swal.fire("Error", "Failed to fetch sale details", "error");
+                return;
+            } finally {
+                setLoading(false);
+            }
+        }
+        if (fullSell) {
+            setSellForPDF(fullSell);
+            setShowPDFModal(true);
+        }
     };
 
     const confirmDownload = async (extraData: PDFExtraData) => {
@@ -294,7 +317,7 @@ const SellHistory = () => {
                 transportation: extraData.transportation,
                 note: extraData.note,
                 selectedBanks: extraData.selectedBanks,
-                items: sellForPDF.items.map((item: any) => ({
+                items: (sellForPDF.items || []).map((item: any) => ({
                     name: item.productId?.brandName || item.name || "Item",
                     category: item.productId?.category || item.category || "",
                     packSize: item.productId?.packSize || item.packSize || "",
@@ -341,9 +364,30 @@ const SellHistory = () => {
     };
 
     /* ---------- Handle View ---------- */
-    const handleView = (sell: Sell) => {
-        setSelectedSell(sell);
-        setShowViewModal(true);
+    const handleView = async (sell: Sell) => {
+        const cacheKey = `sell_detail_${sell._id}`;
+        const cachedData = getCachedList(cacheKey);
+        if (cachedData) {
+            setSelectedSell(cachedData);
+            setShowViewModal(true);
+            return;
+        }
+
+        try {
+            setLoading(true);
+            const res = await axios.get(`${BACKEND_URL}/sells/${sell._id}`, {
+                headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
+            });
+            if (res.data.success) {
+                setCachedList(cacheKey, res.data.data);
+                setSelectedSell(res.data.data);
+                setShowViewModal(true);
+            }
+        } catch (err) {
+            Swal.fire("Error", "Failed to fetch sale details", "error");
+        } finally {
+            setLoading(false);
+        }
     };
 
     /* ---------- Format Date ---------- */
@@ -537,8 +581,8 @@ const SellHistory = () => {
                                                 </TableCell>
                                                 <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 whitespace-nowrap">
                                                     <span className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 px-2 py-1 rounded-full text-xs font-medium">
-                                                        {sell.items?.length || 0} item
-                                                        {(sell.items?.length || 0) > 1 ? "s" : ""}
+                                                        {sell.itemCount ?? sell.items?.length ?? 0} item
+                                                        {(sell.itemCount ?? sell.items?.length ?? 0) === 1 ? "" : "s"}
                                                     </span>
                                                 </TableCell>
                                                 <TableCell className="px-4 py-2 text-xs font-semibold text-gray-900 dark:text-gray-100 border-b dark:border-gray-700 whitespace-nowrap">

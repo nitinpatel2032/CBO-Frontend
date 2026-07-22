@@ -11,6 +11,7 @@ import { usePermission } from "../../context/PermissionContext";
 import { sampleCustomer } from "../../data/sampleData"; // DEV ONLY
 
 import Cookies from "js-cookie";
+import { invalidateListCache } from "../../helper/sessionCache";
 
 interface Customer {
     _id: string;
@@ -135,6 +136,7 @@ export default function CustomerList() {
             } else {
                 await create(payload);
             }
+            invalidateListCache("customers");
             handleCloseForm();
         } catch (error) {
             // Error handled by useCrud hook

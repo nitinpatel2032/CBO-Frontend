@@ -8,7 +8,7 @@ import React, {
 } from "react";
 import axios from "axios";
 import { BACKEND_URL } from "../../helper/BaseUrl";
-import { getCachedWarehouse, setCachedWarehouse } from "../../helper/sessionCache";
+import { getCachedWarehouse, setCachedWarehouse, getCachedList, setCachedList } from "../../helper/sessionCache";
 import Cookies from "js-cookie";
 
 /* ---------- Components ---------- */
@@ -131,7 +131,7 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
         if (!isSuperAdmin && assignedWhId) {
           let fullWh = getCachedWarehouse(assignedWhId);
           if (!fullWh) {
-            const res = await axios.get(`${BACKEND_URL}/warehouses/${assignedWhId}`, {
+            const res = await axios.get(`${BACKEND_URL}/warehouses/${assignedWhId}?excludeBank=true`, {
               headers: { Authorization: `Bearer ${token}` },
             });
             fullWh = res.data.data || res.data;
@@ -167,10 +167,14 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
         }
 
         // SUPERADMIN: Fetch lightweight names list for dropdown
-        const res = await axios.get(`${BACKEND_URL}/warehouses?namesOnly=true`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const whList = res.data.data || res.data || [];
+        let whList = getCachedList("warehouses_namesOnly");
+        if (!whList) {
+          const res = await axios.get(`${BACKEND_URL}/warehouses?namesOnly=true`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          whList = res.data.data || res.data || [];
+          setCachedList("warehouses_namesOnly", whList);
+        }
         setWarehouses(whList);
 
         if (!initialData || !initialData.name) {
@@ -178,7 +182,7 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
           if (targetId) {
             let fullWh = getCachedWarehouse(targetId);
             if (!fullWh) {
-              const fullRes = await axios.get(`${BACKEND_URL}/warehouses/${targetId}`, {
+              const fullRes = await axios.get(`${BACKEND_URL}/warehouses/${targetId}?excludeBank=true`, {
                 headers: { Authorization: `Bearer ${token}` },
               });
               fullWh = fullRes.data.data || fullRes.data;
@@ -412,7 +416,7 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
 
     try {
       const token = Cookies.get("CBO-Token");
-      const res = await axios.get(`${BACKEND_URL}/warehouses/${warehouseId}`, {
+      const res = await axios.get(`${BACKEND_URL}/warehouses/${warehouseId}?excludeBank=true`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 

@@ -25,7 +25,7 @@ import { AiFillSafetyCertificate } from "react-icons/ai";
 /* ---------- Server ---------- */
 import axios from "axios";
 import { BACKEND_URL } from "../../helper/BaseUrl";
-import { getCachedSupplier, setCachedSupplier } from "../../helper/sessionCache";
+import { getCachedSupplier, setCachedSupplier, getCachedList, setCachedList } from "../../helper/sessionCache";
 
 /* ---------- UI ---------- */
 import Spinner from "../ui/Spinner/Spinner";
@@ -135,6 +135,14 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
   /* ---------- Fetch All Suppliers on Mount ---------- */
   useEffect(() => {
     const fetchAllSuppliers = async () => {
+      const cached = getCachedList("suppliers_namesOnly");
+      if (cached) {
+        setAllSuppliers(cached);
+        setSupplierDetails(cached);
+        setSupplierDetailsError("");
+        return;
+      }
+
       setSearchSupplierLoading(true);
       const token = Cookies.get("CBO-Token");
 
@@ -149,6 +157,7 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
           name: s.name || "",
         }));
 
+        setCachedList("suppliers_namesOnly", mappedSuppliers);
         setAllSuppliers(mappedSuppliers);
         setSupplierDetails(mappedSuppliers); // Show all by default
         setSupplierDetailsError("");

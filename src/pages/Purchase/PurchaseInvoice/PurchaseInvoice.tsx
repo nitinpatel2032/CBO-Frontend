@@ -18,6 +18,7 @@ import Cookies from "js-cookie";
 
 /* ---------- Alert ---------- */
 import Swal from "sweetalert2";
+import { invalidateListCache } from "../../../helper/sessionCache";
 
 /* ---------- Interfaces ---------- */
 import { PurchasePayload } from "../../../types/purchase";
@@ -183,39 +184,29 @@ const PurchaseInvoice = () => {
             supplierId: supplier?._id || "",
             warehouseId: warehouse?._id || "",
             supplierInfo: {
-              _id: supplier?._id,
-              name: supplier?.name || "",
-              contactPerson: supplier?.contactPersons?.[0]?.name || "",
-              email: supplier?.contactPersons?.[0]?.email || "",
-              phone: supplier?.contactPersons?.[0]?.phone || "",
-              address: supplier?.address || "",
-              pincode: supplier?.pincode || "",
-              gstin: supplier?.gstin || "",
-              dlNo: supplier?.drugLicenseNo || "",
-              cin: supplier?.cin || "",
+              _id: supplier?._id || purchaseData.supplierId?._id,
+              name: purchaseData.supplierInfo?.name || supplier?.name || "",
+              contactPerson: purchaseData.supplierInfo?.contactPerson || "",
+              email: purchaseData.supplierInfo?.email || "",
+              phone: purchaseData.supplierInfo?.phone || "",
+              address: purchaseData.supplierInfo?.address || "",
+              pincode: purchaseData.supplierInfo?.pincode || "",
+              gstin: purchaseData.supplierInfo?.gstin || "",
+              dlNo: purchaseData.supplierInfo?.dlNo || "",
+              cin: purchaseData.supplierInfo?.cin || "",
             },
             deliveryInfo: {
-              _id: warehouse?._id || "",
+              _id: warehouse?._id || purchaseData.warehouseId?._id || "",
               name: purchaseData.deliveryInfo?.name || warehouse?.name || "",
-              address:
-                purchaseData.deliveryInfo?.address || warehouse?.address || "",
-              pincode:
-                purchaseData.deliveryInfo?.pincode || warehouse?.pincode || "",
+              address: purchaseData.deliveryInfo?.address || "",
+              pincode: purchaseData.deliveryInfo?.pincode || "",
               contactPerson: purchaseData.deliveryInfo?.contactPerson || "",
               email: purchaseData.deliveryInfo?.email || "",
               phone: purchaseData.deliveryInfo?.phone || "",
-              gstin: purchaseData.deliveryInfo?.gstin || warehouse?.gstin || "",
-              dlNo1:
-                purchaseData.deliveryInfo?.dlNo1 ||
-                purchaseData.deliveryInfo?.dlNoF ||
-                warehouse?.dlNo1 ||
-                "",
-              dlNo2:
-                purchaseData.deliveryInfo?.dlNo2 ||
-                purchaseData.deliveryInfo?.dlNoS ||
-                warehouse?.dlNo2 ||
-                "",
-              cin: purchaseData.deliveryInfo?.cin || warehouse?.cin || "",
+              gstin: purchaseData.deliveryInfo?.gstin || "",
+              dlNo1: purchaseData.deliveryInfo?.dlNo1 || "",
+              dlNo2: purchaseData.deliveryInfo?.dlNo2 || "",
+              cin: purchaseData.deliveryInfo?.cin || "",
             },
             items: [],
             subtotal: purchaseData.grossAmount || 0, // Backend gross = subtotal
@@ -671,6 +662,7 @@ const PurchaseInvoice = () => {
                 "success",
               );
             }
+            invalidateListCache("pending_pos");
             setTimeout(() => navigate("/purchase-entry"), 1000);
           } else {
             // Create or Edit Purchase Order (Without Batch Details)
@@ -721,6 +713,7 @@ const PurchaseInvoice = () => {
               });
               Swal.fire("Success", "Purchase created successfully!", "success");
             }
+            invalidateListCache("pending_pos");
             setTimeout(() => navigate("/purchase-history"), 1000);
           }
         } catch (error: any) {

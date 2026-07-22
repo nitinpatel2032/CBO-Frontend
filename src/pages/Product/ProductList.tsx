@@ -12,6 +12,7 @@ import { sampleProduct } from "../../data/sampleData"; // DEV ONLY
 import Cookies from "js-cookie";
 import axios from "axios";
 import { BACKEND_URL } from "../../helper/BaseUrl";
+import { getCachedList, setCachedList, invalidateListCache } from "../../helper/sessionCache";
 
 // Composition is now a single string field
 
@@ -48,11 +49,19 @@ export default function ProductList() {
 
     useEffect(() => {
         const fetchWarehouses = async () => {
+             const cached = getCachedList("warehouses_active");
+             if (cached) {
+                 setWarehouses(cached);
+                 return;
+             }
+
              try {
                  const res = await axios.get(`${BACKEND_URL}/warehouses?active=true`, {
                      headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` }
                  });
-                 setWarehouses(res.data.data);
+                 const whs = res.data.data;
+                 setCachedList("warehouses_active", whs);
+                 setWarehouses(whs);
              } catch (error) { console.error(error); }
          };
          fetchWarehouses();
@@ -120,6 +129,7 @@ export default function ProductList() {
             } else {
                 await create(formData);
             }
+            invalidateListCache("products");
             handleCloseForm();
         } catch (error) {
             // Error handled by useCrud hook

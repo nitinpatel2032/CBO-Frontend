@@ -12,6 +12,7 @@ import Input from "../form/input/InputField";
 
 /* ---------- Storage ---------- */
 import Cookies from "js-cookie";
+import { getCachedList, setCachedList } from "../../helper/sessionCache";
 
 /* ---------- Icons ---------- */
 import { IoMdAdd, IoMdRemove, IoMdSad } from "react-icons/io";
@@ -274,52 +275,59 @@ const SellMedicine = forwardRef(
       onUpdate({ medicine: medicines, checkout });
     }, [medicines, checkout]);
 
-    /* ---------- Debounced Search ---------- */
-    /* ---------- Fetch All Products on Mount (and when warehouse changes) ---------- */
-    useEffect(() => {
-      const fetchAllProducts = async () => {
-        if (!warehouseId) {
-          setAllProducts([]);
-          setMedicineDetails([]);
-          setMedicineDetailsError(
-            "Please select a warehouse to search products",
-          );
-          return;
-        }
+    /* ---------- Lazy On-Demand Product Search (Only on focus/click/type) ---------- */
+    const ensureProductsLoaded = async () => {
+      if (allProducts.length > 0 || searchMedicineLoading) return;
+      if (!warehouseId) {
+        setAllProducts([]);
+        setMedicineDetails([]);
+        setMedicineDetailsError(
+          "Please select a warehouse to search products",
+        );
+        return;
+      }
 
-        setSearchMedicineLoading(true);
-        try {
-          const res = await axios.get(
-            `${BACKEND_URL}/sells/search-products?query=&warehouseId=${warehouseId}`,
-            {
-              headers: {
-                Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-              },
+      const cacheKey = `products_search_${warehouseId}`;
+      const cached = getCachedList(cacheKey);
+      if (cached) {
+        setAllProducts(cached);
+        setMedicineDetails(cached);
+        setMedicineDetailsError(cached.length === 0 ? "No matching products found" : "");
+        return;
+      }
+
+      setSearchMedicineLoading(true);
+      try {
+        const res = await axios.get(
+          `${BACKEND_URL}/sells/search-products?query=&warehouseId=${warehouseId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
             },
-          );
+          },
+        );
 
-          const rawProducts = res.data.data || [];
-          const products = rawProducts.map((item: any) => ({
-            ...item,
-            name: item.brandName,
-            genericName: item.composition || "",
-            gstRate: item.gstPercent,
-            composition: item.composition || "",
-            specification: item.specification,
-            medicineCode: item.hsnCode,
-          }));
-          setAllProducts(products);
-          setMedicineDetails(products); // Show all by default
-          setMedicineDetailsError("");
-        } catch (err: any) {
-          setAllProducts([]);
-          setMedicineDetails([]);
-        } finally {
-          setSearchMedicineLoading(false);
-        }
-      };
-      fetchAllProducts();
-    }, [warehouseId]);
+        const rawProducts = res.data.data || [];
+        const products = rawProducts.map((item: any) => ({
+          ...item,
+          name: item.brandName,
+          genericName: item.composition || "",
+          gstRate: item.gstPercent,
+          composition: item.composition || "",
+          specification: item.specification,
+          medicineCode: item.hsnCode,
+        }));
+        setCachedList(cacheKey, products);
+        setAllProducts(products);
+        setMedicineDetails(products);
+        setMedicineDetailsError(products.length === 0 ? "No matching products found" : "");
+      } catch (err: any) {
+        setAllProducts([]);
+        setMedicineDetails([]);
+      } finally {
+        setSearchMedicineLoading(false);
+      }
+    };
 
     /* ---------- Filter Products Locally ---------- */
     useEffect(() => {
@@ -385,8 +393,8 @@ const SellMedicine = forwardRef(
         expiryDate: targetBatch?.expiryDate
           ? formatExpiryDate(targetBatch.expiryDate)
           : "",
-        hsn: targetBatch?.hsnCode || med.medicineCode || "",
-        itemCode: targetBatch?.itemCode || "",
+        hsn: targetBatch?.hsnCode || (med as any).hsnCode || (med as any).hsn || med.medicineCode || "",
+        itemCode: targetBatch?.itemCode || (med as any).itemCode || "",
         quantity: 1,
         mrp: targetBatch?.mrp || med.mrp || 0,
         purchasePrice:
@@ -783,8 +791,16 @@ const SellMedicine = forwardRef(
                     onChange={(e) => {
                       setSearchMedicine(e.target.value);
                       setShowProductDropdown(true);
+                      ensureProductsLoaded();
                     }}
-                    onFocus={() => setShowProductDropdown(true)}
+                    onFocus={() => {
+                      setShowProductDropdown(true);
+                      ensureProductsLoaded();
+                    }}
+                    onClick={() => {
+                      setShowProductDropdown(true);
+                      ensureProductsLoaded();
+                    }}
                   />
                   {/* Search Loading */}
                   <div className="w-4 h-4">
@@ -1266,8 +1282,8 @@ const SellMedicine = forwardRef(
                         ₹{" "}
                         {Number(
                           (
-                            Number(med.quantity) * Number(med.totalPrice)
-                          ).toFixed(2) ?? 0,
+                            Number(med.totalPrice || 0)
+                          ).toFixed(2),
                         ).toLocaleString("en-IN")}
                       </span>
                     </div>

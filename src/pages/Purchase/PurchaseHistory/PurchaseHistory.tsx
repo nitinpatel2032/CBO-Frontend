@@ -18,6 +18,7 @@ import Pagination from "../../../components/common/Pagination";
 
 /* ---------- Server ---------- */
 import { BACKEND_URL } from "../../../helper/BaseUrl";
+import { getCachedList, setCachedList } from "../../../helper/sessionCache";
 
 /* ---------- Reusable Components ---------- */
 import PurchaseModal, {
@@ -261,12 +262,21 @@ const PurchaseHistory = () => {
   /* ---------- Handle View ---------- */
 
   const handleView = async (purchase: Purchase) => {
+    const cacheKey = `purchase_detail_${purchase._id}`;
+    const cachedData = getCachedList(cacheKey);
+    if (cachedData) {
+      setSelectedPurchase(cachedData);
+      setShowViewModal(true);
+      return;
+    }
+
     try {
       setLoading(true);
       const res = await axios.get(`${BACKEND_URL}/purchases/${purchase._id}`, {
         headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
       });
       if (res.data.success) {
+        setCachedList(cacheKey, res.data.data);
         setSelectedPurchase(res.data.data);
         setShowViewModal(true);
       }

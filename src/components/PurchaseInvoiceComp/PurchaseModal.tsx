@@ -52,6 +52,17 @@ export interface PurchaseModalType {
   invoiceNo: string;
   invoiceDate: string;
   type?: string;
+  supplierInfo?: {
+    name?: string;
+    contactPerson?: string;
+    email?: string;
+    phone?: string;
+    address?: string;
+    pincode?: string;
+    gstin?: string;
+    dlNo?: string;
+    cin?: string;
+  };
   deliveryInfo?: {
     address: string;
     name: string;
@@ -270,7 +281,7 @@ const PurchaseModal: React.FC<Props> = ({
               Supplier Name
             </label>
             <p className="text-sm font-bold text-gray-900 dark:text-white">
-              {purchase.supplierId?.name}
+              {purchase.supplierInfo?.name || purchase.supplierId?.name || "N/A"}
             </p>
           </div>
 
@@ -279,25 +290,25 @@ const PurchaseModal: React.FC<Props> = ({
               Contact Person
             </label>
             <p className="text-sm font-medium text-gray-900 dark:text-white">
-              {purchase.supplierId?.contactPersons?.[0]?.name || "N/A"}
+              {purchase.supplierInfo?.contactPerson || purchase.supplierId?.contactPersons?.[0]?.name || "N/A"}
             </p>
             <div className="flex flex-col gap-0.5 mt-1">
-              {purchase.supplierId?.contactPersons?.[0]?.phone && (
+              {(purchase.supplierInfo?.phone || purchase.supplierId?.contactPersons?.[0]?.phone) && (
                 <a
-                  href={`tel:${purchase.supplierId?.contactPersons?.[0]?.phone}`}
+                  href={`tel:${purchase.supplierInfo?.phone || purchase.supplierId?.contactPersons?.[0]?.phone}`}
                   className="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
                 >
                   <span className="opacity-75">Phone:</span>{" "}
-                  {purchase.supplierId?.contactPersons?.[0]?.phone}
+                  {purchase.supplierInfo?.phone || purchase.supplierId?.contactPersons?.[0]?.phone}
                 </a>
               )}
-              {purchase.supplierId?.contactPersons?.[0]?.email && (
+              {(purchase.supplierInfo?.email || purchase.supplierId?.contactPersons?.[0]?.email) && (
                 <a
-                  href={`mailto:${purchase.supplierId?.contactPersons?.[0]?.email}`}
+                  href={`mailto:${purchase.supplierInfo?.email || purchase.supplierId?.contactPersons?.[0]?.email}`}
                   className="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
                 >
                   <span className="opacity-75">Email:</span>{" "}
-                  {purchase.supplierId?.contactPersons?.[0]?.email}
+                  {purchase.supplierInfo?.email || purchase.supplierId?.contactPersons?.[0]?.email}
                 </a>
               )}
             </div>
@@ -311,13 +322,13 @@ const PurchaseModal: React.FC<Props> = ({
               <div>
                 <span className="text-xs text-gray-500 mr-2">GSTIN:</span>
                 <span className="text-sm font-medium font-mono text-gray-900 dark:text-white">
-                  {purchase.supplierId?.gstin || "N/A"}
+                  {purchase.supplierInfo?.gstin || purchase.supplierId?.gstin || "N/A"}
                 </span>
               </div>
               <div>
                 <span className="text-xs text-gray-500 mr-2">DL No:</span>
                 <span className="text-sm font-medium font-mono text-gray-900 dark:text-white">
-                  {purchase.supplierId?.drugLicenseNo || "N/A"}
+                  {purchase.supplierInfo?.dlNo || purchase.supplierId?.drugLicenseNo || "N/A"}
                 </span>
               </div>
             </div>
@@ -328,7 +339,8 @@ const PurchaseModal: React.FC<Props> = ({
               Address
             </label>
             <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">
-              {purchase.supplierId?.address || "N/A"}
+              {purchase.supplierInfo?.address || purchase.supplierId?.address || "N/A"}
+              {purchase.supplierInfo?.pincode ? ` - ${purchase.supplierInfo.pincode}` : ""}
             </p>
           </div>
         </div>
@@ -485,6 +497,9 @@ const PurchaseModal: React.FC<Props> = ({
                   Item Code
                 </th>
                 <th className="px-3 py-2 text-center text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">
+                  HSN
+                </th>
+                <th className="px-3 py-2 text-center text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">
                   Dates
                 </th>
                 <th className="px-3 py-2 text-center text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">
@@ -541,7 +556,10 @@ const PurchaseModal: React.FC<Props> = ({
                       </div>
                     </td>
                     <td className="px-3 py-2 text-xs text-center text-gray-600 dark:text-gray-300">
-                      {item.itemCode || "-"}
+                      {(item as any).itemCode || ((item as any).batchId as any)?.itemCode || "-"}
+                    </td>
+                    <td className="px-3 py-2 text-xs text-center text-gray-600 dark:text-gray-300">
+                      {(item as any).hsnCode || (item as any).hsn || ((item as any).productId as any)?.hsnCode || ((item as any).batchId as any)?.hsnCode || "-"}
                     </td>
                     <td className="px-3 py-2 text-xs text-center text-gray-600 dark:text-gray-300">
                       {item.manufacturingDate && (

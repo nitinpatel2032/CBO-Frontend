@@ -10,6 +10,7 @@ import { usePermission } from "../../context/PermissionContext";
 import { useToastContext } from "../../context/ToastContext/ToastContext";
 import axios from "axios";
 import { BACKEND_URL } from "../../helper/BaseUrl";
+import { getCachedList, setCachedList } from "../../helper/sessionCache";
 import Cookies from "js-cookie";
 
 interface Warehouse {
@@ -102,18 +103,32 @@ export default function UserList() {
     }, [hasPermission]);
 
     const fetchWarehouses = async () => {
+        const cached = getCachedList("warehouses_minimal");
+        if (cached) {
+            setWarehouses(cached);
+            return;
+        }
+
         try {
             const token = Cookies.get("CBO-Token");
             const res = await axios.get(`${BACKEND_URL}/warehouses?minimal=true`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
-            setWarehouses(res.data.data || res.data || []);
+            const whs = res.data.data || res.data || [];
+            setCachedList("warehouses_minimal", whs);
+            setWarehouses(whs);
         } catch (error) {
             console.error("Failed to fetch warehouses", error);
         }
     };
 
     const fetchRoles = async () => {
+        const cached = getCachedList("roles_list");
+        if (cached) {
+            setAvailableRoles(cached);
+            return;
+        }
+
         try {
             const token = Cookies.get("CBO-Token");
             const res = await axios.get(`${BACKEND_URL}/roles`, {
@@ -125,6 +140,7 @@ export default function UserList() {
                 value: role.name,
                 label: role.name.replace(/_/g, " ")
             }));
+            setCachedList("roles_list", roleOptions);
             setAvailableRoles(roleOptions);
         } catch (error) {
             console.error("Failed to fetch roles", error);

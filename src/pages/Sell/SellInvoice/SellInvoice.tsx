@@ -14,6 +14,7 @@ import axios from "axios";
 
 /* ---------- Storage ---------- */
 import Cookies from "js-cookie";
+import { setCachedWarehouse, invalidateListCache } from "../../../helper/sessionCache";
 
 /* ---------- Alert ---------- */
 import Swal from "sweetalert2";
@@ -142,6 +143,11 @@ const SellInvoice = () => {
     null,
   );
 
+  /* ---------- Clear Product Search Cache on Mount ---------- */
+  useEffect(() => {
+    invalidateListCache("products_search");
+  }, []);
+
   /* ---------- Fetch Sell Data for Edit Mode ---------- */
   useEffect(() => {
     if (editMode && sellId) {
@@ -154,6 +160,9 @@ const SellInvoice = () => {
         })
         .then((res) => {
           const sellData = res.data.data || res.data;
+          if (sellData.warehouseId && typeof sellData.warehouseId === "object") {
+            setCachedWarehouse(sellData.warehouseId._id, sellData.warehouseId);
+          }
           const data = {
             sellOrderNumber:
               sellData.invoiceNo || sellData.sellOrderNumber || "",
@@ -433,6 +442,8 @@ const SellInvoice = () => {
             },
           })
             .then(async (res) => {
+              invalidateListCache("products_search");
+              invalidateListCache("sell_detail");
               Swal.fire({
                 text:
                   res?.data?.message ||

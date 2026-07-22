@@ -1634,6 +1634,13 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(
                           <GoInfo /> {medicineErrors[index]?.quantity}
                         </p>
                       )}
+
+                      {/* Calculated Outer Cases Indicator */}
+                      {Number(med.caseLot) > 1 && Number(med.quantity) > 0 && (
+                        <p className="text-xs font-medium text-blue-600 dark:text-blue-400 mt-1 text-right">
+                          📦 {(Number(med.quantity) / Number(med.caseLot)).toFixed(1).replace(/\.0$/, "")} Cases ({med.quantity} Units @ {med.caseLot}/case)
+                        </p>
+                      )}
                     </div>
 
                     {/* GST Breakdown - View Only */}
@@ -1706,8 +1713,8 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(
                         ₹{" "}
                         {Number(
                           (
-                            Number(med.quantity) * Number(med.totalPrice)
-                          ).toFixed(2) ?? 0,
+                            Number(med.quantity || 0) * Number(med.totalPrice || 0)
+                          ).toFixed(2),
                         ).toLocaleString("en-IN")}
                       </span>
                     </div>

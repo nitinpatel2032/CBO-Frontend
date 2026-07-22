@@ -9,6 +9,7 @@ import Toast from "../../components/common/Toast";
 import { useCrud } from "../../hooks/useCrud";
 import { sampleSupplier } from "../../data/sampleData"; // DEV ONLY
 import { usePermission } from "../../context/PermissionContext";
+import { invalidateListCache } from "../../helper/sessionCache";
 
 interface ContactPerson {
     name: string;
@@ -93,6 +94,7 @@ export default function SupplierList() {
             } else {
                 await create(formData);
             }
+            invalidateListCache("suppliers");
             handleCloseForm();
         } catch (error) {
             // Error handled by useCrud hook
@@ -128,6 +130,7 @@ export default function SupplierList() {
             type: "danger",
             onConfirm: async () => {
                 await remove(supplier._id);
+                invalidateListCache("suppliers");
             }
         });
     };
@@ -141,6 +144,7 @@ export default function SupplierList() {
             type: "warning",
             onConfirm: async () => {
                 await update(supplier._id, { isActive: !supplier.isActive });
+                invalidateListCache("suppliers");
             }
         });
     };
