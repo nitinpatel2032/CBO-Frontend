@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from "react";
+﻿import { useRef, useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 /* ---------- Components ---------- */
@@ -10,10 +10,9 @@ import SellMedicineData from "../../../components/SellInvoiceComp/SellMedicineDa
 
 /* ---------- Server ---------- */
 import { BACKEND_URL } from "../../../helper/BaseUrl";
-import axios from "axios";
+import axiosInstance from '../../../helper/axiosInstance';
 
 /* ---------- Storage ---------- */
-import Cookies from "js-cookie";
 import { setCachedWarehouse, invalidateListCache } from "../../../helper/sessionCache";
 
 /* ---------- Alert ---------- */
@@ -152,12 +151,8 @@ const SellInvoice = () => {
   useEffect(() => {
     if (editMode && sellId) {
       setFetchingData(true);
-      axios
-        .get(`${BACKEND_URL}/sells/${sellId}`, {
-          headers: {
-            Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-          },
-        })
+      axiosInstance
+        .get(`${BACKEND_URL}/sells/${sellId}`)
         .then((res) => {
           const sellData = res.data.data || res.data;
           if (sellData.warehouseId && typeof sellData.warehouseId === "object") {
@@ -250,10 +245,10 @@ const SellInvoice = () => {
 
     try {
       const dateParam = formattedDate ? `&date=${formattedDate}` : "";
-      const res = await axios.get(
+      const res = await axiosInstance.get(
         `${BACKEND_URL}/sells/next-sell-number?scenario=${payload.scenario}${dateParam}`,
         {
-          headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
+          
         },
       );
       if (res.data.success) {
@@ -300,11 +295,7 @@ const SellInvoice = () => {
           if (!finalCustomerId && payload.customerInfo.name) {
             try {
               // First, double check if customer exists by name and (GSTIN or PAN)
-              const checkRes = await axios.get(`${BACKEND_URL}/customers`, {
-                headers: {
-                  Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-                },
-              });
+              const checkRes = await axiosInstance.get(`${BACKEND_URL}/customers`);
               const allCustomers =
                 checkRes.data.data || checkRes.data.customers || [];
 
@@ -332,7 +323,7 @@ const SellInvoice = () => {
                 });
 
                 if (confirmCreate.isConfirmed) {
-                  const createRes = await axios.post(
+                  const createRes = await axiosInstance.post(
                     `${BACKEND_URL}/customers`,
                     {
                       name: payload.customerInfo.name,
@@ -350,13 +341,7 @@ const SellInvoice = () => {
                       ],
                       warehouseId: payload.warehouseId,
                       isActive: true,
-                    },
-                    {
-                      headers: {
-                        Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-                      },
-                    },
-                  );
+                    });
                   if (createRes.data.success) {
                     finalCustomerId = createRes.data.data?._id;
                     Swal.fire(
@@ -434,13 +419,9 @@ const SellInvoice = () => {
             ? `${BACKEND_URL}/sells/${sellId}`
             : `${BACKEND_URL}/sells`;
 
-          const apiMethod = editMode ? axios.put : axios.post;
+          const apiMethod = editMode ? axiosInstance.put.bind(axiosInstance) : axiosInstance.post.bind(axiosInstance);
 
-          apiMethod(apiUrl, backendPayload, {
-            headers: {
-              Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-            },
-          })
+          apiMethod(apiUrl, backendPayload)
             .then(async (res) => {
               invalidateListCache("products_search");
               invalidateListCache("sell_detail");

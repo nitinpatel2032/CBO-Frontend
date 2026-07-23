@@ -208,7 +208,7 @@ export default function SupplierList() {
         {
             key: "contactPersons",
             header: "Contact",
-            render: (s: Supplier) => s.contactPersons[0]?.name || "-"
+            render: (s: Supplier) => s.contactPersons?.[0]?.name || "-"
         },
         {
             key: "isActive",

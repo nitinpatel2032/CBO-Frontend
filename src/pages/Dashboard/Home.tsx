@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import PageMeta from "../../components/common/PageMeta";
-import axios from "axios";
-import Cookies from "js-cookie";
+import axiosInstance from '../../helper/axiosInstance';
 import { IoMdPartlySunny } from "react-icons/io";
 import { BsFillSunsetFill } from "react-icons/bs";
 import { FaMoon } from "react-icons/fa";
@@ -99,20 +99,28 @@ export default function Home() {
     setIconData(icon);
   }, []);
 
+  const [selectedPeriod, setSelectedPeriod] = useState<string>("this_month");
+  const [startDate, setStartDate] = useState<string>("");
+  const [endDate, setEndDate] = useState<string>("");
+
   useEffect(() => {
     fetchDashboardData();
-  }, []);
+  }, [selectedPeriod]);
 
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
-      const token = Cookies.get("CBO-Token");
-      const config = { headers: { Authorization: `Bearer ${token}` } };
+
+      const params: any = { period: selectedPeriod };
+      if (selectedPeriod === "custom" && startDate && endDate) {
+        params.startDate = startDate;
+        params.endDate = endDate;
+      }
 
       const [statsRes, chartRes, topMedRes] = await Promise.all([
-        axios.get(`${BACKEND_URL}/dashboard/stats`, config),
-        axios.get(`${BACKEND_URL}/dashboard/sales-chart`, config),
-        axios.get(`${BACKEND_URL}/dashboard/top-selling?limit=5`, config),
+        axiosInstance.get(`${BACKEND_URL}/dashboard/stats`, { params }),
+        axiosInstance.get(`${BACKEND_URL}/dashboard/sales-chart`),
+        axiosInstance.get(`${BACKEND_URL}/dashboard/top-selling?limit=5`),
       ]);
 
       setStats(statsRes.data.data);
@@ -146,23 +154,24 @@ export default function Home() {
     color: string;
     subtext?: string;
   }) => (
-    <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md p-6 border border-slate-200 dark:border-slate-700 hover:shadow-lg transition-shadow">
-      <div className="flex items-center justify-between">
+    <div className="group bg-white dark:bg-slate-800/90 rounded-2xl shadow-xs hover:shadow-md p-5 border border-slate-200/80 dark:border-slate-700/80 transition-all duration-200 hover:-translate-y-0.5 backdrop-blur-xs relative overflow-hidden">
+      <div className="absolute top-0 left-0 w-1.5 h-full bg-blue-600 rounded-l-2xl group-hover:w-2 transition-all"></div>
+      <div className="flex items-center justify-between pl-2">
         <div className="flex-1">
-          <p className="text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
             {title}
           </p>
-          <p className="text-2xl font-bold text-slate-900 dark:text-white">
+          <p className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             {value}
           </p>
           {subtext && (
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
               {subtext}
             </p>
           )}
         </div>
         <div
-          className={`p-4 rounded-full ${color} bg-opacity-10 dark:bg-opacity-20`}
+          className={`p-3.5 rounded-xl ${color} bg-opacity-15 dark:bg-opacity-25 shadow-xs group-hover:scale-105 transition-transform`}
         >
           <div className={`${color.replace("bg-", "text-")}`}>{icon}</div>
         </div>
@@ -187,17 +196,88 @@ export default function Home() {
         description="Warehouse Management Dashboard"
       />
       <div className="space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <h1 className="text-slate-800 dark:text-slate-200 font-bold text-3xl flex items-center gap-x-2">
-            Good {greet} {iconData}, ADMIN
-          </h1>
-          <button
-            onClick={fetchDashboardData}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            Refresh Data
-          </button>
+        {/* Header & Date Filters */}
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
+          <div>
+            <h1 className="text-slate-800 dark:text-slate-200 font-bold text-2xl flex items-center gap-x-2">
+              Good {greet} {iconData}, ADMIN
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Real-time inventory & sales dashboard</p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { id: "today", label: "Today" },
+              { id: "this_week", label: "This Week" },
+              { id: "this_month", label: "This Month" },
+              { id: "this_year", label: "This Year" },
+              { id: "custom", label: "Custom Range" },
+            ].map((p) => (
+              <button
+                key={p.id}
+                onClick={() => setSelectedPeriod(p.id)}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition cursor-pointer ${
+                  selectedPeriod === p.id
+                    ? "bg-emerald-600 text-white shadow-xs"
+                    : "bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600"
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
+
+            {selectedPeriod === "custom" && (
+              <div className="flex items-center gap-1.5 ml-2">
+                <input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="px-2 py-1 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded text-slate-700 dark:text-slate-200"
+                />
+                <span className="text-xs text-slate-500">to</span>
+                <input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="px-2 py-1 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded text-slate-700 dark:text-slate-200"
+                />
+                <button
+                  onClick={fetchDashboardData}
+                  className="px-2.5 py-1 text-xs font-semibold bg-emerald-600 text-white rounded hover:bg-emerald-700 transition cursor-pointer"
+                >
+                  Apply
+                </button>
+              </div>
+            )}
+
+            <button
+              onClick={fetchDashboardData}
+              className="px-3 py-1.5 text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-md hover:bg-slate-200 dark:hover:bg-slate-600 transition cursor-pointer"
+            >
+              🔄 Refresh
+            </button>
+          </div>
+        </div>
+
+        {/* Quick Action Shortcuts */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {[
+            { label: "New Sales Invoice", path: "/sell-invoice", icon: "🛒", bg: "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300" },
+            { label: "New Purchase Order", path: "/purchase-invoice", icon: "📦", bg: "bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300" },
+            { label: "Product Catalog", path: "/products", icon: "💊", bg: "bg-purple-50 dark:bg-purple-950/30 border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300" },
+            { label: "Executive Reports", path: "/reports", icon: "📊", bg: "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300" },
+          ].map((act, i) => (
+            <Link
+              key={i}
+              to={act.path}
+              className={`flex items-center gap-3 p-3.5 rounded-xl border ${act.bg} shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 group cursor-pointer`}
+            >
+              <span className="text-xl p-2 rounded-lg bg-white dark:bg-slate-800 shadow-xs group-hover:scale-110 transition-transform">
+                {act.icon}
+              </span>
+              <span className="text-xs font-bold tracking-wide">{act.label}</span>
+            </Link>
+          ))}
         </div>
 
         {/* Stats Grid */}

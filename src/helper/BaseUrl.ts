@@ -1,4 +1,6 @@
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
-const FRONTEND_URL = import.meta.env.VITE_FRONTEND_URL;
+import { env } from "../config/env";
+
+const BACKEND_URL = env.BACKEND_URL;
+const FRONTEND_URL = window.location.origin;
 
 export { BACKEND_URL, FRONTEND_URL };

@@ -1,12 +1,11 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { FaEye, FaSearch } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import PageMeta from "../../components/common/PageMeta";
 import DataTable from "../../components/common/DataTable";
 import Toast from "../../components/common/Toast";
 import { BACKEND_URL } from "../../helper/BaseUrl";
-import axios from "axios";
-import Cookies from "js-cookie";
+import axiosInstance from '../../helper/axiosInstance';
 
 interface Party {
     _id: string;
@@ -40,10 +39,7 @@ export default function LedgerList() {
     const fetchParties = async () => {
         setLoading(true);
         try {
-            const token = Cookies.get("CBO-Token");
-            const response = await axios.get(`${BACKEND_URL}/ledger/parties`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const response = await axiosInstance.get(`${BACKEND_URL}/ledger/parties`, );
             if (response.data.success) {
                 setParties(response.data.data);
             }

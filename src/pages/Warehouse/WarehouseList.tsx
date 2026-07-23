@@ -1,3 +1,4 @@
+﻿import { STORAGE_KEYS } from "@/constants";
 import { useState, useEffect } from "react";
 import { FaPlus, FaFlask, FaTrash } from "react-icons/fa";
 import PageMeta from "../../components/common/PageMeta";
@@ -105,10 +106,10 @@ export default function WarehouseList() {
         fetchAll();
         
         // Get User Role & Assigned Warehouse
-        const role = Cookies.get("CBO-Role");
+        const role = Cookies.get(STORAGE_KEYS.ROLE);
         if (role) setCurrentUserRole(role);
 
-        const whCookie = Cookies.get("CBO-AssignedWarehouse");
+        const whCookie = Cookies.get(STORAGE_KEYS.ASSIGNED_WAREHOUSE);
         if (whCookie) {
             try {
                 // It might be stored as an object or string

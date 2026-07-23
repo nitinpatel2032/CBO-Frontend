@@ -17,6 +17,8 @@ interface DataTableProps<T> {
     onToggleStatus?: (item: T) => void;
     canDelete?: (item: T) => boolean;
     actions?: boolean;
+    enableExport?: boolean;
+    exportFileName?: string;
 }
 
 export default function DataTable<T extends { _id: string; isActive?: boolean }>({
@@ -27,8 +29,22 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
     onDelete,
     onToggleStatus,
     canDelete,
-    actions = true
+    actions = true,
+    enableExport = false,
+    exportFileName = "export"
 }: DataTableProps<T>) {
+    const handleExport = () => {
+        import("../../utils/exportCsv").then(({ exportToCsv }) => {
+            const csvCols = columns.map((col) => ({
+                header: col.header,
+                accessorKey: (row: T) => {
+                    const keyStr = String(col.key);
+                    return row[keyStr as keyof T] ?? "";
+                },
+            }));
+            exportToCsv(data, csvCols, exportFileName);
+        });
+    };
     if (loading) {
         return (
             <div className="flex items-center justify-center h-64 border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800">
@@ -46,32 +62,42 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
     }
 
     return (
-        <div className="w-full overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm bg-white dark:bg-gray-800">
+        <div className="w-full overflow-hidden rounded-xl border border-slate-200/90 dark:border-slate-700/80 shadow-xs bg-white dark:bg-slate-800/90 backdrop-blur-xs">
+            {enableExport && (
+                <div className="p-3 border-b border-slate-200 dark:border-slate-700 flex justify-end bg-slate-50/70 dark:bg-slate-800/60">
+                    <button
+                        onClick={handleExport}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg shadow-xs hover:bg-blue-50 dark:hover:bg-slate-600 transition cursor-pointer"
+                    >
+                        📥 Export to CSV / Excel
+                    </button>
+                </div>
+            )}
             {/* Desktop Table View - Hidden on mobile */}
             <div className="hidden md:block overflow-x-auto w-full">
-                <table className="w-full text-left text-sm text-gray-500 dark:text-gray-400 table-auto">
-                    <thead className="bg-gray-50 dark:bg-gray-700 text-xs uppercase text-gray-700 dark:text-gray-200">
+                <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300 table-auto">
+                    <thead className="bg-slate-100/80 dark:bg-slate-800/90 text-xs uppercase text-slate-600 dark:text-slate-300 font-bold tracking-wider">
                         <tr>
                             {columns.map((column, index) => (
                                 <th
                                     key={index}
-                                    className="px-2 md:px-3 lg:px-4 py-3 font-semibold whitespace-nowrap tracking-wider border-b border-gray-200 dark:border-gray-700"
+                                    className="px-3 lg:px-4 py-3.5 font-bold whitespace-nowrap tracking-wider border-b border-slate-200 dark:border-slate-700/80"
                                 >
                                     {column.header}
                                 </th>
                             ))}
                             {actions && (
-                                <th className="px-2 md:px-3 lg:px-4 py-3 font-semibold whitespace-nowrap tracking-wider border-b border-gray-200 dark:border-gray-700 text-right w-[120px]">
+                                <th className="px-3 lg:px-4 py-3.5 font-bold whitespace-nowrap tracking-wider border-b border-slate-200 dark:border-slate-700/80 text-right w-[120px]">
                                     Actions
                                 </th>
                             )}
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                    <tbody className="divide-y divide-slate-200/80 dark:divide-slate-700/70">
                         {data.map((item) => (
                             <tr
                                 key={item._id}
-                                className="bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors duration-150"
+                                className="bg-white dark:bg-slate-800/90 hover:bg-blue-50/40 dark:hover:bg-slate-700/40 transition-colors duration-150"
                             >
                                 {columns.map((column, colIndex) => (
                                     <td

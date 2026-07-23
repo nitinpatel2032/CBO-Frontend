@@ -5,17 +5,19 @@ import { Link, useNavigate } from "react-router";
 // Components
 import ThemeToggleButton from "../components/common/ThemeToggleButton";
 import UserDropdown from "../components/header/UserDropdown";
+import WarehouseSelector from "../components/common/WarehouseSelector";
 
 // SideBar Context
 import { useSidebar } from "../context/SidebarContext";
 import logo from "../components/auth/Assets/MANMED_LOGO_TS.png";
 
 // Axios
-import axios from "axios";
-import { BACKEND_URL } from "../helper/BaseUrl";
+import axiosInstance from '../helper/axiosInstance';
 
 // Cookies
 import Cookies from "js-cookie";
+
+import { STORAGE_KEYS, API_ENDPOINTS } from "../constants";
 
 const AppHeader: React.FC = () => {
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
@@ -23,8 +25,8 @@ const AppHeader: React.FC = () => {
   // User Data State
   const [userInfo, setUserInfo] = useState({
     name: "User",
-    email: "user@example.com",
-    role: "VIEWER"
+    email: "",
+    role: ""
   });
 
   const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
@@ -32,13 +34,10 @@ const AppHeader: React.FC = () => {
   // Fetch user info on mount
   useEffect(() => {
     const fetchUserInfo = async () => {
-      const userId = Cookies.get("CBO-UserID");
+      const userId = Cookies.get(STORAGE_KEYS.USER_ID);
       if (userId) {
         try {
-          const token = Cookies.get("CBO-Token");
-          const response = await axios.get(`${BACKEND_URL}/users/${userId}`, {
-            headers: { Authorization: `Bearer ${token}` }
-          });
+          const response = await axiosInstance.get(API_ENDPOINTS.AUTH.USER_BY_ID(userId));
           if (response.data && response.data.data) {
             const user = response.data.data;
             const roleName = typeof user.role === 'string' ? user.role : user.role?.name || 'VIEWER';
@@ -179,6 +178,7 @@ const AppHeader: React.FC = () => {
           className={`${isApplicationMenuOpen ? "flex" : "hidden"
             } items-center justify-between w-full gap-3 sm:gap-4 px-3 sm:px-5 py-3 sm:py-4 lg:flex shadow-theme-md lg:justify-end lg:px-0 lg:shadow-none`}
         >
+          <WarehouseSelector />
           <UserDropdown
             name={userInfo.name}
             profilePic={"/images/profile_pic/admin.png"}

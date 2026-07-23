@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
-import Cookies from "js-cookie";
+import axiosInstance from '../../../helper/axiosInstance';
 import Swal from "sweetalert2";
 
 /* ---------- Components ---------- */
@@ -186,14 +185,8 @@ const PurchaseHistory = () => {
   const fetchPurchaseHistory = async (page: number = 1) => {
     setLoading(true);
     try {
-      const response = await axios.get<PurchaseHistoryResponse>(
-        `${BACKEND_URL}/purchases?page=${page}&limit=10`,
-        {
-          headers: {
-            Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-          },
-        },
-      );
+      const response = await axiosInstance.get<PurchaseHistoryResponse>(
+        `${BACKEND_URL}/purchases?page=${page}&limit=10`);
 
       setPurchases(response.data.data);
       setCurrentPage(response.data.pagination.page);
@@ -224,11 +217,7 @@ const PurchaseHistory = () => {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          await axios.delete(`${BACKEND_URL}/purchases/${purchaseId}`, {
-            headers: {
-              Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-            },
-          });
+          await axiosInstance.delete(`${BACKEND_URL}/purchases/${purchaseId}`);
 
           Swal.fire({
             text: "Purchase deleted successfully!",
@@ -272,8 +261,8 @@ const PurchaseHistory = () => {
 
     try {
       setLoading(true);
-      const res = await axios.get(`${BACKEND_URL}/purchases/${purchase._id}`, {
-        headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
+      const res = await axiosInstance.get(`${BACKEND_URL}/purchases/${purchase._id}`, {
+        
       });
       if (res.data.success) {
         setCachedList(cacheKey, res.data.data);
@@ -292,8 +281,8 @@ const PurchaseHistory = () => {
     try {
       setIsDownloading(purchase._id);
       // 1. Fetch Full Data
-      const res = await axios.get(`${BACKEND_URL}/purchases/${purchase._id}`, {
-        headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
+      const res = await axiosInstance.get(`${BACKEND_URL}/purchases/${purchase._id}`, {
+        
       });
 
       if (res.data.success) {

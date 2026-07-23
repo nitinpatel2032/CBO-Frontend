@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from "react";
+﻿import { useRef, useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 /* ---------- Components ---------- */
@@ -11,10 +11,9 @@ import PurchaseMedicineData from "../../../components/PurchaseInvoiceComp/Purcha
 
 /* ---------- Server ---------- */
 import { BACKEND_URL } from "../../../helper/BaseUrl";
-import axios from "axios";
+import axiosInstance from '../../../helper/axiosInstance';
 
 /* ---------- Storage ---------- */
-import Cookies from "js-cookie";
 
 /* ---------- Alert ---------- */
 import Swal from "sweetalert2";
@@ -123,13 +122,9 @@ const PurchaseInvoice = () => {
       const entryId = searchParams.get("entryId");
       const url = `${BACKEND_URL}/purchases/${purchaseId}${entryId ? `?entryId=${entryId}` : ""}`;
 
-      axios
-        .get(url, {
-          headers: {
-            Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-          },
-        })
-        .then((res) => {
+      axiosInstance
+        .get(url)
+        .then((res: any) => {
           const purchaseData = res.data.data;
           const supplier = purchaseData.supplierId;
           const warehouse = purchaseData.warehouseId;
@@ -252,7 +247,7 @@ const PurchaseInvoice = () => {
             })),
           );
         })
-        .catch((err) => {
+        .catch((err: any) => {
           console.error("Error fetching purchase data:", err); // Log full error
           Swal.fire({
             text:
@@ -351,10 +346,10 @@ const PurchaseInvoice = () => {
       const fetchNextPO = async () => {
         try {
           const dateParam = formattedDate ? `?date=${formattedDate}` : "";
-          const res = await axios.get(
+          const res = await axiosInstance.get(
             `${BACKEND_URL}/purchases/next-po-number${dateParam}`,
             {
-              headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
+              
             },
           );
           if (res.data.success) {
@@ -385,10 +380,10 @@ const PurchaseInvoice = () => {
       const fetchNextEntry = async () => {
         try {
           const dateParam = formattedDate ? `?date=${formattedDate}` : "";
-          const res = await axios.get(
+          const res = await axiosInstance.get(
             `${BACKEND_URL}/purchases/next-entry-number${dateParam}`,
             {
-              headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
+              
             },
           );
           if (res.data.success) {
@@ -472,7 +467,7 @@ const PurchaseInvoice = () => {
 
       try {
         setLoading(true);
-        const supRes = await axios.post(
+        const supRes = await axiosInstance.post(
           `${BACKEND_URL}/suppliers`,
           {
             name: payload.supplierInfo.name,
@@ -491,7 +486,7 @@ const PurchaseInvoice = () => {
             isActive: true,
           },
           {
-            headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
+            
           },
         );
         finalSupplierId = supRes.data.data?._id;
@@ -549,11 +544,11 @@ const PurchaseInvoice = () => {
           // Basic validation before API call to avoid 400
           if (!productPayload.category) productPayload.category = "Tablet";
 
-          const res = await axios.post(
+          const res = await axiosInstance.post(
             `${BACKEND_URL}/products`,
             productPayload,
             {
-              headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
+              
             },
           );
 
@@ -631,15 +626,9 @@ const PurchaseInvoice = () => {
 
             if (editEntryMode) {
               // Update Existing Entry (PUT)
-              await axios.put(
+              await axiosInstance.put(
                 `${BACKEND_URL}/purchases/${purchaseId}/entry`,
-                entryPayload,
-                {
-                  headers: {
-                    Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-                  },
-                },
-              );
+                entryPayload);
               Swal.fire(
                 "Success",
                 "Purchase Entry updated successfully!",
@@ -647,15 +636,9 @@ const PurchaseInvoice = () => {
               );
             } else {
               // Create New Entry (POST)
-              await axios.post(
+              await axiosInstance.post(
                 `${BACKEND_URL}/purchases/${purchaseId}/entry`,
-                entryPayload,
-                {
-                  headers: {
-                    Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-                  },
-                },
-              );
+                entryPayload);
               Swal.fire(
                 "Success",
                 "Purchase Entry created successfully!",
@@ -695,22 +678,12 @@ const PurchaseInvoice = () => {
             };
 
             if (editMode && purchaseId) {
-              await axios.put(
+              await axiosInstance.put(
                 `${BACKEND_URL}/purchases/${purchaseId}`,
-                apiPayload,
-                {
-                  headers: {
-                    Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-                  },
-                },
-              );
+                apiPayload);
               Swal.fire("Success", "Purchase updated successfully!", "success");
             } else {
-              await axios.post(`${BACKEND_URL}/purchases`, apiPayload, {
-                headers: {
-                  Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-                },
-              });
+              await axiosInstance.post(`${BACKEND_URL}/purchases`, apiPayload);
               Swal.fire("Success", "Purchase created successfully!", "success");
             }
             invalidateListCache("pending_pos");

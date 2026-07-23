@@ -1,4 +1,4 @@
-import {
+﻿import {
   useRef,
   useState,
   useImperativeHandle,
@@ -6,7 +6,6 @@ import {
   useEffect,
   useMemo,
 } from "react";
-import Cookies from "js-cookie";
 
 /* ---------- Components ---------- */
 import Label from "../form/Label";
@@ -23,7 +22,7 @@ import { IoMdSad } from "react-icons/io";
 import { AiFillSafetyCertificate } from "react-icons/ai";
 
 /* ---------- Server ---------- */
-import axios from "axios";
+import axiosInstance from '../../helper/axiosInstance';
 import { BACKEND_URL } from "../../helper/BaseUrl";
 import { getCachedSupplier, setCachedSupplier, getCachedList, setCachedList } from "../../helper/sessionCache";
 
@@ -144,12 +143,9 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
       }
 
       setSearchSupplierLoading(true);
-      const token = Cookies.get("CBO-Token");
 
       try {
-        const res = await axios.get(`${BACKEND_URL}/suppliers?namesOnly=true`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        const res = await axiosInstance.get(`${BACKEND_URL}/suppliers?namesOnly=true`, );
 
         const suppliers = res?.data?.data || [];
         const mappedSuppliers = suppliers.map((s: any) => ({
@@ -438,9 +434,8 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
 
       try {
         setSearchSupplierLoading(true);
-        const token = Cookies.get("CBO-Token");
-        const res = await axios.get(`${BACKEND_URL}/suppliers/${data._id}`, {
-          headers: { Authorization: `Bearer ${token}` },
+        const res = await axiosInstance.get(`${BACKEND_URL}/suppliers/${data._id}`, {
+          headers: { },
         });
 
         if (res.data.success && res.data.data) {

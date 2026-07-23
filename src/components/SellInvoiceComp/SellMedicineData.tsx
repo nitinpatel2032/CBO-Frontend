@@ -11,7 +11,6 @@ import Label from "../form/Label";
 import Input from "../form/input/InputField";
 
 /* ---------- Storage ---------- */
-import Cookies from "js-cookie";
 import { getCachedList, setCachedList } from "../../helper/sessionCache";
 
 /* ---------- Icons ---------- */
@@ -26,7 +25,7 @@ import { IoDuplicate } from "react-icons/io5";
 import SellCheckout from "./SellCheckout";
 
 /* ---------- Server ---------- */
-import axios from "axios";
+import axiosInstance from '../../helper/axiosInstance';
 import { BACKEND_URL } from "../../helper/BaseUrl";
 
 /* ---------- UI ---------- */
@@ -298,14 +297,8 @@ const SellMedicine = forwardRef(
 
       setSearchMedicineLoading(true);
       try {
-        const res = await axios.get(
-          `${BACKEND_URL}/sells/search-products?query=&warehouseId=${warehouseId}`,
-          {
-            headers: {
-              Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-            },
-          },
-        );
+        const res = await axiosInstance.get(
+          `${BACKEND_URL}/sells/search-products?query=&warehouseId=${warehouseId}`);
 
         const rawProducts = res.data.data || [];
         const products = rawProducts.map((item: any) => ({
@@ -479,7 +472,7 @@ const SellMedicine = forwardRef(
       });
       setMedicineErrors((prev) => {
         const updated = [...prev];
-        updated.splice(index + 1, 0, {});
+        updated.splice(index + 1, 0);
         return updated;
       });
     };
@@ -948,11 +941,15 @@ const SellMedicine = forwardRef(
                   key={index}
                   className="w-full border border-slate-200 dark:border-neutral-700 rounded-md bg-white dark:bg-gray-950 flex flex-col gap-3"
                 >
-                  {/* Heading Section*/}
-                  <div className="w-full bg-gradient-to-r from-green-700 to-green-800 dark:from-green-800 dark:to-green-900 px-3 py-2 rounded-tl-md rounded-tr-md text-white flex gap-10 justify-between items-center shadow-sm">
-                    <span className="text-base font-semibold">
-                      Product - {medicines.length - index}
-                    </span>
+                  <div className="w-full bg-gradient-to-r from-emerald-800 via-emerald-900 to-emerald-800 dark:from-emerald-900 dark:via-slate-950 dark:to-emerald-900 px-4 py-2.5 rounded-t-xl text-white flex gap-4 justify-between items-center shadow-xs border-b border-emerald-700/50">
+                    <div className="flex items-center gap-2.5">
+                      <span className="px-2 py-0.5 text-xs font-extrabold rounded-md bg-emerald-500/25 text-emerald-300 border border-emerald-400/30">
+                        #{medicines.length - index}
+                      </span>
+                      <span className="text-sm font-bold tracking-wide">
+                        {med.name && med.name.trim() !== "" ? med.name : `Product - ${medicines.length - index}`}
+                      </span>
+                    </div>
 
                     {/* Buttons Section */}
                     <div className="flex items-center gap-2">

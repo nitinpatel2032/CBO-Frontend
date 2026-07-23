@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
 import { Dropdown } from "../ui/dropdown/Dropdown";
-import { Link } from "react-router";
 import { FaRegUser } from "react-icons/fa";
 import { BiLogOut } from "react-icons/bi";
+import { authService } from "../../services/authService";
 
 interface UserProps {
   name: string;
   profilePic: string;
   email: string;
-  clearAllCookies: () => void;
+  clearAllCookies?: () => void;
 }
 
 const UserDropdown: React.FC<UserProps> = ({
@@ -98,14 +98,17 @@ const UserDropdown: React.FC<UserProps> = ({
 
         {/* Logout Section */}
         <div className="border-t border-gray-200 dark:border-gray-700 px-2 py-2">
-          <Link
-            to="/signin"
-            className="flex items-center gap-3 px-3 py-1.5 font-medium text-sm text-red-600 rounded-lg transition-all duration-200 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20"
-            onClick={clearAllCookies}
+          <button
+            type="button"
+            className="w-full flex items-center gap-3 px-3 py-1.5 font-medium text-sm text-red-600 rounded-lg transition-all duration-200 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 text-left"
+            onClick={() => {
+              clearAllCookies?.();
+              authService.logout();
+            }}
           >
             <BiLogOut size={18} />
             Sign Out
-          </Link>
+          </button>
         </div>
       </Dropdown>
     </div>

@@ -1,10 +1,11 @@
+﻿import { STORAGE_KEYS } from "@/constants";
 import { useState, useEffect } from "react";
 import PageMeta from "../../components/common/PageMeta";
 import PageBreadcrumb from "../../components/common/PageBreadCrumb";
 import Pagination from "../../components/common/Pagination"; // Assuming consistent pagination component
 import { FiCheckCircle, FiXCircle, FiEdit } from "react-icons/fi";
 import Cookies from "js-cookie";
-import axios from "axios";
+import axiosInstance from '../../helper/axiosInstance';
 import { BACKEND_URL } from "../../helper/BaseUrl";
 import { getCachedList, setCachedList } from "../../helper/sessionCache";
 import { usePermission } from "../../context/PermissionContext";
@@ -33,7 +34,7 @@ const BatchList = () => {
     const [filter, setFilter] = useState(() => {
         let defaultWh = "";
         try {
-            const cookie = Cookies.get("CBO-AssignedWarehouse");
+            const cookie = Cookies.get(STORAGE_KEYS.ASSIGNED_WAREHOUSE);
             if (cookie) {
                 const wh = JSON.parse(cookie);
                 if (wh && wh._id) defaultWh = wh._id;
@@ -75,9 +76,7 @@ const BatchList = () => {
         }
 
         try {
-            const res = await axios.get(`${BACKEND_URL}/warehouses?active=true`, {
-                headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` }
-            });
+            const res = await axiosInstance.get(`${BACKEND_URL}/warehouses?active=true`);
             const whs = res.data.data;
             setCachedList("warehouses_active", whs);
             setWarehouses(whs);
@@ -115,9 +114,7 @@ const BatchList = () => {
                 endpoint = `${BACKEND_URL}/batches/warehouse/${targetWarehouse}`;
             }
 
-            const res = await axios.get(`${endpoint}${queryParams}`, {
-                headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` }
-            });
+            const res = await axiosInstance.get(`${endpoint}${queryParams}`);
 
             if (res.data.success) {
                 setBatches(res.data.data);
@@ -161,10 +158,8 @@ const BatchList = () => {
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {
-                    await axios.patch(`${BACKEND_URL}/batches/${batch._id}`, {
+                    await axiosInstance.patch(`${BACKEND_URL}/batches/${batch._id}`, {
                         isBlocked: !batch.isBlocked
-                    }, {
-                        headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` }
                     });
                     fetchBatches();
                     Swal.fire("Updated!", `Batch has been ${action.toLowerCase()}ed.`, "success");

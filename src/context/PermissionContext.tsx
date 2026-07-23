@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+﻿import React, { createContext, useContext, useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import { Role, Permission, ROLE_PERMISSIONS } from "../config/permissions";
+import { STORAGE_KEYS } from "@/constants";
 
 interface PermissionContextType {
     role: Role | null;
@@ -16,7 +17,7 @@ export const PermissionProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
     const refreshPermissions = () => {
         // Read role from cookie
-        const storedRole = Cookies.get("CBO-Role") as Role;
+        const storedRole = Cookies.get(STORAGE_KEYS.ROLE) as Role;
         if (storedRole) {
             setRole(storedRole);
         } else {
@@ -26,7 +27,7 @@ export const PermissionProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         }
 
         // Read permissions from cookie (Dynamic)
-        const storedPermissions = Cookies.get("CBO-Permissions");
+        const storedPermissions = Cookies.get(STORAGE_KEYS.PERMISSIONS);
         if (storedPermissions) {
             try {
                 const parsed = JSON.parse(storedPermissions);

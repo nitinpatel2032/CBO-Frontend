@@ -24,16 +24,21 @@ import BatchList from "../pages/Batch/BatchList";
 import LedgerList from "../pages/Ledger/LedgerList";
 import LedgerDetail from "../pages/Ledger/LedgerDetail";
 
+import { APP_ROUTES, STORAGE_KEYS } from "@/constants";
+
 const AppRouter = () => {
   const PublicRoute = ({ children }: { children: React.ReactNode }) => {
-    const token = Cookies.get("CBO-Token");
-    return token ? <Navigate to="/dashboard" replace /> : <>{children}</>;
+    return Cookies.get(STORAGE_KEYS.TOKEN) ? (
+      <Navigate to={APP_ROUTES.DASHBOARD} replace />
+    ) : (
+      <>{children}</>
+    );
   };
 
   // Protected Route
   const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-    const authed = Cookies.get("CBO-Token");
-    return authed ? <>{children}</> : <Navigate to="/signin" replace />;
+    const authed = Cookies.get(STORAGE_KEYS.TOKEN);
+    return authed ? <>{children}</> : <Navigate to={APP_ROUTES.SIGNIN} replace />;
   };
 
   return (

@@ -1,5 +1,6 @@
+﻿import { STORAGE_KEYS } from "@/constants";
 import { useState, useEffect } from "react";
-import axios from "axios";
+import axiosInstance from '../../helper/axiosInstance';
 import Cookies from "js-cookie";
 import { FaPlus } from "react-icons/fa";
 import PageMeta from "../../components/common/PageMeta";
@@ -57,23 +58,19 @@ export default function RoleList() {
         "VIEWER": 10
     };
 
-    // const token = Cookies.get("CBO-Token");
-    // const config = { headers: { Authorization: `Bearer ${token}` } };
-
+    //    //
     // Fetch Data
     const fetchData = async () => {
         setLoading(true);
         try {
-            const token = Cookies.get("CBO-Token");
-            const config = { headers: { Authorization: `Bearer ${token}` } };
 
             const [rolesRes, permsRes] = await Promise.all([
-                axios.get(`${BACKEND_URL}/roles`, config),
-                axios.get(`${BACKEND_URL}/roles/permissions`, config)
+                axiosInstance.get(`${BACKEND_URL}/roles`),
+                axiosInstance.get(`${BACKEND_URL}/roles/permissions`)
             ]);
 
             // Get current user's role
-            const userRole = Cookies.get("CBO-Role") || "";
+            const userRole = Cookies.get(STORAGE_KEYS.ROLE) || "";
 
             // Filter roles based on hierarchy
             const currentRoleLevel = roleHierarchy[userRole] || 0;
@@ -100,14 +97,12 @@ export default function RoleList() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
-            const token = Cookies.get("CBO-Token");
-            const config = { headers: { Authorization: `Bearer ${token}` } };
 
             if (editingId) {
-                await axios.put(`${BACKEND_URL}/roles/${editingId}`, formData, config);
+                await axiosInstance.put(`${BACKEND_URL}/roles/${editingId}`, formData);
                 notifySuccess("Role updated successfully");
             } else {
-                await axios.post(`${BACKEND_URL}/roles`, formData, config);
+                await axiosInstance.post(`${BACKEND_URL}/roles`, formData);
                 notifySuccess("Role created successfully");
             }
             handleCloseForm();
@@ -138,9 +133,7 @@ export default function RoleList() {
             message: `Are you sure you want to delete role "${role.name}"?`,
             onConfirm: async () => {
                 try {
-                    const token = Cookies.get("CBO-Token");
-                    const config = { headers: { Authorization: `Bearer ${token}` } };
-                    await axios.delete(`${BACKEND_URL}/roles/${role._id}`, config);
+                    await axiosInstance.delete(`${BACKEND_URL}/roles/${role._id}`);
                     notifySuccess("Role deleted successfully");
                     fetchData();
                 } catch (error: any) {

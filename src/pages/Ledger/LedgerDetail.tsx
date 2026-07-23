@@ -1,3 +1,4 @@
+﻿import { STORAGE_KEYS } from "@/constants";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { FaArrowLeft, FaPlus, FaFileInvoice, FaMoneyBillWave } from "react-icons/fa";
@@ -7,7 +8,7 @@ import CollapsibleForm from "../../components/common/CollapsibleForm";
 import FormField from "../../components/common/FormField";
 import Toast from "../../components/common/Toast";
 import { BACKEND_URL } from "../../helper/BaseUrl";
-import axios from "axios";
+import axiosInstance from '../../helper/axiosInstance';
 import Cookies from "js-cookie";
 import moment from "moment";
 import SearchableSelect, { SearchableSelectOption } from "../../components/common/SearchableSelect";
@@ -71,12 +72,11 @@ export default function LedgerDetail() {
     const fetchLedger = async () => {
         setLoading(true);
         try {
-            const token = Cookies.get("CBO-Token");
             const [ledgerRes, partyRes] = await Promise.all([
-                axios.get(`${BACKEND_URL}/ledger/${id}`, { headers: { Authorization: `Bearer ${token}` } }),
+                axiosInstance.get(`${BACKEND_URL}/ledger/${id}`, ),
                 // We don't have a direct getPartyById, so we fetch from common list for now or define one
                 // For now, let's assume we can get it from the ledger entries metadata or party info in entries
-                axios.get(`${BACKEND_URL}/ledger/parties`, { headers: { Authorization: `Bearer ${token}` } })
+                axiosInstance.get(`${BACKEND_URL}/ledger/parties`, )
             ]);
 
             if (ledgerRes.data.success) {
@@ -101,13 +101,10 @@ export default function LedgerDetail() {
         if (!party) return;
         setFetchingInvoices(true);
         try {
-            const token = Cookies.get("CBO-Token");
             const endpoint = party.partyType === "Customer" ? "sells" : "purchases";
             const idParam = party.partyType === "Customer" ? "customerId" : "supplierId";
             
-            const res = await axios.get(`${BACKEND_URL}/${endpoint}?${idParam}=${id}&limit=50`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const res = await axiosInstance.get(`${BACKEND_URL}/${endpoint}?${idParam}=${id}&limit=50`, );
 
             if (res.data.success) {
                 const invoices = res.data.data.map((inv: any) => inv.invoiceNo).filter(Boolean);
@@ -134,9 +131,8 @@ export default function LedgerDetail() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
-            const token = Cookies.get("CBO-Token");
-            const warehouseId = Cookies.get("CBO-AssignedWarehouse") 
-                ? JSON.parse(Cookies.get("CBO-AssignedWarehouse")!)._id 
+            const warehouseId = Cookies.get(STORAGE_KEYS.ASSIGNED_WAREHOUSE) 
+                ? JSON.parse(Cookies.get(STORAGE_KEYS.ASSIGNED_WAREHOUSE)!)._id 
                 : null;
 
             if (!warehouseId) {
@@ -160,14 +156,9 @@ export default function LedgerDetail() {
                 ? `${BACKEND_URL}/ledger/${editId}` 
                 : `${BACKEND_URL}/ledger/entry`;
             
-            const method = isEditMode ? "put" : "post";
-
-            const response = await axios({
-                method,
-                url,
-                data: payload,
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const response = isEditMode
+                ? await axiosInstance.put(url, payload)
+                : await axiosInstance.post(url, payload);
 
             if (response.data.success) {
                 showToast(isEditMode ? "Entry updated successfully" : "Entry added successfully");
@@ -202,10 +193,7 @@ export default function LedgerDetail() {
         if (!window.confirm("Are you sure you want to delete this ledger entry? This will recalculate the running balance.")) return;
         
         try {
-            const token = Cookies.get("CBO-Token");
-            const response = await axios.delete(`${BACKEND_URL}/ledger/${entry._id}`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const response = await axiosInstance.delete(`${BACKEND_URL}/ledger/${entry._id}`, );
 
             if (response.data.success) {
                 showToast("Entry deleted successfully");

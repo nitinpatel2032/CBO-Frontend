@@ -1,11 +1,10 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Modal, Button } from '../../components/common'; // Assuming these exist
 import Label from '../../components/form/Label';
 import Input from '../../components/form/input/InputField';
-import axios from 'axios';
+import axiosInstance from '../../helper/axiosInstance';
 import { BACKEND_URL } from '../../helper/BaseUrl';
 import { formatMonthYear, autoFormatMonthYear, parseMonthYear } from '../../helper/dateUtils';
-import Cookies from 'js-cookie';
 import Swal from 'sweetalert2';
 
 interface Batch {
@@ -74,13 +73,11 @@ const BatchEditModal: React.FC<BatchEditModalProps> = ({ batch, isOpen, onClose,
                 return `${year}-${month}`;
             };
 
-            await axios.patch(`${BACKEND_URL}/batches/${batch._id}`, {
+            await axiosInstance.patch(`${BACKEND_URL}/batches/${batch._id}`, {
                 quantityAvailable: Number(formData.quantityAvailable),
                 itemCode: formData.itemCode,
                 manufacturingDate: formatToLocalISODate(parseMonthYear(formData.manufacturingDate)),
                 expiryDate: formatToLocalISODate(parseMonthYear(formData.expiryDate))
-            }, {
-                headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` }
             });
             Swal.fire("Success", "Batch updated successfully", "success");
             onSuccess();

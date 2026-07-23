@@ -1,3 +1,4 @@
+﻿import { STORAGE_KEYS } from "@/constants";
 import { useState, useEffect } from "react";
 import { FaPlus, FaFlask } from "react-icons/fa";
 import PageMeta from "../../components/common/PageMeta";
@@ -10,7 +11,7 @@ import { useCrud } from "../../hooks/useCrud";
 import { usePermission } from "../../context/PermissionContext";
 import { sampleProduct } from "../../data/sampleData"; // DEV ONLY
 import Cookies from "js-cookie";
-import axios from "axios";
+import axiosInstance from '../../helper/axiosInstance';
 import { BACKEND_URL } from "../../helper/BaseUrl";
 import { getCachedList, setCachedList, invalidateListCache } from "../../helper/sessionCache";
 
@@ -37,7 +38,7 @@ export default function ProductList() {
     const [warehouseFilter, setWarehouseFilter] = useState(() => {
         let defaultWh = "all"; 
         try {
-            const cookie = Cookies.get("CBO-AssignedWarehouse");
+            const cookie = Cookies.get(STORAGE_KEYS.ASSIGNED_WAREHOUSE);
             if (cookie) {
                 const wh = JSON.parse(cookie);
                 if (wh && wh._id) defaultWh = wh._id;
@@ -56,9 +57,7 @@ export default function ProductList() {
              }
 
              try {
-                 const res = await axios.get(`${BACKEND_URL}/warehouses?active=true`, {
-                     headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` }
-                 });
+                 const res = await axiosInstance.get(`${BACKEND_URL}/warehouses?active=true`);
                  const whs = res.data.data;
                  setCachedList("warehouses_active", whs);
                  setWarehouses(whs);

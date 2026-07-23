@@ -26,10 +26,9 @@ import Cookies from "js-cookie";
 import { useToastContext } from "../../context/ToastContext/ToastContext";
 import { usePermission } from "../../context/PermissionContext";
 
-// Axios
-import axios from "axios";
-// Server
-import { BACKEND_URL } from "../../helper/BaseUrl";
+// Services & Constants
+import { authService } from "../../services/authService";
+import { APP_ROUTES } from "../../constants";
 
 export default function SignInForm() {
   // Toast Context
@@ -93,33 +92,18 @@ export default function SignInForm() {
     event.preventDefault();
     if (!validate()) return;
 
-    setLoading(true);
-
-    axios
-      .post(`${BACKEND_URL}/users/login`, loginData)
-      .then((res) => {
-        const { token, userId, role, permissions, assignedWarehouse } = res.data;
-        Cookies.set("CBO-Token", token);
-        Cookies.set("CBO-UserID", userId);
-        Cookies.set("CBO-Role", role);
-        if (permissions) {
-          Cookies.set("CBO-Permissions", JSON.stringify(permissions));
-        }
-        if (assignedWarehouse) {
-          Cookies.set("CBO-AssignedWarehouse", JSON.stringify(assignedWarehouse));
-        }
-        refreshPermissions(); // Sync permissions
-        setLoginData({ email: "", password: "" });
-        navigate("/dashboard");
-      })
-      .catch((err) => {
-        setLoginData({ email: "", password: "" });
-        notifyError(err.response?.data?.message || "Login failed", "top-right");
-        clearAllCookies();
-      })
-      .finally(() => {
-        setLoading(false);
-      });
+    try {
+      await authService.login(loginData);
+      refreshPermissions();
+      setLoginData({ email: "", password: "" });
+      navigate(APP_ROUTES.DASHBOARD);
+    } catch (err: any) {
+      setLoginData({ email: "", password: "" });
+      notifyError(err.response?.data?.message || "Login failed", "top-right");
+      clearAllCookies();
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

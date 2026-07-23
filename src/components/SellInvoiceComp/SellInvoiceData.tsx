@@ -1,3 +1,4 @@
+﻿import { STORAGE_KEYS } from "@/constants";
 import React, {
     useRef,
     useState,
@@ -12,7 +13,7 @@ import Label from "../form/Label";
 import Input from "../form/input/InputField";
 
 /* ---------- Server ---------- */
-import axios from "axios";
+import axiosInstance from '../../helper/axiosInstance';
 import { BACKEND_URL } from "../../helper/BaseUrl";
 import { getCachedWarehouse, setCachedWarehouse } from "../../helper/sessionCache";
 
@@ -87,12 +88,11 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }
     useEffect(() => {
         const fetchWarehouses = async () => {
             try {
-                const token = Cookies.get("CBO-Token");
-                const role = Cookies.get("CBO-Role");
+                const role = Cookies.get(STORAGE_KEYS.ROLE);
                 if (role) setCurrentUserRole(role);
 
                 let assignedWhId = "";
-                const assignedWhCookie = Cookies.get("CBO-AssignedWarehouse");
+                const assignedWhCookie = Cookies.get(STORAGE_KEYS.ASSIGNED_WAREHOUSE);
                 if (assignedWhCookie) {
                     try {
                         const parsed = JSON.parse(assignedWhCookie);
@@ -107,8 +107,8 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }
                 if (!isSuperAdmin && assignedWhId) {
                     let fullWh = getCachedWarehouse(assignedWhId);
                     if (!fullWh) {
-                        const res = await axios.get(`${BACKEND_URL}/warehouses/${assignedWhId}`, {
-                            headers: { Authorization: `Bearer ${token}` },
+                        const res = await axiosInstance.get(`${BACKEND_URL}/warehouses/${assignedWhId}`, {
+                            headers: { },
                         });
                         fullWh = res.data.data || res.data;
                         if (fullWh) setCachedWarehouse(assignedWhId, fullWh);
@@ -123,11 +123,7 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }
                     return;
                 }
 
-                const res = await axios.get(`${BACKEND_URL}/warehouses?namesOnly=true`, {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
-                });
+                const res = await axiosInstance.get(`${BACKEND_URL}/warehouses?namesOnly=true`);
                 if (res.data.success) {
                     setWarehouses(res.data.data);
                 }
@@ -154,7 +150,7 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }
         if (!initializedRef.current) {
             let defaultWarehouseId = "";
             try {
-                const cookie = Cookies.get("CBO-AssignedWarehouse");
+                const cookie = Cookies.get(STORAGE_KEYS.ASSIGNED_WAREHOUSE);
                 if (cookie) {
                     const wh = JSON.parse(cookie);
                     if (wh && wh._id) defaultWarehouseId = wh._id;

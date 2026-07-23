@@ -1,4 +1,4 @@
-import React, {
+﻿import React, {
     useRef,
     useState,
     useImperativeHandle,
@@ -22,10 +22,9 @@ import { IoMdSad } from "react-icons/io";
 
 /* ---------- Server ---------- */
 /* ---------- Server ---------- */
-import axios from "axios";
+import axiosInstance from '../../helper/axiosInstance';
 import { BACKEND_URL } from "../../helper/BaseUrl";
 import { getCachedCustomer, setCachedCustomer, getCachedList, setCachedList } from "../../helper/sessionCache";
-import Cookies from "js-cookie";
 
 /* ---------- UI ---------- */
 import Spinner from "../ui/Spinner/Spinner";
@@ -142,12 +141,7 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
 
             setSearchCustomerLoading(true);
             try {
-                const token = Cookies.get("CBO-Token");
-                const res = await axios.get(`${BACKEND_URL}/customers?namesOnly=true`, {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
-                });
+                const res = await axiosInstance.get(`${BACKEND_URL}/customers?namesOnly=true`);
                 const customers = res?.data?.customers || res?.data?.data || [];
                 setCachedList("customers_namesOnly", customers);
                 setAllCustomers(customers);
@@ -176,11 +170,7 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
         const timer = setTimeout(async () => {
             setSearchCustomerLoading(true);
             try {
-                const res = await axios.get(`${BACKEND_URL}/customers/search?query=${query}`, {
-                    headers: {
-                        Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-                    },
-                });
+                const res = await axiosInstance.get(`${BACKEND_URL}/customers/search?query=${query}`);
                 const customers = res?.data?.customers || res?.data?.data || [];
                 setCustomerDetails(customers);
 
@@ -433,9 +423,8 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
 
             try {
                 setSearchCustomerLoading(true);
-                const token = Cookies.get("CBO-Token");
-                const res = await axios.get(`${BACKEND_URL}/customers/${data._id}`, {
-                    headers: { Authorization: `Bearer ${token}` },
+                const res = await axiosInstance.get(`${BACKEND_URL}/customers/${data._id}`, {
+                    headers: { },
                 });
 
                 if (res.data.success && res.data.data) {

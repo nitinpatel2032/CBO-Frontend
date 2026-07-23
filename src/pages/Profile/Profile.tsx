@@ -1,6 +1,7 @@
+﻿import { STORAGE_KEYS } from "@/constants";
 import { useState, useEffect } from "react";
 import Cookies from "js-cookie";
-import axios from "axios";
+import axiosInstance from '../../helper/axiosInstance';
 import { FaUserCircle, FaSave, FaSignOutAlt, FaKey, FaEye, FaEyeSlash } from "react-icons/fa";
 import PageMeta from "../../components/common/PageMeta";
 import FormField from "../../components/common/FormField";
@@ -61,7 +62,7 @@ export default function Profile() {
         onConfirm: () => { }
     });
 
-    const userId = Cookies.get("CBO-UserID");
+    const userId = Cookies.get(STORAGE_KEYS.USER_ID);
 
     useEffect(() => {
         fetchProfile();
@@ -72,17 +73,14 @@ export default function Profile() {
         if (!userId) return;
         try {
             setLoading(true);
-            const token = Cookies.get("CBO-Token");
-            const response = await axios.get(`${BACKEND_URL}/users/${userId}`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const response = await axiosInstance.get(`${BACKEND_URL}/users/${userId}`, );
             if (response.data && response.data.data) {
                 const user = response.data.data;
                 const roleName = typeof user.role === 'string' ? user.role : user.role?.name || '';
                 
                 let warehouseName = "";
                 try {
-                    const cookie = Cookies.get("CBO-AssignedWarehouse");
+                    const cookie = Cookies.get(STORAGE_KEYS.ASSIGNED_WAREHOUSE);
                     if (cookie) {
                         const wh = JSON.parse(cookie);
                         if (wh && wh.name) warehouseName = wh.name;
@@ -113,13 +111,10 @@ export default function Profile() {
         e.preventDefault();
         try {
             setLoading(true);
-            const token = Cookies.get("CBO-Token");
-            await axios.put(`${BACKEND_URL}/users/${userId}`, {
+            await axiosInstance.put(`${BACKEND_URL}/users/${userId}`, {
                 name: userData.name,
                 mobileNo: userData.mobileNo
-            }, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            }, );
             showToast("Profile updated successfully", "success");
         } catch (error) {
             showToast("Failed to update profile", "error");
@@ -137,12 +132,9 @@ export default function Profile() {
 
         try {
             setLoading(true);
-            const token = Cookies.get("CBO-Token");
-            await axios.put(`${BACKEND_URL}/users/${userId}`, {
+            await axiosInstance.put(`${BACKEND_URL}/users/${userId}`, {
                 password: passwords.newPassword
-            }, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            }, );
             showToast("Password updated successfully", "success");
             setPasswords({ currentPassword: "", newPassword: "", confirmPassword: "" });
         } catch (error) {
@@ -159,8 +151,8 @@ export default function Profile() {
             message: "Are you sure you want to sign out?",
             type: "warning",
             onConfirm: () => {
-                Cookies.remove("CBO-Token");
-                Cookies.remove("CBO-UserID");
+                Cookies.remove(STORAGE_KEYS.TOKEN);
+                Cookies.remove(STORAGE_KEYS.USER_ID);
                 window.location.href = "/signin";
             }
         });

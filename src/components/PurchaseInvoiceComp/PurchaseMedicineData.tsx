@@ -12,7 +12,6 @@ import Input from "../form/input/InputField";
 import Select from "../form/Select";
 
 /* ---------- Storage ---------- */
-import Cookies from "js-cookie";
 
 /* ---------- Icons ---------- */
 import { IoMdAdd, IoMdRemove, IoMdSad } from "react-icons/io";
@@ -30,7 +29,7 @@ import { autoFormatMonthYear, isValidMonthYear } from "../../helper/dateUtils";
 import PurchaseCheckout from "./PurchaseCheckout";
 
 /* ---------- Server ---------- */
-import axios from "axios";
+import axiosInstance from '../../helper/axiosInstance';
 import { BACKEND_URL } from "../../helper/BaseUrl";
 
 /* ---------- UI ---------- */
@@ -294,14 +293,8 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(
       if (allProducts.length > 0) return; // Avoid duplicate fetching if already loaded
       setSearchMedicineLoading(true);
       try {
-        const res = await axios.get(
-          `${BACKEND_URL}/purchases/search-purchase-medicine`,
-          {
-            headers: {
-              Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-            },
-          },
-        );
+        const res = await axiosInstance.get(
+          `${BACKEND_URL}/purchases/search-purchase-medicine`);
         const products = res.data.medicines || [];
         setAllProducts(products);
         setMedicineDetails(products); // Show all by default
@@ -466,7 +459,7 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(
       });
       setMedicineErrors((prev) => {
         const updated = [...prev];
-        updated.splice(index + 1, 0, {});
+        updated.splice(index + 1, 0);
         return updated;
       });
     };
@@ -1110,11 +1103,15 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(
                   key={index}
                   className="w-full border border-slate-200 dark:border-neutral-700 rounded-md bg-white dark:bg-gray-950 flex flex-col gap-3"
                 >
-                  {/* Heading Section*/}
-                  <div className="w-full bg-gradient-to-r from-slate-700 to-slate-800 dark:from-slate-800 dark:to-slate-900 px-3 py-2 rounded-tl-md rounded-tr-md text-white flex gap-10 justify-between items-center shadow-sm">
-                    <span className="text-base font-semibold">
-                      Product - {medicines.length - index}
-                    </span>
+                  <div className="w-full bg-gradient-to-r from-slate-800 via-slate-900 to-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 px-4 py-2.5 rounded-t-xl text-white flex gap-4 justify-between items-center shadow-xs border-b border-slate-700/50">
+                    <div className="flex items-center gap-2.5">
+                      <span className="px-2 py-0.5 text-xs font-extrabold rounded-md bg-blue-500/25 text-blue-300 border border-blue-400/30">
+                        #{medicines.length - index}
+                      </span>
+                      <span className="text-sm font-bold tracking-wide">
+                        {med.name && med.name.trim() !== "" ? med.name : `Product - ${medicines.length - index}`}
+                      </span>
+                    </div>
 
                     {/* Buttons Section */}
                     <div className="flex items-center gap-2">
@@ -1184,7 +1181,7 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(
                                     });
                                     setMedicineErrors((prev) => {
                                       const updated = [...prev];
-                                      updated.splice(index + 1, 0, {});
+                                      updated.splice(index + 1, 0);
                                       return updated;
                                     });
                                   }}

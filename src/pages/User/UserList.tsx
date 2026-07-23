@@ -1,3 +1,4 @@
+﻿import { STORAGE_KEYS } from "@/constants";
 import { useState, useEffect } from "react";
 import { FaPlus, FaFlask, FaEye, FaEyeSlash } from "react-icons/fa";
 import PageMeta from "../../components/common/PageMeta";
@@ -8,7 +9,7 @@ import ConfirmModal from "../../components/common/ConfirmModal";
 import { useCrud } from "../../hooks/useCrud";
 import { usePermission } from "../../context/PermissionContext";
 import { useToastContext } from "../../context/ToastContext/ToastContext";
-import axios from "axios";
+import axiosInstance from '../../helper/axiosInstance';
 import { BACKEND_URL } from "../../helper/BaseUrl";
 import { getCachedList, setCachedList } from "../../helper/sessionCache";
 import Cookies from "js-cookie";
@@ -85,11 +86,11 @@ export default function UserList() {
         fetchWarehouses();
         fetchRoles();
         // Get Current User Role
-        const role = Cookies.get("CBO-Role") || "";
+        const role = Cookies.get(STORAGE_KEYS.ROLE) || "";
         setCurrentUserRole(role);
 
         // Get Current User Warehouse
-        const whCookie = Cookies.get("CBO-AssignedWarehouse");
+        const whCookie = Cookies.get(STORAGE_KEYS.ASSIGNED_WAREHOUSE);
         if (whCookie) {
             try {
                 // Cookie stores JSON string of warehouse object or direct ID
@@ -110,10 +111,7 @@ export default function UserList() {
         }
 
         try {
-            const token = Cookies.get("CBO-Token");
-            const res = await axios.get(`${BACKEND_URL}/warehouses?minimal=true`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const res = await axiosInstance.get(`${BACKEND_URL}/warehouses?minimal=true`, );
             const whs = res.data.data || res.data || [];
             setCachedList("warehouses_minimal", whs);
             setWarehouses(whs);
@@ -130,10 +128,7 @@ export default function UserList() {
         }
 
         try {
-            const token = Cookies.get("CBO-Token");
-            const res = await axios.get(`${BACKEND_URL}/roles`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const res = await axiosInstance.get(`${BACKEND_URL}/roles`, );
             const roles = res.data || [];
             // Convert roles to dropdown format
             const roleOptions = roles.map((role: any) => ({

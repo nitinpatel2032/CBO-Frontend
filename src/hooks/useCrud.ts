@@ -1,6 +1,5 @@
 import { useState, useCallback } from "react";
-import axios from "axios";
-import Cookies from "js-cookie";
+import axiosInstance from '../helper/axiosInstance';
 import { BACKEND_URL } from "../helper/BaseUrl";
 
 interface UseCrudOptions {
@@ -25,11 +24,9 @@ export function useCrud<T extends { _id: string }>(options: UseCrudOptions) {
     async (params?: Record<string, any>) => {
       try {
         setLoading(true);
-        const token = Cookies.get("CBO-Token");
         const mergedParams = { ...queryParams, ...params };
-        const response = await axios.get(`${BACKEND_URL}/${endpoint}`, {
+        const response = await axiosInstance.get(`${BACKEND_URL}/${endpoint}`, {
           params: mergedParams,
-          headers: { Authorization: `Bearer ${token}` },
         });
         setData(response.data.data);
         if (response.data.pagination) {
@@ -50,10 +47,7 @@ export function useCrud<T extends { _id: string }>(options: UseCrudOptions) {
     async (id: string) => {
       try {
         setLoading(true);
-        const token = Cookies.get("CBO-Token");
-        const response = await axios.get(`${BACKEND_URL}/${endpoint}/${id}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const response = await axiosInstance.get(`${BACKEND_URL}/${endpoint}/${id}`);
         return response.data.data;
       } catch (error: any) {
         const message = error.response?.data?.message || "Error fetching item";
@@ -71,10 +65,7 @@ export function useCrud<T extends { _id: string }>(options: UseCrudOptions) {
     async (item: Partial<T>) => {
       try {
         setLoading(true);
-        const token = Cookies.get("CBO-Token");
-        const response = await axios.post(`${BACKEND_URL}/${endpoint}`, item, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const response = await axiosInstance.post(`${BACKEND_URL}/${endpoint}`, item);
         onSuccess?.("Created successfully");
         await fetchAll();
         return response.data.data;
@@ -94,13 +85,9 @@ export function useCrud<T extends { _id: string }>(options: UseCrudOptions) {
     async (id: string, item: Partial<T>) => {
       try {
         setLoading(true);
-        const token = Cookies.get("CBO-Token");
-        const response = await axios.put(
+        const response = await axiosInstance.put(
           `${BACKEND_URL}/${endpoint}/${id}`,
-          item,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
+          item
         );
         onSuccess?.("Updated successfully");
         await fetchAll();
@@ -121,10 +108,7 @@ export function useCrud<T extends { _id: string }>(options: UseCrudOptions) {
     async (id: string) => {
       try {
         setLoading(true);
-        const token = Cookies.get("CBO-Token");
-        await axios.delete(`${BACKEND_URL}/${endpoint}/${id}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        await axiosInstance.delete(`${BACKEND_URL}/${endpoint}/${id}`);
         onSuccess?.("Deleted successfully");
         await fetchAll();
       } catch (error: any) {

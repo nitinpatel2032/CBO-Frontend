@@ -3,9 +3,13 @@ import { Outlet } from "react-router";
 import AppHeader from "./AppHeader";
 import Backdrop from "./Backdrop";
 import AppSidebar from "./AppSidebar";
+import useServerEvents from "../hooks/useServerEvents";
 
 const LayoutContent: React.FC = () => {
   const { isExpanded, isHovered, isMobileOpen } = useSidebar();
+
+  // Listen to real-time Server-Sent Events (SSE) across the app
+  useServerEvents();
 
   return (
     <div className="min-h-screen xl:flex bg-white dark:bg-slate-900">

@@ -1,7 +1,6 @@
-import { useEffect, useState, useRef } from "react";
+﻿import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
-import Cookies from "js-cookie";
+import axiosInstance from '../../../helper/axiosInstance';
 import Swal from "sweetalert2";
 
 /* ---------- Components ---------- */
@@ -158,14 +157,8 @@ const SellHistory = () => {
     const fetchSellHistory = async (page: number = 1, searchStr: string = "") => {
         setLoading(true);
         try {
-            const response = await axios.get<SellHistoryResponse>(
-                `${BACKEND_URL}/sells?page=${page}&limit=10${searchStr ? `&search=${searchStr}` : ""}`,
-                {
-                    headers: {
-                        Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-                    },
-                },
-            );
+            const response = await axiosInstance.get<SellHistoryResponse>(
+                `${BACKEND_URL}/sells?page=${page}&limit=10${searchStr ? `&search=${searchStr}` : ""}`);
 
             // Handle different response structures
             const responseData = response.data;
@@ -210,11 +203,7 @@ const SellHistory = () => {
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {
-                    await axios.delete(`${BACKEND_URL}/sells/${sellId}`, {
-                        headers: {
-                            Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-                        },
-                    });
+                    await axiosInstance.delete(`${BACKEND_URL}/sells/${sellId}`);
 
                     Swal.fire({
                         text: "Sale deleted successfully!",
@@ -246,8 +235,8 @@ const SellHistory = () => {
         if (!fullSell) {
             try {
                 setLoading(true);
-                const res = await axios.get(`${BACKEND_URL}/sells/${sell._id}`, {
-                    headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
+                const res = await axiosInstance.get(`${BACKEND_URL}/sells/${sell._id}`, {
+                    
                 });
                 if (res.data.success) {
                     fullSell = res.data.data;
@@ -273,7 +262,7 @@ const SellHistory = () => {
             // Update the sale record with these new details so they persist
             // SKIP update if cancelled, as backend forbids it
             if (sellForPDF.status !== "CANCELLED") {
-                await axios.put(
+                await axiosInstance.put(
                     `${BACKEND_URL}/sells/${sellForPDF._id}`,
                     {
                         deliveryInfo: extraData.deliveryInfo,
@@ -286,13 +275,7 @@ const SellHistory = () => {
                         transportation: extraData.transportation,
                         note: extraData.note,
                         selectedBanks: extraData.selectedBanks,
-                    },
-                    {
-                        headers: {
-                            Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-                        },
-                    },
-                );
+                    });
             }
 
             // Refresh local data so if they open it again immediately it's there
@@ -375,8 +358,8 @@ const SellHistory = () => {
 
         try {
             setLoading(true);
-            const res = await axios.get(`${BACKEND_URL}/sells/${sell._id}`, {
-                headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
+            const res = await axiosInstance.get(`${BACKEND_URL}/sells/${sell._id}`, {
+                
             });
             if (res.data.success) {
                 setCachedList(cacheKey, res.data.data);

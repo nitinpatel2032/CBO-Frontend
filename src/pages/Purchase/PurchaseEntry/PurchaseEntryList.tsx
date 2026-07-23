@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
-import Cookies from "js-cookie";
+import axiosInstance from '../../../helper/axiosInstance';
 import Swal from "sweetalert2";
 
 /* ---------- Components ---------- */
@@ -166,13 +165,10 @@ const PurchaseEntryList = () => {
     }
 
     try {
-      const response = await axios.get(
+      const response = await axiosInstance.get(
         `${BACKEND_URL}/purchases?status=PENDING&limit=100`, // PENDING = Waiting for Entry
         {
-          headers: {
-            Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-          },
-        },
+                  },
       );
       const options = response.data.data.map((po: Purchase) => ({
         value: po._id,
@@ -190,14 +186,8 @@ const PurchaseEntryList = () => {
     setLoading(true);
     try {
       // Only fetch COMPLETED (Entry Done)
-      const response = await axios.get<PurchaseHistoryResponse>(
-        `${BACKEND_URL}/purchases?page=${page}&limit=10&status=COMPLETED`,
-        {
-          headers: {
-            Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-          },
-        },
-      );
+      const response = await axiosInstance.get<PurchaseHistoryResponse>(
+        `${BACKEND_URL}/purchases?page=${page}&limit=10&status=COMPLETED`);
 
       setPurchases(response.data.data);
       setCurrentPage(response.data.pagination.page);
@@ -239,10 +229,10 @@ const PurchaseEntryList = () => {
 
     try {
       setLoading(true);
-      const res = await axios.get(
+      const res = await axiosInstance.get(
         `${BACKEND_URL}/purchases/${poId}${entryId ? `?entryId=${entryId}` : ""}`,
         {
-          headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
+          
         },
       );
       if (res.data.success) {
@@ -395,10 +385,10 @@ const PurchaseEntryList = () => {
       setIsDownloading(purchase._id);
       const poId = purchase.poId || purchase._id;
       const entryId = purchase.isEntry ? purchase._id : purchase.entryId || "";
-      const res = await axios.get(
+      const res = await axiosInstance.get(
         `${BACKEND_URL}/purchases/${poId}${entryId ? `?entryId=${entryId}` : ""}`,
         {
-          headers: { Authorization: `Bearer ${Cookies.get("CBO-Token")}` },
+          
         },
       );
 
@@ -635,14 +625,8 @@ const PurchaseEntryList = () => {
                                       if (result.isConfirmed) {
                                         try {
                                           setLoading(true);
-                                          await axios.delete(
-                                            `${BACKEND_URL}/purchases/${purchase._id}/entry`,
-                                            {
-                                              headers: {
-                                                Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-                                              },
-                                            },
-                                          );
+                                          await axiosInstance.delete(
+                                            `${BACKEND_URL}/purchases/${purchase._id}/entry`);
                                           Swal.fire(
                                             "Deleted!",
                                             "Purchase entry has been deleted.",
@@ -771,14 +755,8 @@ const PurchaseEntryList = () => {
                                   if (result.isConfirmed) {
                                     try {
                                       setLoading(true);
-                                      await axios.delete(
-                                        `${BACKEND_URL}/purchases/${purchase._id}/entry`,
-                                        {
-                                          headers: {
-                                            Authorization: `Bearer ${Cookies.get("CBO-Token")}`,
-                                          },
-                                        },
-                                      );
+                                      await axiosInstance.delete(
+                                        `${BACKEND_URL}/purchases/${purchase._id}/entry`);
                                       Swal.fire(
                                         "Deleted!",
                                         "Purchase entry has been deleted.",
