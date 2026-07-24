@@ -1,4 +1,4 @@
-﻿import { STORAGE_KEYS } from "@/constants";
+import { STORAGE_KEYS } from "@/constants";
 import { useState, useEffect } from "react";
 import { FaPlus, FaFlask, FaTrash } from "react-icons/fa";
 import PageMeta from "../../components/common/PageMeta";
@@ -13,6 +13,8 @@ import { sampleWarehouse } from "../../data/sampleData"; // DEV ONLY
 
 
 import Cookies from "js-cookie";
+import Button from "@/components/common/Button";
+import Badge from "@/components/common/Badge";
 
 interface Warehouse {
     _id: string;
@@ -256,10 +258,9 @@ export default function WarehouseList() {
             key: "isActive",
             header: "Status",
             render: (w: Warehouse) => (
-                <span className={`px-2 py-1 rounded-full text-xs ${w.isActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
-                    }`}>
+                <Badge variant={w.isActive ? "green" : "red"} dot>
                     {w.isActive ? "Active" : "Inactive"}
-                </span>
+                </Badge>
             )
         }
     ];
@@ -280,24 +281,24 @@ export default function WarehouseList() {
                     </div>
                     <div className="flex gap-2">
                         {hasPermission("warehouse.create") && (
-                            <button
+                            <Button
+                                variant="primary"
+                                icon={<FaPlus />}
                                 onClick={() => setShowForm(true)}
-                                className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium bg-blue-600 text-white rounded-md hover:bg-blue-700 shadow-sm hover:shadow transition-all"
                             >
-                                <FaPlus />
                                 Add Warehouse
-                            </button>
+                            </Button>
                         )}
                         {/* DEV ONLY - Sample Data Button */}
                         {hasPermission("warehouse.create") && (
-                            <button
+                            <Button
+                                variant="info"
+                                icon={<FaFlask size={12} />}
                                 onClick={fillSampleData}
-                                className="px-3 py-1.5 text-xs font-medium bg-purple-600 text-white rounded-md hover:bg-purple-700 shadow-sm hover:shadow transition-all flex items-center gap-1"
                                 title="Fill sample data for testing"
                             >
-                                <FaFlask size={12} />
                                 Sample Data
-                            </button>
+                            </Button>
                         )}
                     </div>
                 </div>

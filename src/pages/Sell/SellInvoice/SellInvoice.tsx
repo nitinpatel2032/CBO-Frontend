@@ -1,4 +1,4 @@
-﻿import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 /* ---------- Components ---------- */
@@ -18,13 +18,31 @@ import { setCachedWarehouse, invalidateListCache } from "../../../helper/session
 /* ---------- Alert ---------- */
 import Swal from "sweetalert2";
 
+/* ---------- Helper for Timezone-Safe YYYY-MM-DD Date Formatting ---------- */
+const formatDateYYYYMMDD = (val: any) => {
+  const todayLocal = () => {
+    const t = new Date();
+    return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+  };
+  if (!val) return todayLocal();
+  if (typeof val === "string" && val.length >= 10 && !val.includes("T")) {
+    return val.substring(0, 10);
+  }
+  const d = new Date(val);
+  if (isNaN(d.getTime())) return todayLocal();
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
 /* ---------- Interfaces ---------- */
 export interface SellPayload {
   sellOrderNumber: string;
   warehouseId: string;
   type: string;
-  sellDate: Date;
-  deliveryDate: Date;
+  sellDate: string;
+  deliveryDate: string;
   customerInfo: {
     _id?: string;
     name: string;
@@ -111,8 +129,8 @@ const SellInvoice = () => {
     sellOrderNumber: "",
     warehouseId: "",
     type: "",
-    sellDate: new Date(),
-    deliveryDate: new Date(),
+    sellDate: formatDateYYYYMMDD(null),
+    deliveryDate: formatDateYYYYMMDD(null),
     customerInfo: {
       name: "",
       contactPerson: "",
@@ -136,7 +154,8 @@ const SellInvoice = () => {
     scenario: "",
   });
   const [loading, setLoading] = useState(false);
-  const [fetchingData, setFetchingData] = useState(false);
+  // Start in loading state if in edit mode so the form never renders before data is fetched
+  const [fetchingData, setFetchingData] = useState(editMode && !!sellId);
   // Separate state for initial data to prevent re-render loops
   const [initialPayload, setInitialPayload] = useState<SellPayload | null>(
     null,
@@ -158,16 +177,23 @@ const SellInvoice = () => {
           if (sellData.warehouseId && typeof sellData.warehouseId === "object") {
             setCachedWarehouse(sellData.warehouseId._id, sellData.warehouseId);
           }
+          console.log("[SELL EDIT] Raw dates from backend:", {
+            invoiceDate: sellData.invoiceDate,
+            deliveryDate: sellData.deliveryDate,
+            createdAt: sellData.createdAt,
+          });
           const data = {
             sellOrderNumber:
               sellData.invoiceNo || sellData.sellOrderNumber || "",
             warehouseId:
               sellData.warehouseId?._id || sellData.warehouseId || "",
             type: sellData.type || "Invoice",
-            sellDate: new Date(
-              sellData.invoiceDate || sellData.sellDate || new Date(),
+            sellDate: formatDateYYYYMMDD(
+              sellData.invoiceDate || sellData.sellDate || sellData.saleDate || sellData.createdAt,
             ),
-            deliveryDate: new Date(sellData.deliveryDate || new Date()),
+            deliveryDate: formatDateYYYYMMDD(
+              sellData.deliveryDate || sellData.invoiceDate || sellData.createdAt
+            ),
             customerInfo: {
               _id: sellData.customerId?._id || sellData.customerId || "",
               name: sellData.customerInfo?.name || "",
@@ -233,23 +259,20 @@ const SellInvoice = () => {
 
   const lastFetchedSellKeyRef = useRef<string>("");
 
-  const fetchNextSO = async () => {
-    if (!payload.scenario || editMode) return;
-    const formattedDate = payload.sellDate
-      ? new Date(payload.sellDate).toISOString().split("T")[0]
+  const fetchNextSO = async (scenario: string, sellDate: string) => {
+    if (!scenario || editMode) return;
+    // payload.sellDate is a plain YYYY-MM-DD string — use directly
+    const formattedDate = typeof sellDate === "string" && sellDate.length >= 10
+      ? sellDate.substring(0, 10)
       : "";
-    const currentKey = `${payload.scenario}_${formattedDate}`;
-    if (lastFetchedSellKeyRef.current === currentKey && payload.sellOrderNumber) {
-      return;
-    }
+    const currentKey = `${scenario}_${formattedDate}`;
+    // Only skip if we already fetched for this exact scenario+date combination
+    if (lastFetchedSellKeyRef.current === currentKey) return;
 
     try {
       const dateParam = formattedDate ? `&date=${formattedDate}` : "";
       const res = await axiosInstance.get(
-        `${BACKEND_URL}/sells/next-sell-number?scenario=${payload.scenario}${dateParam}`,
-        {
-          
-        },
+        `${BACKEND_URL}/sells/next-sell-number?scenario=${scenario}${dateParam}`,
       );
       if (res.data.success) {
         lastFetchedSellKeyRef.current = currentKey;
@@ -263,9 +286,9 @@ const SellInvoice = () => {
   /* ---------- Fetch Next SO Number for Create Mode ---------- */
   useEffect(() => {
     if (!editMode && payload.scenario) {
-      fetchNextSO();
+      fetchNextSO(payload.scenario, payload.sellDate as string);
     }
-  }, [editMode, payload.scenario, payload.sellDate, payload.sellOrderNumber]);
+  }, [editMode, payload.scenario, payload.sellDate]);
 
   /* ---------- Save Sell Order & Generate Invoice ---------- */
   const handleSave = async () => {
@@ -362,10 +385,17 @@ const SellInvoice = () => {
             paymentStatus: "pending",
             paymentMode: "CASH",
             invoiceNo: payload.sellOrderNumber,
-            invoiceDate: new Date(payload.sellDate).toISOString(),
+            // Convert plain date string to a local-noon ISO to avoid UTC midnight shift
+            invoiceDate: (() => {
+              const [y, m, d] = (payload.sellDate as string).split("-").map(Number);
+              return new Date(y, m - 1, d, 12, 0, 0).toISOString();
+            })(),
             warehouseId: payload.warehouseId,
             customerId: finalCustomerId, // Pass the ID if we have it
-            deliveryDate: payload.deliveryDate,
+            deliveryDate: (() => {
+              const [y, m, d] = (payload.deliveryDate as string).split("-").map(Number);
+              return new Date(y, m - 1, d, 12, 0, 0).toISOString();
+            })(),
             customerInfo: {
               name: payload.customerInfo.name,
               contactPerson: payload.customerInfo.contactPerson,
@@ -489,12 +519,8 @@ const SellInvoice = () => {
                 ? {
                     sellOrderNumber: initialPayload.sellOrderNumber,
                     warehouseId: initialPayload.warehouseId,
-                    sellDate: new Date(initialPayload.sellDate)
-                      .toISOString()
-                      .split("T")[0],
-                    deliveryDate: new Date(initialPayload.deliveryDate)
-                      .toISOString()
-                      .split("T")[0],
+                    sellDate: formatDateYYYYMMDD(initialPayload.sellDate),
+                    deliveryDate: formatDateYYYYMMDD(initialPayload.deliveryDate),
                     scenario: initialPayload.scenario,
                   }
                 : {
@@ -507,10 +533,8 @@ const SellInvoice = () => {
                 ...prev,
                 sellOrderNumber: data.sellOrderNumber,
                 warehouseId: data.warehouseId,
-                sellDate: data.sellDate ? new Date(data.sellDate) : new Date(),
-                deliveryDate: data.deliveryDate
-                  ? new Date(data.deliveryDate)
-                  : new Date(),
+                sellDate: data.sellDate || formatDateYYYYMMDD(null),
+                deliveryDate: data.deliveryDate || formatDateYYYYMMDD(null),
                 scenario: data.scenario,
               }))
             }

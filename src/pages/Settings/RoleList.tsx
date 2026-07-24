@@ -1,6 +1,6 @@
-﻿import { STORAGE_KEYS } from "@/constants";
+import { STORAGE_KEYS } from "@/constants";
 import { useState, useEffect } from "react";
-import axiosInstance from '../../helper/axiosInstance';
+import axiosInstance from "@/utils/axiosInstance";
 import Cookies from "js-cookie";
 import { FaPlus } from "react-icons/fa";
 import PageMeta from "../../components/common/PageMeta";
@@ -8,9 +8,11 @@ import DataTable from "../../components/common/DataTable";
 import CollapsibleForm from "../../components/common/CollapsibleForm";
 import FormField from "../../components/common/FormField";
 import ConfirmModal from "../../components/common/ConfirmModal";
-import { BACKEND_URL } from "../../helper/BaseUrl";
+import { BACKEND_URL } from "@/utils/baseUrl";
 import { usePermission } from "../../context/PermissionContext";
-import { useToastContext } from "../../context/ToastContext/ToastContext"; // Import ToastContext
+import { useToastContext } from "../../context/ToastContext/ToastContext";
+import Button from "@/components/common/Button";
+import Badge from "@/components/common/Badge";
 
 interface Role {
     _id: string;
@@ -175,9 +177,9 @@ export default function RoleList() {
             key: "isSystem",
             header: "System",
             render: (r: Role) => (
-                <span className={`text-xs px-2 py-1 rounded ${r.isSystem ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800'}`}>
+                <Badge variant={r.isSystem ? "amber" as any : "green"} dot>
                     {r.isSystem ? "System" : "Custom"}
-                </span>
+                </Badge>
             )
         }
     ];
@@ -197,13 +199,13 @@ export default function RoleList() {
                         </p>
                     </div>
                     {hasPermission("role.create") && (
-                        <button
+                        <Button
+                            variant="primary"
+                            icon={<FaPlus />}
                             onClick={() => setShowForm(true)}
-                            className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium bg-blue-600 text-white rounded-md hover:bg-blue-700 shadow-sm hover:shadow transition-all"
                         >
-                            <FaPlus />
                             Add Role
-                        </button>
+                        </Button>
                     )}
                 </div>
 

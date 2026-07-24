@@ -1,11 +1,12 @@
-﻿import { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { FaEye, FaSearch } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import PageMeta from "../../components/common/PageMeta";
 import DataTable from "../../components/common/DataTable";
 import Toast from "../../components/common/Toast";
-import { BACKEND_URL } from "../../helper/BaseUrl";
-import axiosInstance from '../../helper/axiosInstance';
+import Badge from "../../components/common/Badge";
+import { BACKEND_URL } from "@/utils/baseUrl";
+import axiosInstance from "@/utils/axiosInstance";
 
 interface Party {
     _id: string;
@@ -63,15 +64,13 @@ export default function LedgerList() {
 
     const columns = [
         { key: "name", header: "Party Name", className: "font-medium text-slate-900 dark:text-white" },
-        { 
-            key: "partyType", 
+        {
+            key: "partyType",
             header: "Type",
             render: (p: Party) => (
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
-                    p.partyType === "Customer" ? "bg-blue-100 text-blue-700" : "bg-purple-100 text-purple-700"
-                }`}>
+                <Badge variant={p.partyType === "Customer" ? "indigo" : "purple"}>
                     {p.partyType}
-                </span>
+                </Badge>
             )
         },
         { key: "gstin", header: "GSTIN" },

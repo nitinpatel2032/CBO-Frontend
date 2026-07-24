@@ -1,4 +1,4 @@
-﻿import { STORAGE_KEYS } from "@/constants";
+import { STORAGE_KEYS } from "@/constants";
 import { useState, useEffect } from "react";
 import { FaPlus, FaFlask, FaEye, FaEyeSlash } from "react-icons/fa";
 import PageMeta from "../../components/common/PageMeta";
@@ -9,10 +9,12 @@ import ConfirmModal from "../../components/common/ConfirmModal";
 import { useCrud } from "../../hooks/useCrud";
 import { usePermission } from "../../context/PermissionContext";
 import { useToastContext } from "../../context/ToastContext/ToastContext";
-import axiosInstance from '../../helper/axiosInstance';
-import { BACKEND_URL } from "../../helper/BaseUrl";
-import { getCachedList, setCachedList } from "../../helper/sessionCache";
+import axiosInstance from "@/utils/axiosInstance";
+import { BACKEND_URL } from "@/utils/baseUrl";
+import { getCachedList, setCachedList } from "@/utils/sessionCache";
 import Cookies from "js-cookie";
+import Button from "@/components/common/Button";
+import Badge from "@/components/common/Badge";
 
 interface Warehouse {
     _id: string;
@@ -285,9 +287,9 @@ export default function UserList() {
             render: (u: User) => {
                 const roleName = typeof u.role === 'string' ? u.role : u.role.name;
                 return (
-                    <span className="px-2 py-1 rounded-md text-xs bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                    <Badge variant="indigo">
                         {roleName.replace(/_/g, " ")}
-                    </span>
+                    </Badge>
                 );
             }
         },
@@ -307,10 +309,9 @@ export default function UserList() {
             key: "isActive",
             header: "Status",
             render: (u: User) => (
-                <span className={`px-2 py-1 rounded-full text-xs ${u.isActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
-                    }`}>
+                <Badge variant={u.isActive ? "green" : "red"} dot>
                     {u.isActive ? "Active" : "Inactive"}
-                </span>
+                </Badge>
             )
         }
     ];
@@ -361,23 +362,23 @@ export default function UserList() {
                     </div>
                     <div className="flex gap-2">
                         {hasPermission("user.create") && (
-                            <button
+                            <Button
+                                variant="primary"
+                                icon={<FaPlus />}
                                 onClick={() => setShowForm(true)}
-                                className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium bg-blue-600 text-white rounded-md hover:bg-blue-700 shadow-sm hover:shadow transition-all"
                             >
-                                <FaPlus />
                                 Add User
-                            </button>
+                            </Button>
                         )}
                         {hasPermission("user.create") && (
-                            <button
+                            <Button
+                                variant="info"
+                                icon={<FaFlask size={12} />}
                                 onClick={fillSampleData}
-                                className="px-3 py-1.5 text-xs font-medium bg-purple-600 text-white rounded-md hover:bg-purple-700 shadow-sm hover:shadow transition-all flex items-center gap-1"
                                 title="Fill sample data for testing"
                             >
-                                <FaFlask size={12} />
                                 Sample Data
-                            </button>
+                            </Button>
                         )}
                     </div>
                 </div>

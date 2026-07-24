@@ -15,7 +15,7 @@ import { MdShoppingCartCheckout } from "react-icons/md";
 import { MdFormatListBulleted } from "react-icons/md";
 
 // Reports Icon
-import { FaChartLine, FaCog, FaUserShield, FaWarehouse, FaTruck, FaUsers, FaCapsules, FaLayerGroup } from "react-icons/fa";
+import { FaChartLine, FaCog, FaUserShield, FaWarehouse, FaTruck, FaUsers, FaCapsules, FaLayerGroup, FaShieldAlt } from "react-icons/fa";
 import { FiFileText } from "react-icons/fi";
 
 import { useSidebar } from "../context/SidebarContext";
@@ -149,6 +149,12 @@ const adminItems: NavItem[] = [
     name: "Roles & Permissions",
     path: "/roles",
     permission: "role.read"
+  },
+  {
+    icon: <FaShieldAlt size={20} />,
+    name: "Security Audit Logs",
+    path: "/audit-logs",
+    permission: "user.read"
   },
 ];
 

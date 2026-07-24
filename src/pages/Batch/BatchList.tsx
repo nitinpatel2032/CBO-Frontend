@@ -1,17 +1,18 @@
-﻿import { STORAGE_KEYS } from "@/constants";
+import { STORAGE_KEYS } from "@/constants";
 import { useState, useEffect } from "react";
 import PageMeta from "../../components/common/PageMeta";
 import PageBreadcrumb from "../../components/common/PageBreadCrumb";
 import Pagination from "../../components/common/Pagination"; // Assuming consistent pagination component
 import { FiCheckCircle, FiXCircle, FiEdit } from "react-icons/fi";
 import Cookies from "js-cookie";
-import axiosInstance from '../../helper/axiosInstance';
-import { BACKEND_URL } from "../../helper/BaseUrl";
-import { getCachedList, setCachedList } from "../../helper/sessionCache";
+import axiosInstance from "@/utils/axiosInstance";
+import { BACKEND_URL } from "@/utils/baseUrl";
+import { getCachedList, setCachedList } from "@/utils/sessionCache";
 import { usePermission } from "../../context/PermissionContext";
 import Swal from "sweetalert2";
 import BatchEditModal from "./BatchEditModal";
-import { formatMonthYear } from "../../helper/dateUtils";
+import { formatMonthYear } from "@/utils/dateUtils";
+import Badge from "@/components/common/Badge";
 
 
 interface Batch {
@@ -21,6 +22,7 @@ interface Batch {
     batchNo: string;
     expiryDate: string;
     quantityAvailable: number;
+    purchaseQuantity: number;
     mrp: number;
     purchasePrice: number;
     isBlocked: boolean;
@@ -176,11 +178,11 @@ const BatchList = () => {
         const expiry = new Date(batch.expiryDate);
         const daysDiff = Math.ceil((expiry.getTime() - today.getTime()) / (1000 * 3600 * 24));
 
-        if (batch.isBlocked) return { label: "Blocked", color: "bg-red-100 text-red-800" };
-        if (daysDiff < 0) return { label: "Expired", color: "bg-gray-100 text-gray-800" };
-        if (daysDiff < 30) return { label: "Expiring Soon", color: "bg-orange-100 text-orange-800" };
-        if (batch.quantityAvailable < 10) return { label: "Low Stock", color: "bg-yellow-100 text-yellow-800" };
-        return { label: "Active", color: "bg-green-100 text-green-800" };
+        if (batch.isBlocked) return { label: "Blocked", variant: "red" as const };
+        if (daysDiff < 0) return { label: "Expired", variant: "gray" as const };
+        if (daysDiff < 30) return { label: "Expiring Soon", variant: "orange" as const };
+        if (batch.quantityAvailable < 10) return { label: "Low Stock", variant: "yellow" as const };
+        return { label: "Active", variant: "green" as const };
     };
 
 
@@ -246,7 +248,8 @@ const BatchList = () => {
                                     <th className="px-6 py-3">Product Name</th>
                                     <th className="px-6 py-3">Mfg Date</th>
                                     <th className="px-6 py-3">Expiry Date</th>
-                                    <th className="px-6 py-3 text-center">Qty</th>
+                                    <th className="px-6 py-3 text-center">Purchase Qty</th>
+                                    <th className="px-6 py-3 text-center">Avail. Qty</th>
                                     <th className="px-6 py-3 text-right">MRP</th>
                                     <th className="px-6 py-3 text-center">Status</th>
                                     <th className="px-6 py-3 text-center">Actions</th>
@@ -255,11 +258,11 @@ const BatchList = () => {
                             <tbody>
                                 {loading ? (
                                     <tr>
-                                        <td colSpan={7} className="text-center py-10">Loading...</td>
+                                        <td colSpan={10} className="text-center py-10">Loading...</td>
                                     </tr>
                                 ) : batches.length === 0 ? (
                                     <tr>
-                                        <td colSpan={7} className="text-center py-10">No batches found</td>
+                                        <td colSpan={10} className="text-center py-10">No batches found</td>
                                     </tr>
                                 ) : (
                                     batches.map((batch) => {
@@ -273,12 +276,15 @@ const BatchList = () => {
                                                 </td>
                                                 <td className="px-6 py-4">{batch.manufacturingDate ? formatMonthYear(batch.manufacturingDate) : "-"}</td>
                                                 <td className="px-6 py-4">{formatMonthYear(batch.expiryDate)}</td>
+                                                <td className="px-6 py-4 text-center">
+                                                    <span className="text-xs text-gray-500 dark:text-gray-400">{batch.purchaseQuantity || 0}</span>
+                                                </td>
                                                 <td className="px-6 py-4 text-center font-semibold">{batch.quantityAvailable}</td>
                                                 <td className="px-6 py-4 text-right">₹{batch.mrp}</td>
                                                 <td className="px-6 py-4 text-center">
-                                                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${status.color}`}>
+                                                    <Badge variant={status.variant} dot>
                                                         {status.label}
-                                                    </span>
+                                                    </Badge>
                                                 </td>
                                                 <td className="px-6 py-4 text-center">
                                                     {hasPermission("product.update") && (

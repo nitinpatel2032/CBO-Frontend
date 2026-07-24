@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { roundCurrency } from "@/utils/taxUtils";
 
 /* ---------- Components ---------- */
 import Label from "../form/Label";
@@ -19,7 +20,8 @@ interface CheckoutInfo {
 
 interface MedicineInfo {
   purchasePrice: number | string; // Per Unit (Taxable)
-  gstAmount?: number | string; // Per Unit
+  gstAmount?: number | string; // Tax amount for line or unit
+  gstRate?: number | string;
   totalPrice: number | string; // Per Unit (Inclusive)
   quantity: number | string;
 }
@@ -42,33 +44,35 @@ const PurchaseCheckout = ({ setCheckout, medicines, paymentTerms = "", onPayment
   useEffect(() => {
     let gross = 0;
     let gst = 0;
-    let net = 0;
 
     medicines.forEach((med) => {
       const qty = Number(med.quantity) || 0;
       const price = Number(med.purchasePrice) || 0;
-      const tax = Number(med.gstAmount) || 0;
-      const total = Number(med.totalPrice) || 0; // Should be (price + tax)
+      const gstRate = Number(med.gstRate) || 0;
+      const lineTaxable = price * qty;
+      const lineGst = med.gstAmount !== undefined && Number(med.gstAmount) > 0
+        ? Number(med.gstAmount) * (Number(med.gstAmount) > price ? 1 : qty)
+        : lineTaxable * (gstRate / 100);
 
-      gross += price * qty;
-      gst += tax * qty;
-      net += total * qty; // Or gross + gst
+      gross += lineTaxable;
+      gst += lineGst;
     });
 
-    // Fix floating point issues
-    gross = Number(gross.toFixed(2));
-    gst = Number(gst.toFixed(2));
-    net = Number(net.toFixed(2));
-    setGrossAmount(gross);
-    setTotalGST(gst);
-    setNetAmount(net);
+    // High precision currency rounding
+    const finalGross = roundCurrency(gross);
+    const finalGst = roundCurrency(gst);
+    const finalNet = roundCurrency(finalGross + finalGst);
+
+    setGrossAmount(finalGross);
+    setTotalGST(finalGst);
+    setNetAmount(finalNet);
 
     setCheckout({
-      grossAmount: gross,
-      totalGST: gst,
-      netAmount: net,
+      grossAmount: finalGross,
+      totalGST: finalGst,
+      netAmount: finalNet,
       paidAmount: 0,
-      dueAmount: net,
+      dueAmount: finalNet,
       status: "completed",
     });
   }, [medicines, setCheckout]);

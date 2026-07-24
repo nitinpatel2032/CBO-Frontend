@@ -1,4 +1,4 @@
-﻿import { STORAGE_KEYS } from "@/constants";
+import { STORAGE_KEYS } from "@/constants";
 import { useState, useEffect } from "react";
 import { FaPlus, FaFlask } from "react-icons/fa";
 import PageMeta from "../../components/common/PageMeta";
@@ -11,9 +11,11 @@ import { useCrud } from "../../hooks/useCrud";
 import { usePermission } from "../../context/PermissionContext";
 import { sampleProduct } from "../../data/sampleData"; // DEV ONLY
 import Cookies from "js-cookie";
-import axiosInstance from '../../helper/axiosInstance';
-import { BACKEND_URL } from "../../helper/BaseUrl";
-import { getCachedList, setCachedList, invalidateListCache } from "../../helper/sessionCache";
+import axiosInstance from "@/utils/axiosInstance";
+import { BACKEND_URL } from "@/utils/baseUrl";
+import { getCachedList, setCachedList, invalidateListCache } from "@/utils/sessionCache";
+import Button from "@/components/common/Button";
+import Badge from "@/components/common/Badge";
 
 // Composition is now a single string field
 
@@ -234,10 +236,9 @@ export default function ProductList() {
             key: "isActive",
             header: "Status",
             render: (p: Product) => (
-                <span className={`px-2 py-1 rounded-full text-xs ${p.isActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
-                    }`}>
+                <Badge variant={p.isActive ? "green" : "red"} dot>
                     {p.isActive ? "Active" : "Inactive"}
-                </span>
+                </Badge>
             )
         }
     ];
@@ -271,26 +272,24 @@ export default function ProductList() {
                         )}
 
                         {hasPermission("product.create") && (
-                            <button
+                            <Button
+                                variant="primary"
+                                icon={<FaPlus />}
                                 onClick={() => setShowForm(true)}
-                                className="flex items-center gap-2 px-3 py-1.5 text-xs sm:text-sm font-medium bg-blue-600 text-white rounded-md hover:bg-blue-700 shadow-sm hover:shadow transition-all"
                             >
-                                <FaPlus />
-                                <span className="hidden xs:inline">Add Product</span>
-                                <span className="xs:hidden">Add</span>
-                            </button>
+                                Add Product
+                            </Button>
                         )}
                         {/* DEV ONLY - Sample Data Button */}
                         {hasPermission("product.create") && (
-                            <button
+                            <Button
+                                variant="info"
+                                icon={<FaFlask size={12} />}
                                 onClick={fillSampleData}
-                                className="px-3 py-1.5 text-xs font-medium bg-purple-600 text-white rounded-md hover:bg-purple-700 shadow-sm hover:shadow transition-all flex items-center gap-1"
                                 title="Fill sample data for testing"
                             >
-                                <FaFlask size={12} />
-                                <span className="hidden xs:inline">Sample Data</span>
-                                <span className="xs:hidden">Sample</span>
-                            </button>
+                                Sample Data
+                            </Button>
                         )}
                     </div>
                 </div>

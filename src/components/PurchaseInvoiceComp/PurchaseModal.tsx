@@ -567,13 +567,17 @@ const PurchaseModal: React.FC<Props> = ({
                           Mfg: {formatMonthYear(item.manufacturingDate)}
                         </div>
                       )}
-                      <div>Exp: {formatMonthYear(item.expiryDate)}</div>
-                      <div className="text-[10px] text-gray-400">
-                        Del:{" "}
-                        {new Date(item.deliveryDate)
-                          .toLocaleDateString("en-GB")
-                          .replace(/\//g, "-")}
-                      </div>
+                      {item.expiryDate ? (
+                        <div>Exp: {formatMonthYear(item.expiryDate)}</div>
+                      ) : null}
+                      {item.deliveryDate && !isNaN(new Date(item.deliveryDate).getTime()) ? (
+                        <div className="text-[10px] text-gray-400">
+                          Del:{" "}
+                          {new Date(item.deliveryDate)
+                            .toLocaleDateString("en-GB")
+                            .replace(/\//g, "-")}
+                        </div>
+                      ) : null}
                     </td>
                     <td className="px-3 py-2 text-sm text-center">
                       <Badge variant="blue" size="sm">
@@ -585,14 +589,12 @@ const PurchaseModal: React.FC<Props> = ({
                         <span className="font-medium text-gray-900 dark:text-gray-100">
                           {displayQty}
                         </span>
-                        {/* In Order view, show Received if different */}
-                        {!isEntryView &&
-                          item.receivedQuantity !== undefined &&
-                          item.receivedQuantity !== item.quantity && (
-                            <span className="text-[10px] text-orange-600 bg-orange-50 px-1 rounded dark:bg-orange-900/20 dark:text-orange-400">
-                              Rec: {item.receivedQuantity}
-                            </span>
-                          )}
+                        {/* In Order view, show Received Quantity till now */}
+                        {!isEntryView && (item.receivedQuantity !== undefined && item.receivedQuantity > 0) && (
+                          <span className="text-[10px] font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/40">
+                            Rec: {item.receivedQuantity}
+                          </span>
+                        )}
                       </div>
                     </td>
                     <td className="px-3 py-2 text-sm text-right text-gray-700 dark:text-gray-300">

@@ -1,4 +1,4 @@
-﻿import { STORAGE_KEYS } from "@/constants";
+import { STORAGE_KEYS } from "@/constants";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { FaArrowLeft, FaPlus, FaFileInvoice, FaMoneyBillWave } from "react-icons/fa";
@@ -7,8 +7,9 @@ import DataTable from "../../components/common/DataTable";
 import CollapsibleForm from "../../components/common/CollapsibleForm";
 import FormField from "../../components/common/FormField";
 import Toast from "../../components/common/Toast";
-import { BACKEND_URL } from "../../helper/BaseUrl";
-import axiosInstance from '../../helper/axiosInstance';
+import Button from "../../components/common/Button";
+import { BACKEND_URL } from "@/utils/baseUrl";
+import axiosInstance from "@/utils/axiosInstance";
 import Cookies from "js-cookie";
 import moment from "moment";
 import SearchableSelect, { SearchableSelectOption } from "../../components/common/SearchableSelect";
@@ -72,19 +73,19 @@ export default function LedgerDetail() {
     const fetchLedger = async () => {
         setLoading(true);
         try {
-            const [ledgerRes, partyRes] = await Promise.all([
-                axiosInstance.get(`${BACKEND_URL}/ledger/${id}`, ),
-                // We don't have a direct getPartyById, so we fetch from common list for now or define one
-                // For now, let's assume we can get it from the ledger entries metadata or party info in entries
-                axiosInstance.get(`${BACKEND_URL}/ledger/parties`, )
-            ]);
-
-            if (ledgerRes.data.success) {
-                setEntries(ledgerRes.data.data);
-            }
-            if (partyRes.data.success) {
-                const found = partyRes.data.data.find((p: any) => p._id === id);
-                setParty(found);
+            const res = await axiosInstance.get(`${BACKEND_URL}/ledger/${id}`);
+            if (res.data.success && res.data.data) {
+                const responseData = res.data.data;
+                const entryList = Array.isArray(responseData.entries)
+                    ? responseData.entries
+                    : Array.isArray(responseData)
+                    ? responseData
+                    : [];
+                
+                setEntries(entryList);
+                if (responseData.party) {
+                    setParty(responseData.party);
+                }
             }
         } catch (error: any) {
             showToast(error.response?.data?.message || "Failed to fetch ledger details", "error");
@@ -260,13 +261,19 @@ export default function LedgerDetail() {
         }
     ];
 
+    const safeEntries = Array.isArray(entries) ? entries : [];
+    const latestEntry = safeEntries.length > 0 ? safeEntries[safeEntries.length - 1] : null;
+    const currentBalance = latestEntry ? latestEntry.balance : 0;
+    const totalDebit = safeEntries.reduce((sum, e) => sum + (e.debit || 0), 0);
+    const totalCredit = safeEntries.reduce((sum, e) => sum + (e.credit || 0), 0);
+
     return (
         <>
-            <PageMeta title={`Ledger - ${party?.name || 'Loading...'} | CBO - MANMED`} description="View transaction history" />
+            <PageMeta title="Ledger Details | CBO - MANMED" description="View Party Ledger History" />
 
             <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
                         <button 
                             onClick={() => navigate("/ledger")}
                             className="p-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition-all"
@@ -282,13 +289,13 @@ export default function LedgerDetail() {
                             </p>
                         </div>
                     </div>
-                    <button
+                    <Button
+                        variant="primary"
+                        icon={<FaPlus />}
                         onClick={() => setShowForm(true)}
-                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 shadow-md transition-all text-sm font-medium"
                     >
-                        <FaPlus />
                         Add Payment/Receipt
-                    </button>
+                    </Button>
                 </div>
 
                 {/* Summary Cards */}
@@ -298,14 +305,14 @@ export default function LedgerDetail() {
                             <div>
                                 <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Current Balance</p>
                                 <h3 className={`text-2xl font-bold mt-1 ${
-                                    (entries[entries.length - 1]?.balance || 0) === 0 
+                                    currentBalance === 0 
                                     ? "text-green-600" 
-                                    : (entries[entries.length - 1]?.balance > 0) 
+                                    : currentBalance > 0 
                                         ? (party?.partyType === "Customer" ? "text-red-600" : "text-yellow-600")
                                         : (party?.partyType === "Supplier" ? "text-red-600" : "text-yellow-600")
                                 }`}>
-                                    ₹{Math.abs(entries[entries.length - 1]?.balance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                    <span className="text-sm ml-1">{(entries[entries.length - 1]?.balance || 0) >= 0 ? "Dr" : "Cr"}</span>
+                                    ₹{Math.abs(currentBalance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                    <span className="text-sm ml-1">{currentBalance >= 0 ? "Dr" : "Cr"}</span>
                                 </h3>
                             </div>
                             <div className="p-3 bg-blue-50 dark:bg-blue-900/20 text-blue-600 rounded-lg">
@@ -319,7 +326,7 @@ export default function LedgerDetail() {
                             <div>
                                 <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Debits (Sales/Pmts)</p>
                                 <h3 className="text-2xl font-bold mt-1 text-slate-800 dark:text-slate-200">
-                                    ₹{entries.reduce((sum, e) => sum + (e.debit || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                    ₹{totalDebit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                 </h3>
                             </div>
                             <div className="p-3 bg-green-50 dark:bg-green-900/20 text-green-600 rounded-lg">
@@ -333,7 +340,7 @@ export default function LedgerDetail() {
                             <div>
                                 <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Credits (Purch/Rects)</p>
                                 <h3 className="text-2xl font-bold mt-1 text-slate-800 dark:text-slate-200">
-                                    ₹{entries.reduce((sum, e) => sum + (e.credit || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                    ₹{totalCredit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                 </h3>
                             </div>
                             <div className="p-3 bg-purple-50 dark:bg-purple-900/20 text-purple-600 rounded-lg">
@@ -345,7 +352,7 @@ export default function LedgerDetail() {
 
                 <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md border border-slate-200 dark:border-slate-700 overflow-hidden">
                     <DataTable
-                        data={entries}
+                        data={safeEntries}
                         columns={columns}
                         loading={loading}
                         onEdit={handleEdit}

@@ -1,4 +1,4 @@
-﻿import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import axiosInstance from '../../../helper/axiosInstance';
 import Swal from "sweetalert2";
@@ -376,13 +376,18 @@ const SellHistory = () => {
     /* ---------- Format Date ---------- */
     const formatDate = (dateString: string | undefined) => {
         if (!dateString) return "-";
-        return new Date(dateString)
-            .toLocaleDateString("en-GB", {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric",
-            })
-            .replace(/\//g, "-");
+        // If plain date string like "2026-03-26", extract parts directly (no timezone shift)
+        if (typeof dateString === "string" && dateString.length >= 10 && !dateString.includes("T")) {
+            const [y, m, d] = dateString.substring(0, 10).split("-");
+            return `${d}-${m}-${y}`;
+        }
+        // ISO string — use local date parts to avoid UTC-to-IST shift
+        const dt = new Date(dateString);
+        if (isNaN(dt.getTime())) return "-";
+        const day = String(dt.getDate()).padStart(2, "0");
+        const month = String(dt.getMonth() + 1).padStart(2, "0");
+        const year = dt.getFullYear();
+        return `${day}-${month}-${year}`;
     };
 
     /* ---------- Format Currency ---------- */

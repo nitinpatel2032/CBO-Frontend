@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 // import { Link } from "react-router-dom";
 // Css
 import "./SignIn.css";
+import { APP_CONFIG } from "@/config/appConfig";
 
 // Form Components
 import Label from "../form/Label";
@@ -108,118 +109,110 @@ export default function SignInForm() {
 
   return (
     <div className="w-full">
-        <div className="mb-8 text-center">
-          {/* Logo */}
-          <img
-            src={logo}
-            alt="CBO Logo"
-            draggable="false"
-            className="w-24 mb-5 mx-auto"
-          />
-          {/* Heading */}
-          <h1 className="loginTitle my-2">CBO - MANMED</h1>
-          <p className="text-md text-gray-700 dark:text-gray-300">
-            Welcome back! Please sign in to continue
-          </p>
-        </div>
+      <div className="mb-8 text-center">
+        {/* Logo */}
+        <img
+          src={logo}
+          alt="CBO Logo"
+          draggable="false"
+          className="w-24 mb-5 mx-auto"
+        />
+        {/* Heading */}
+        <h1 className="loginTitle my-2">{APP_CONFIG.TITLE}</h1>
+        <p className="text-md text-gray-700 dark:text-gray-300">
+          Welcome back! Please sign in to continue
+        </p>
+      </div>
 
-        {/* Login Form */}
-        <form onSubmit={handleLogin} noValidate>
-          <div className="space-y-6">
-            {/* Email Field */}
-            <div>
-              <Label required>
-                <FaUser
-                  className="ml-0.5 dark:text-white/90 text-gray-800"
-                  size={18}
-                />
-                Email
-              </Label>
+      {/* Login Form */}
+      <form onSubmit={handleLogin} noValidate>
+        <div className="space-y-6">
+          {/* Email Field */}
+          <div>
+            <Label required>
+              <FaUser
+                className="ml-0.5 dark:text-white/90 text-gray-800"
+                size={18}
+              />
+              Email
+            </Label>
+            <Input
+              ref={emailRef}
+              type="email"
+              name="email"
+              id="email"
+              placeholder="Enter Email ID"
+              value={loginData.email}
+              onChange={handleLoginChange}
+              className={`px-4 py-2 rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 ${errors.email
+                ? "border-red-500 focus:ring-red-500"
+                : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500"
+                }`}
+              hint={errors.email}
+              error={Boolean(errors.email)}
+            />
+          </div>
+
+          {/* Password Field */}
+          <div>
+            <Label required>
+              <FaLock
+                className="ml-0.5 dark:text-white/90 text-gray-800"
+                size={18}
+              />
+              Password
+            </Label>
+            <div className="relative">
               <Input
-                ref={emailRef}
-                type="email"
-                name="email"
-                id="email"
-                placeholder="Enter Email ID"
-                value={loginData.email}
+                ref={passwordRef}
+                type={showPassword ? "text" : "password"}
+                name="password"
+                id="password"
+                placeholder="Enter password"
+                value={loginData.password}
                 onChange={handleLoginChange}
-                className={`px-4 py-2 rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 ${errors.email
+                className={`px-4 py-2 rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 ${errors.password
                   ? "border-red-500 focus:ring-red-500"
                   : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500"
                   }`}
-                hint={errors.email}
-                error={Boolean(errors.email)}
+                hint={errors.password}
+                error={Boolean(errors.password)}
               />
-            </div>
-
-            {/* Password Field */}
-            <div>
-              <Label required>
-                <FaLock
-                  className="ml-0.5 dark:text-white/90 text-gray-800"
-                  size={18}
-                />
-                Password
-              </Label>
-              <div className="relative">
-                <Input
-                  ref={passwordRef}
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  id="password"
-                  placeholder="Enter password"
-                  value={loginData.password}
-                  onChange={handleLoginChange}
-                  className={`px-4 py-2 rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 ${errors.password
-                    ? "border-red-500 focus:ring-red-500"
-                    : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500"
-                    }`}
-                  hint={errors.password}
-                  error={Boolean(errors.password)}
-                />
-                <span
-                  onClick={() => setShowPassword(!showPassword)}
-                  className={`absolute right-4 cursor-pointer transform -translate-y-1/2 ${errors.password ? "top-1/3 " : "top-1/2 "
-                    }`}
-                >
-                  {showPassword ? (
-                    <LuEye
-                      className="dark:text-white/90 text-gray-800"
-                      size={20}
-                    />
-                  ) : (
-                    <LuEyeClosed
-                      className="dark:text-white/90 text-gray-800"
-                      size={20}
-                    />
-                  )}
-                </span>
-              </div>
-            </div>
-
-            {/* Submit Button */}
-            <div className="flex justify-center">
-              <button
-                type="submit"
-                disabled={loading}
-                className={`w-full bg-gradient-to-r from-indigo-800 to-indigo-500 text-white py-2.5 rounded-lg font-semibold transition-all duration-300 ${loading
-                  ? "opacity-70 cursor-not-allowed"
-                  : "hover:from-indigo-900 hover:to-indigo-600 cursor-pointer"
+              <span
+                onClick={() => setShowPassword(!showPassword)}
+                className={`absolute right-4 cursor-pointer transform -translate-y-1/2 ${errors.password ? "top-1/3 " : "top-1/2 "
                   }`}
               >
-                {loading ? "Signing In..." : "Sign In"}
-              </button>
+                {showPassword ? (
+                  <LuEye
+                    className="dark:text-white/90 text-gray-800"
+                    size={20}
+                  />
+                ) : (
+                  <LuEyeClosed
+                    className="dark:text-white/90 text-gray-800"
+                    size={20}
+                  />
+                )}
+              </span>
             </div>
-
-            {/* Sign Up Link */}
-            {/* <div className="text-center text-sm text-gray-600 dark:text-gray-400">
-              Don't have an account?{" "}
-              <Link to="/signup" className="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">
-                Sign Up
-              </Link>
-            </div> */}
           </div>
-        </form>
+
+          {/* Submit Button */}
+          <div className="flex justify-center">
+            <button
+              type="submit"
+              disabled={loading}
+              className={`w-full bg-gradient-to-r from-indigo-800 to-indigo-500 text-white py-2.5 rounded-lg font-semibold transition-all duration-300 ${loading
+                ? "opacity-70 cursor-not-allowed"
+                : "hover:from-indigo-900 hover:to-indigo-600 cursor-pointer"
+                }`}
+            >
+              {loading ? "Signing In..." : "Sign In"}
+            </button>
+          </div>
+        </div>
+      </form>
     </div>
   );
 }

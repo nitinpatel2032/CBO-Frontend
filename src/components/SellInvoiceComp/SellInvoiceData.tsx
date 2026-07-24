@@ -1,4 +1,4 @@
-﻿import { STORAGE_KEYS } from "@/constants";
+import { STORAGE_KEYS } from "@/constants";
 import React, {
     useRef,
     useState,
@@ -21,10 +21,29 @@ import { getCachedWarehouse, setCachedWarehouse } from "../../helper/sessionCach
 import Cookies from "js-cookie";
 
 /* ---------- Icons ---------- */
-// Invoice Number Icon
 import { RiNumbersFill } from "react-icons/ri";
 import { MdCalendarToday } from "react-icons/md";
 
+/* ---------- Helper for Timezone-Safe YYYY-MM-DD Date Formatting ---------- */
+const formatDateYYYYMMDD = (val: any): string => {
+    if (!val) {
+        const today = new Date();
+        return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    }
+    // Already a plain date string like "2026-03-26" — return as-is
+    if (typeof val === "string" && val.length >= 10 && !val.includes("T")) {
+        return val.substring(0, 10);
+    }
+    const d = new Date(val);
+    if (isNaN(d.getTime())) {
+        const today = new Date();
+        return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    }
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+};
 
 /* ---------- Interfaces ---------- */
 
@@ -66,8 +85,8 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }
     const [invoice, setInvoice] = useState<Invoice>({
         sellOrderNumber: "",
         warehouseId: "",
-        sellDate: new Date().toISOString().split('T')[0],
-        deliveryDate: new Date().toISOString().split('T')[0],
+        sellDate: formatDateYYYYMMDD(null),
+        deliveryDate: formatDateYYYYMMDD(null),
         scenario: initialData?.scenario || "",
     });
 
@@ -116,9 +135,11 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }
 
                     if (fullWh) {
                         setWarehouses([fullWh]);
-                        const updated = { ...invoice, warehouseId: fullWh._id };
-                        setInvoice(updated);
-                        onUpdate(updated);
+                        setInvoice(prev => {
+                            const updated = { ...prev, warehouseId: fullWh._id };
+                            onUpdate(updated);
+                            return updated;
+                        });
                     }
                     return;
                 }
@@ -138,14 +159,16 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }
     useEffect(() => {
         if (warehouses.length > 0 && !invoice.warehouseId) {
             const firstWh = warehouses[0]._id;
-            const updated = { ...invoice, warehouseId: firstWh };
-            setInvoice(updated);
-            onUpdate(updated);
+            setInvoice(prev => {
+                if (prev.warehouseId) return prev; // already set, don't overwrite
+                const updated = { ...prev, warehouseId: firstWh };
+                onUpdate(updated);
+                return updated;
+            });
         }
     }, [warehouses, invoice.warehouseId]);
 
-    /* -------- Effect -------- */
-    /* -------- Effect for Initialization -------- */
+    /* -------- Initialization Effect -------- */
     useEffect(() => {
         if (!initializedRef.current) {
             let defaultWarehouseId = "";
@@ -162,8 +185,8 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }
             const data: Invoice = {
                 sellOrderNumber: initialData?.sellOrderNumber || "",
                 warehouseId: initialData?.warehouseId || defaultWarehouseId,
-                sellDate: initialData?.sellDate || new Date().toISOString().split('T')[0],
-                deliveryDate: initialData?.deliveryDate || new Date().toISOString().split('T')[0],
+                sellDate: formatDateYYYYMMDD(initialData?.sellDate),
+                deliveryDate: formatDateYYYYMMDD(initialData?.deliveryDate),
                 scenario: (initialData?.scenario as "" | "A" | "B") || "",
             };
 
