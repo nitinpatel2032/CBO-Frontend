@@ -3,7 +3,6 @@ import React, {
     useRef,
     useState,
     useImperativeHandle,
-    forwardRef,
     useEffect,
     useMemo,
 } from "react";
@@ -76,7 +75,7 @@ interface Props {
 
 
 
-const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }: Props, ref) => {
+const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLocked }: Props, ref) => {
     /* ---------- Refs ---------- */
     const sellOrderNumberRef = useRef<HTMLInputElement>(null);
     const warehouseRef = useRef<HTMLSelectElement>(null);
@@ -407,4 +406,5 @@ const SellInvoiceData = forwardRef(({ onUpdate, initialData, isWarehouseLocked }
     );
 });
 
+SellInvoiceData.displayName = "SellInvoiceData";
 export default SellInvoiceData;
