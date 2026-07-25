@@ -53,8 +53,12 @@ export function useServerEvents(
         }
       });
 
-      eventSource.onerror = (err) => {
-        console.warn("SSE Connection lost. Retrying automatically in background...", err);
+      eventSource.onerror = () => {
+        // If connection fails repeatedly or readyState is CLOSED, close to free browser HTTP sockets
+        if (eventSource.readyState === EventSource.CLOSED) {
+          console.warn("SSE Connection closed by server.");
+          eventSource.close();
+        }
       };
 
       return () => {
