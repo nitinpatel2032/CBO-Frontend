@@ -433,7 +433,7 @@ const PurchaseHistory = () => {
       key: "invoiceNo",
       header: "PO Number",
       className: "w-[16%]",
-      render: (purchase: any) => <span className="font-semibold text-slate-900 dark:text-white block truncate">{purchase.invoiceNo}</span>
+      render: (purchase: any) => <span className="font-bold text-blue-600 dark:text-blue-400 block truncate">{purchase.invoiceNo}</span>
     },
     {
       key: "invoiceDate",

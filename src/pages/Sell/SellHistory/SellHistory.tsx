@@ -455,7 +455,7 @@ const SellHistory = () => {
             header: "SO Number",
             className: "w-[16%]",
             render: (sell: any) => (
-                <span className="font-semibold text-slate-900 dark:text-white block truncate">
+                <span className="font-bold text-blue-600 dark:text-blue-400 block truncate">
                     {sell.invoiceNo || sell.billNumber || sell.sellOrderNumber}
                 </span>
             )

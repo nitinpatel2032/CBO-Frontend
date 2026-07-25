@@ -9,6 +9,7 @@ import PageMeta from "../../../components/common/PageMeta";
 import Pagination from "../../../components/common/Pagination";
 import DataTable from "../../../components/common/DataTable";
 import Badge from "../../../components/common/Badge";
+import SearchableSelect from "../../../components/common/SearchableSelect";
 
 /* ---------- Server ---------- */
 import { BACKEND_URL } from "../../../helper/BaseUrl";
@@ -555,22 +556,17 @@ const PurchaseEntryList = () => {
         {/* Header with Create Entry Controls */}
         <div className="flex justify-between items-center bg-slate-700 dark:bg-slate-800 px-4 py-2 rounded-t-xl text-white border-b border-slate-600/50 dark:border-slate-700/80 shadow-2xs min-h-[52px]">
           <span className="text-base font-bold tracking-tight text-white dark:text-slate-100">
-            Purchase Entry List
+            Purchase Entry History
           </span>
 
           <div className="flex gap-3 items-center">
-            <select
+            <SearchableSelect
+              placeholder="Select Pending PO..."
               value={selectedPendingPO}
-              onChange={(e) => setSelectedPendingPO(e.target.value)}
-              className="bg-white text-slate-800 text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-slate-400 w-60 shadow-2xs border border-slate-200 cursor-pointer"
-            >
-              <option value="">Select Pending PO...</option>
-              {pendingPOs.map((po) => (
-                <option key={po.value} value={po.value}>
-                  {po.label}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setSelectedPendingPO(val)}
+              options={pendingPOs}
+              className="w-60 text-slate-900"
+            />
             <button
               onClick={handleCreateEntry}
               disabled={!selectedPendingPO}
