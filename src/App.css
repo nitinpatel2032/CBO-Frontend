@@ -38,21 +38,31 @@ input[type="number"] {
 
 /* --------------- Webkit Scrollbar --------------- */
 ::-webkit-scrollbar {
-  width: 8px;
-  border-radius: 20px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
-  width: 5px;
-  background-color: transparent;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
   cursor: pointer;
-  width: 5px;
-  background-color: #696969;
-  border-radius: 20px;
-  border: 6px solid transparent;
+  background-color: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background-color: #475569;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.dark * {
+  scrollbar-color: #475569 transparent;
 }
 
 .hover-scroll {

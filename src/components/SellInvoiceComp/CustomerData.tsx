@@ -631,16 +631,16 @@ const CustomerData = React.forwardRef(({ onUpdate, initialData, scenario }: Prop
     return (
         <div className="w-full p-3">
             {/* Customer Header with Integrated Search */}
-            <div className="w-full mb-3 bg-slate-600 dark:bg-slate-700 px-3 py-1.5 text-base rounded-md text-white font-medium shadow-sm flex justify-between items-center">
+            <div className="w-full mb-3 bg-slate-700 dark:bg-slate-800 px-4 py-2 text-sm font-bold tracking-wide rounded-lg text-white shadow-2xs flex justify-between items-center min-h-[44px]">
                 <span>Customer Details</span>
 
                 {/* Search Bar inside Header */}
                 <div className="relative w-1/2 md:w-1/3" ref={dropdownRef}>
-                    <div className="flex gap-2 items-center flex-1 border text-sm focus-within:ring-2 focus-within:ring-green-500 px-3 py-1 rounded-md bg-white text-gray-800">
-                        <IoSearch className="text-gray-500" size={16} />
+                    <div className="flex gap-2 items-center flex-1 border border-slate-300 dark:border-slate-600 text-sm focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500 px-3 py-1 rounded-md bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200">
+                        <IoSearch className="text-gray-500 dark:text-gray-400" size={16} />
                         <input
                             type="text"
-                            className="w-full text-sm focus:outline-none bg-transparent placeholder-gray-500"
+                            className="w-full text-sm focus:outline-none bg-transparent placeholder-gray-500 dark:placeholder-gray-400 dark:text-slate-200"
                             placeholder="Search or select customer..."
                             onChange={handleCustomerSearch}
                             onFocus={() => setShowDropdown(true)}

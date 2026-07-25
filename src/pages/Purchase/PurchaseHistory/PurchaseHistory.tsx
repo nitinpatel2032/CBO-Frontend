@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axiosInstance from '../../../helper/axiosInstance';
 import Swal from "sweetalert2";
@@ -6,14 +6,9 @@ import Swal from "sweetalert2";
 /* ---------- Components ---------- */
 import PageBreadcrumb from "../../../components/common/PageBreadCrumb";
 import PageMeta from "../../../components/common/PageMeta";
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableCell,
-} from "../../../components/ui/table";
 import Pagination from "../../../components/common/Pagination";
+import DataTable from "../../../components/common/DataTable";
+import Badge from "../../../components/common/Badge";
 
 /* ---------- Server ---------- */
 import { BACKEND_URL } from "../../../helper/BaseUrl";
@@ -427,194 +422,137 @@ const PurchaseHistory = () => {
     fetchPurchaseHistory(page);
   };
 
+  const columns = [
+    {
+      key: "sno",
+      header: "S.No",
+      render: (_: any, index?: number) => ((currentPage - 1) * 10 + (index ?? 0) + 1)
+    },
+    {
+      key: "invoiceNo",
+      header: "PO Number",
+      render: (purchase: any) => <span className="font-semibold text-slate-900 dark:text-white">{purchase.invoiceNo}</span>
+    },
+    {
+      key: "invoiceDate",
+      header: "Purchase Date",
+      render: (purchase: any) => formatDate(purchase.invoiceDate)
+    },
+    {
+      key: "supplier",
+      header: "Supplier",
+      render: (purchase: any) => (
+        <span className="font-medium text-slate-900 dark:text-white">
+          {purchase.supplierId?.name || "N/A"}
+        </span>
+      )
+    },
+    {
+      key: "items",
+      header: "Items",
+      render: (purchase: any) => (
+        <Badge variant="blue">
+          {purchase.itemCount ?? purchase.items?.length ?? 0} item{(purchase.itemCount ?? purchase.items?.length ?? 0) !== 1 ? "s" : ""}
+        </Badge>
+      )
+    },
+    {
+      key: "netAmount",
+      header: "Amount",
+      className: "font-semibold text-slate-900 dark:text-white",
+      render: (purchase: any) => formatCurrency(purchase.netAmount)
+    },
+    {
+      key: "actions",
+      header: "Actions",
+      className: "text-center",
+      render: (purchase: any) => (
+        <div className="flex items-center justify-center gap-1.5">
+          <button
+            onClick={() => handleView(purchase)}
+            className="p-1.5 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors cursor-pointer"
+            title="View Details"
+          >
+            <FiEye size={16} />
+          </button>
+          {purchase.status !== "COMPLETED" && (
+            <>
+              <button
+                onClick={() => handleEdit(purchase._id, purchase.status)}
+                className="p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/30 rounded-lg transition-colors cursor-pointer"
+                title="Edit Purchase"
+              >
+                <FiEdit size={16} />
+              </button>
+              {purchase.status === "PENDING" && (
+                <button
+                  onClick={() => handleDelete(purchase._id)}
+                  className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors cursor-pointer"
+                  title="Delete Purchase"
+                >
+                  <MdDelete size={16} />
+                </button>
+              )}
+            </>
+          )}
+          <button
+            onClick={() => handleDownload(purchase)}
+            disabled={isDownloading === purchase._id}
+            className="p-1.5 text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-900/30 rounded-lg transition-colors cursor-pointer disabled:opacity-60"
+            title="Download PDF"
+          >
+            {isDownloading === purchase._id ? (
+              <div className="w-4 h-4 rounded-full border-2 border-purple-600 border-t-transparent animate-spin" />
+            ) : (
+              <FiDownload size={16} />
+            )}
+          </button>
+        </div>
+      )
+    }
+  ];
+
   return (
     <>
-      <PageMeta title="Purchase History | CBO - MANMED" description="" />
+      <PageMeta title="Purchase Orders | CBO - MANMED" description="View and manage purchase orders" />
       <PageBreadcrumb pageTitle="Purchase History" />
 
-      <div className="rounded-lg border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
-        {/* Heading */}
-        <div className="w-full bg-blue-600 dark:bg-blue-800 px-4 py-1.5 rounded-tl-lg rounded-tr-lg text-white flex justify-between items-center">
-          <span className="text-lg font-semibold dark:text-gray-100">
-            Purchase History
-          </span>
+      <div className="space-y-3.5">
+        <div className="flex justify-between items-center bg-brand-600 dark:bg-slate-800/95 px-4 py-2 rounded-t-xl text-white border-b border-brand-700/50 dark:border-slate-700/80 shadow-2xs min-h-[52px]">
+          <span className="text-base font-bold tracking-tight text-white dark:text-slate-100">Purchase History</span>
           <button
             onClick={() => navigate("/purchase-invoice")}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-md text-blue-600 bg-white transition font-medium text-sm hover:bg-gray-100"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-md text-brand-700 bg-white hover:bg-brand-50 transition font-semibold text-xs cursor-pointer shadow-2xs shrink-0"
           >
             <FiPlus size={16} />
             New Purchase
           </button>
         </div>
 
-        {/* Table Content */}
-        <div className="p-4">
-          {loading ? (
-            <div className="flex justify-center items-center py-20">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-            </div>
-          ) : purchases.length === 0 ? (
-            <div className="text-center py-20 text-gray-500 dark:text-gray-400">
-              No Purchase Records Found
-            </div>
-          ) : (
-            <>
-              <div className="overflow-x-auto">
-                <Table className="border-collapse min-w-full">
-                  <TableHeader className="bg-gray-50 dark:bg-gray-800/50">
-                    <TableRow>
-                      <TableCell
-                        isHeader
-                        className="px-4 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
-                      >
-                        S.No
-                      </TableCell>
-                      <TableCell
-                        isHeader
-                        className="px-4 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
-                      >
-                        PO Number
-                      </TableCell>
-                      <TableCell
-                        isHeader
-                        className="px-4 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
-                      >
-                        Purchase Date
-                      </TableCell>
-                      <TableCell
-                        isHeader
-                        className="px-4 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
-                      >
-                        Supplier
-                      </TableCell>
-                      <TableCell
-                        isHeader
-                        className="px-4 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
-                      >
-                        Items
-                      </TableCell>
-                      <TableCell
-                        isHeader
-                        className="px-4 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
-                      >
-                        Amount
-                      </TableCell>
-                      <TableCell
-                        isHeader
-                        className="px-4 py-2 text-center text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
-                      >
-                        Actions
-                      </TableCell>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {purchases.map((purchase, index) => (
-                      <TableRow
-                        key={purchase._id}
-                        className="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition"
-                      >
-                        <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 whitespace-nowrap">
-                          {(currentPage - 1) * 10 + index + 1}
-                        </TableCell>
-                        <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 font-medium whitespace-nowrap">
-                          {purchase.invoiceNo}
-                        </TableCell>
-                        <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 whitespace-nowrap">
-                          {/* <div className="flex items-center gap-1.5">
-                                                        <BsCalendarDateFill
-                                                            size={14}
-                                                            className="text-blue-600"
-                                                        /> */}
-                          {formatDate(purchase.invoiceDate)}
-                          {/* </div> */}
-                        </TableCell>
-                        <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 whitespace-nowrap">
-                          <div>
-                            <div className="font-medium whitespace-nowrap">
-                              {purchase.supplierId?.name || "N/A"}
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 whitespace-nowrap">
-                          <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 px-2 py-1 rounded-full text-xs font-medium">
-                            {purchase.itemCount ?? purchase.items?.length ?? 0} item
-                            {(purchase.itemCount ?? purchase.items?.length ?? 0) !== 1 ? "s" : ""}
-                          </span>
-                        </TableCell>
-                        <TableCell className="px-4 py-2 text-xs font-semibold text-gray-900 dark:text-gray-100 border-b dark:border-gray-700 whitespace-nowrap">
-                          {formatCurrency(purchase.netAmount)}
-                        </TableCell>
-                        <TableCell className="px-4 py-2 text-xs border-b dark:border-gray-700">
-                          <div className="flex justify-center gap-2">
-                            <button
-                              onClick={() => handleView(purchase)}
-                              className="p-1 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md transition"
-                              title="View Details"
-                            >
-                              <FiEye size={16} />
-                            </button>
+        {/* Shared DataTable Primitive */}
+        <DataTable data={purchases} columns={columns} loading={loading} actions={false} />
 
-                            {purchase.status !== "COMPLETED" && (
-                              <>
-                                <button
-                                  onClick={() =>
-                                    handleEdit(purchase._id, purchase.status)
-                                  }
-                                  className="p-1 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-md transition"
-                                  title="Edit Purchase"
-                                >
-                                  <FiEdit size={16} />
-                                </button>
-                                {/* Show Delete only if Pending */}
-                                {purchase.status === "PENDING" && (
-                                  <button
-                                    onClick={() => handleDelete(purchase._id)}
-                                    className="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition"
-                                    title="Delete Purchase"
-                                  >
-                                    <MdDelete size={18} />
-                                  </button>
-                                )}
-                              </>
-                            )}
-                            <button
-                              onClick={() => handleDownload(purchase)}
-                              disabled={isDownloading === purchase._id}
-                              className="p-1 text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-900/20 rounded-md transition"
-                              title="Download PDF"
-                            >
-                              {isDownloading === purchase._id ? (
-                                <div className="w-4 h-4 rounded-full border-2 border-purple-600 border-t-transparent animate-spin" />
-                              ) : (
-                                <FiDownload size={16} />
-                              )}
-                            </button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-3 sm:px-6 rounded-b-lg">
+            <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm text-gray-700 dark:text-gray-300">
+                  Showing <span className="font-medium">{(currentPage - 1) * 10 + 1}</span> to{" "}
+                  <span className="font-medium">
+                    {Math.min(currentPage * 10, totalItems)}
+                  </span>{" "}
+                  of <span className="font-medium">{totalItems}</span> results
+                </p>
               </div>
-
-              {/* Pagination */}
-              {totalPages > 1 && (
-                <div className="mt-4 flex justify-between items-center">
-                  <div className="text-sm text-gray-600 dark:text-gray-400">
-                    Showing {(currentPage - 1) * 10 + 1} to{" "}
-                    {Math.min(currentPage * 10, totalItems)} of {totalItems}{" "}
-                    entries
-                  </div>
-                  <Pagination
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    onPageChange={handlePageChange}
-                  />
-                </div>
-              )}
-            </>
-          )}
-        </div>
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       {/* View Modal */}

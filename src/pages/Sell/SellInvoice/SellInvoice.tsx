@@ -505,8 +505,8 @@ const SellInvoice = () => {
       ) : (
         <div className="rounded-lg border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
           {/* Heading */}
-          <div className="w-full bg-green-600 dark:text-gray-300 dark:bg-green-800 px-4 py-2 rounded-tl-lg rounded-tr-lg text-white flex justify-between items-center">
-            <span className="text-lg font-semibold dark:text-gray-100">
+          <div className="w-full bg-emerald-600 dark:bg-emerald-800 px-4 py-2 rounded-t-xl text-white flex justify-between items-center border-b border-emerald-700/50 shadow-2xs min-h-[52px]">
+            <span className="text-base font-bold tracking-tight text-white dark:text-slate-100">
               {editMode ? "Edit Sales Invoice" : "Create Sales Invoice"}
             </span>
           </div>
@@ -591,20 +591,18 @@ const SellInvoice = () => {
           <div className="flex justify-end m-4 gap-2">
             <button
               onClick={() => (window.location.href = "/sales-history")}
-              className="bg-gray-600 text-white px-4 py-1.5 text-sm rounded-md hover:bg-gray-700 transition"
+              className="px-4 py-1.5 text-sm font-medium rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
             >
               {editMode ? "Cancel" : "Back to History"}
             </button>
             <button
               onClick={handleSave}
               disabled={payload.items.length === 0 || loading}
-              className={`bg-green-600 text-white px-4 py-1.5 text-sm rounded-md hover:bg-green-700 transition 
-            ${
-              payload.items.length === 0 || loading
-                ? "cursor-not-allowed opacity-50"
-                : "cursor-pointer opacity-100"
-            }
-            `}
+              className={`bg-emerald-600 dark:bg-emerald-700 hover:bg-emerald-700 dark:hover:bg-emerald-800 text-white px-4 py-1.5 text-sm font-semibold rounded-md shadow-2xs transition ${
+                payload.items.length === 0 || loading
+                  ? "cursor-not-allowed opacity-50"
+                  : "cursor-pointer opacity-100"
+              }`}
             >
               {loading
                 ? editMode

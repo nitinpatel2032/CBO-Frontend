@@ -508,7 +508,6 @@ const DeliveryData = React.forwardRef(({ onUpdate, initialData, entryMode, editE
 
   /* ---------- Fill Dummy Data ---------- */
   const fillDummyData = () => {
-    // same dummy data
     const dummyData: DeliveryInfo = {
       name: "XYZ Medical Store",
       contactPerson: "Amit Sharma",
@@ -520,7 +519,7 @@ const DeliveryData = React.forwardRef(({ onUpdate, initialData, entryMode, editE
       dlNo2: "",
       gstin: "27ABCDE1234F1Z5",
       cin: "U12345MH2021PLC123456"
-    }
+    };
     setDeliveryInfo(dummyData);
     onUpdate(dummyData);
   };
@@ -528,12 +527,11 @@ const DeliveryData = React.forwardRef(({ onUpdate, initialData, entryMode, editE
   /* ---------- Expose validate() and fillDummyData to parent ---------- */
   useImperativeHandle(ref, () => ({
     validate: () => {
-      // same loop
       let valid = true;
       for (const field of deliveryFields) {
         const name = field.name;
         const value = deliveryInfo[name as keyof DeliveryInfo];
-        const isValid = validateField(name, String(value ?? "")); // Cast to string
+        const isValid = validateField(name, String(value ?? ""));
         if (!isValid && valid) {
           field.ref.current?.focus();
           valid = false;
@@ -549,7 +547,7 @@ const DeliveryData = React.forwardRef(({ onUpdate, initialData, entryMode, editE
   return (
     <div className="w-full p-3">
       {/* Search/Select Warehouse */}
-      <div className="w-full mb-3 bg-gradient-to-r from-slate-600 to-slate-700 dark:from-slate-700 dark:to-slate-800 px-3 py-1.5 text-base rounded-md text-white font-medium shadow-sm flex justify-between items-center">
+      <div className="w-full mb-3 bg-slate-700 dark:bg-slate-800 px-4 h-[44px] text-sm font-bold tracking-wide rounded-lg text-white shadow-2xs flex justify-between items-center">
         <span>Delivery Details</span>
 
         {/* Warehouse Dropdown */}
@@ -572,7 +570,6 @@ const DeliveryData = React.forwardRef(({ onUpdate, initialData, entryMode, editE
 
       <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-3">
         {deliveryFields.map((field) => (
-          // ... fields
           <div key={field.name} className={field.name === "address" ? "md:row-span-2 col-span-2" : ""}>
             <Label required={field.required}>{field.icon} {field.label}</Label>
             {field.name === "address" ? (
@@ -589,7 +586,7 @@ const DeliveryData = React.forwardRef(({ onUpdate, initialData, entryMode, editE
                 error={Boolean(deliveryInfoError[field.name as keyof DeliveryInfoError])}
                 className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 w-full ${(entryMode || editEntryMode) ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${deliveryInfoError[field.name as keyof DeliveryInfoError]
                   ? "border border-red-500 focus:ring-red-500"
-                  : "border border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500"
+                  : "border border-slate-200 dark:border-neutral-700 focus:ring-brand-500 focus:border-brand-500 dark:focus:border-brand-500"
                   }`}
               />
             ) : (
@@ -606,7 +603,7 @@ const DeliveryData = React.forwardRef(({ onUpdate, initialData, entryMode, editE
                 error={Boolean(deliveryInfoError[field.name as keyof DeliveryInfoError])}
                 className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 ${(entryMode || editEntryMode) ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${deliveryInfoError[field.name as keyof DeliveryInfoError]
                   ? "border border-red-500 focus:ring-red-500"
-                  : "border border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500"
+                  : "border border-slate-200 dark:border-neutral-700 focus:ring-brand-500 focus:border-brand-500 dark:focus:border-brand-500"
                   }`}
               />
             )}

@@ -29,7 +29,7 @@ export default function FormField({
     maxLength,
     disabled = false
 }: FormFieldProps) {
-    const baseInputClass = "w-full px-3 py-1.5 text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors";
+    const baseInputClass = "w-full px-3 py-2 text-xs font-normal border border-slate-300 dark:border-slate-700/80 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all shadow-2xs";
 
     if (type === "checkbox") {
         return (
@@ -40,9 +40,9 @@ export default function FormField({
                     name={name}
                     checked={value}
                     onChange={onChange}
-                    className="w-4 h-4 text-blue-600 bg-white dark:bg-slate-700 border-slate-300 dark:border-slate-600 rounded focus:ring-2 focus:ring-blue-500"
+                    className="w-4 h-4 text-brand-500 bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 rounded focus:ring-2 focus:ring-brand-500/20 cursor-pointer"
                 />
-                <label htmlFor={name} className="text-sm font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+                <label htmlFor={name} className="text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
                     {label}
                 </label>
             </div>
@@ -51,8 +51,8 @@ export default function FormField({
 
     return (
         <div className={className}>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                {label} {required && <span className="text-red-500">*</span>}
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                {label} {required && <span className="text-rose-500">*</span>}
             </label>
 
             {type === "textarea" ? (

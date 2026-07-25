@@ -1,7 +1,8 @@
 import { STORAGE_KEYS } from "@/constants";
 import { useState, useEffect } from "react";
-import { FaPlus, FaFlask, FaEye, FaEyeSlash } from "react-icons/fa";
+import { FaPlus, FaEye, FaEyeSlash } from "react-icons/fa";
 import PageMeta from "../../components/common/PageMeta";
+import PageBreadcrumb from "../../components/common/PageBreadCrumb";
 import DataTable from "../../components/common/DataTable";
 import CollapsibleForm from "../../components/common/CollapsibleForm";
 import FormField from "../../components/common/FormField";
@@ -232,19 +233,7 @@ export default function UserList() {
         });
     };
 
-    // DEV ONLY - Fill form with sample data
-    const fillSampleData = () => {
-        setFormData({
-            name: "John Doe",
-            email: "john.doe@example.com",
-            mobileNo: "9876543210",
-            password: "Password@123",
-            role: "SALES_USER",
-            assignedWarehouse: "",
-            isActive: true
-        });
-        setShowForm(true);
-    };
+
 
     const handleCloseForm = () => {
         setShowForm(false);
@@ -350,18 +339,12 @@ export default function UserList() {
         <>
             <PageMeta title="Users | CBO - MANMED" description="Manage User Accounts" />
 
-            <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-xl font-semibold text-slate-800 dark:text-slate-200">
-                            User Accounts
-                        </h1>
-                        <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                            Manage users and assign warehouses
-                        </p>
-                    </div>
-                    <div className="flex gap-2">
-                        {hasPermission("user.create") && (
+            <div className="space-y-3.5">
+                <PageBreadcrumb
+                    pageTitle="User Accounts"
+                    subTitle="Manage team accounts, assign warehouse scopes, and configure access permissions"
+                    rightAction={
+                        hasPermission("user.create") && (
                             <Button
                                 variant="primary"
                                 icon={<FaPlus />}
@@ -369,19 +352,9 @@ export default function UserList() {
                             >
                                 Add User
                             </Button>
-                        )}
-                        {hasPermission("user.create") && (
-                            <Button
-                                variant="info"
-                                icon={<FaFlask size={12} />}
-                                onClick={fillSampleData}
-                                title="Fill sample data for testing"
-                            >
-                                Sample Data
-                            </Button>
-                        )}
-                    </div>
-                </div>
+                        )
+                    }
+                />
 
                 <CollapsibleForm
                     isOpen={showForm}

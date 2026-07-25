@@ -1,13 +1,14 @@
 import { useState, useEffect } from "react";
-import { FaPlus, FaTrash, FaFlask } from "react-icons/fa";
+import { FaPlus, FaTrash } from "react-icons/fa";
 import PageMeta from "../../components/common/PageMeta";
+import PageBreadcrumb from "../../components/common/PageBreadCrumb";
 import DataTable from "../../components/common/DataTable";
 import CollapsibleForm from "../../components/common/CollapsibleForm";
 import FormField from "../../components/common/FormField";
 import ConfirmModal from "../../components/common/ConfirmModal";
 import Toast from "../../components/common/Toast";
 import { useCrud } from "../../hooks/useCrud";
-import { sampleSupplier } from "../../data/sampleData"; // DEV ONLY
+
 import { usePermission } from "../../context/PermissionContext";
 import { invalidateListCache } from "@/utils/sessionCache";
 import Button from "@/components/common/Button";
@@ -151,21 +152,7 @@ export default function SupplierList() {
         });
     };
 
-    // DEV ONLY - Fill form with sample data
-    const fillSampleData = () => {
-        setFormData({
-            name: sampleSupplier.name,
-            gstin: sampleSupplier.gstin || "",
-            cin: sampleSupplier.cin || "",
-            drugLicenseNo: sampleSupplier.drugLicenseNo || "",
-            address: sampleSupplier.address,
-            pincode: sampleSupplier.pincode,
-            contactPersons: sampleSupplier.contactPersons || [],
 
-            isActive: sampleSupplier.isActive
-        });
-        setShowForm(true);
-    };
 
     const handleCloseForm = () => {
         setShowForm(false);
@@ -227,18 +214,12 @@ export default function SupplierList() {
         <>
             <PageMeta title="Suppliers | CBO - MANMED" description="Manage Suppliers" />
 
-            <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-xl font-semibold text-slate-800 dark:text-slate-200">
-                            Suppliers
-                        </h1>
-                        <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                            Manage supplier information and contacts
-                        </p>
-                    </div>
-                    <div className="flex gap-2">
-                        {hasPermission("supplier.create") && (
+            <div className="space-y-3.5">
+                <PageBreadcrumb
+                    pageTitle="Suppliers"
+                    subTitle="Manage vendor profiles, tax registration, and primary contact channels"
+                    rightAction={
+                        hasPermission("supplier.create") && (
                             <Button
                                 variant="primary"
                                 icon={<FaPlus />}
@@ -246,20 +227,9 @@ export default function SupplierList() {
                             >
                                 Add Supplier
                             </Button>
-                        )}
-                        {/* DEV ONLY - Sample Data Button */}
-                        {hasPermission("supplier.create") && (
-                            <Button
-                                variant="info"
-                                icon={<FaFlask size={12} />}
-                                onClick={fillSampleData}
-                                title="Fill sample data for testing"
-                            >
-                                Sample Data
-                            </Button>
-                        )}
-                    </div>
-                </div>
+                        )
+                    }
+                />
 
 
                 {/* Collapsible Form */}

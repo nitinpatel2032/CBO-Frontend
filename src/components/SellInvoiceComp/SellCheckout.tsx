@@ -64,51 +64,50 @@ const SellCheckout = ({ onUpdate, medicines, initialPaymentTerms }: Props) => {
     return (
         <div className="w-full flex flex-col border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 shadow-lg">
             {/* Header */}
-            <span className="bg-gradient-to-r from-green-400 to-green-500 dark:from-green-500 dark:to-green-600 w-full p-2 text-center text-base font-semibold rounded-t-xl text-green-950 dark:text-green-50 shadow-sm">
+            <div className="w-full bg-emerald-600 dark:bg-emerald-800 px-4 h-[50px] text-center text-sm font-bold tracking-wide uppercase rounded-t-xl text-white shadow-2xs border-b border-emerald-700/50 flex items-center justify-center">
                 Checkout
-            </span>
+            </div>
 
             {/* Financial Information */}
-            <div className="flex flex-col p-3 gap-3">
+            <div className="flex flex-col p-3 gap-2">
                 {/* Gross Amount */}
-                <div className="flex flex-wrap gap-2 justify-between items-center text-sm">
-                    <span className="text-gray-600 dark:text-gray-300">Gross Amount</span>
-                    <span className="text-gray-900 dark:text-white font-semibold break-all">
-                        ₹{Number(grossAmount.toFixed(2)).toLocaleString("en-IN")}
+                <div className="flex justify-between items-center text-sm">
+                    <span className="text-slate-600 dark:text-slate-400 font-medium">Gross Amount</span>
+                    <span className="font-semibold text-slate-800 dark:text-slate-200 break-all">
+                        ₹{grossAmount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                 </div>
 
                 {/* Total GST */}
-                <div className="flex flex-wrap gap-2 justify-between items-center text-sm">
-                    <span className="text-gray-600 dark:text-gray-300">Total GST</span>
-                    <span className="text-gray-900 dark:text-white font-semibold break-all">
-                        ₹{Number(totalGST.toFixed(2)).toLocaleString("en-IN")}
+                <div className="flex justify-between items-center text-sm">
+                    <span className="text-slate-600 dark:text-slate-400 font-medium">Total GST</span>
+                    <span className="font-semibold text-slate-600 dark:text-slate-300 break-all">
+                        +₹{totalGST.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                 </div>
 
-                <hr className="border-slate-300 dark:border-neutral-700 my-1" />
+                <hr className="border-slate-200 dark:border-gray-700" />
 
                 {/* Net Amount (Final Total) */}
-                <div className="flex flex-wrap gap-2 justify-between items-center text-base font-bold">
-                    <span className="text-black-600 dark:text-white">Net Amount</span>
-                    <span className="text-green-600 dark:text-green-400 break-all">
-                        ₹{Number(netAmount.toFixed(2)).toLocaleString("en-IN")}
+                <div className="flex justify-between items-center text-sm font-semibold">
+                    <span className="text-slate-800 dark:text-white font-bold">Net Amount</span>
+                    <span className="text-base font-bold text-emerald-600 dark:text-emerald-400 break-all">
+                        ₹{netAmount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                 </div>
 
-                <hr className="border-slate-300 dark:border-neutral-700 my-1.5" />
-
+                <hr className="border-slate-200 dark:border-gray-700 my-1" />
 
                 {/* Payment Terms */}
-                <div className="">
+                <div className="flex flex-col gap-1.5">
                     <Label required>Payment Terms</Label>
                     <Textarea
-                        placeholder="e.g., 30 days, Net 30, Payment on delivery, etc."
+                        placeholder="Enter payment terms (e.g., Net 30, Due on Receipt, etc.)"
                         maxLength={500}
                         rows={3}
                         className={`px-3 py-2 text-sm rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 resize-none ${paymentTermsError
                             ? "border-red-500 focus:ring-red-500"
-                            : "border-slate-200 dark:border-neutral-700 focus:ring-green-500"
+                            : "border-slate-200 dark:border-neutral-700 focus:ring-emerald-500 focus:border-emerald-500 dark:focus:border-emerald-500"
                             }`}
                         value={paymentTerms}
                         onChange={(e) => {

@@ -1,7 +1,8 @@
 import { STORAGE_KEYS } from "@/constants";
 import { useState, useEffect } from "react";
-import { FaPlus, FaFlask, FaTrash } from "react-icons/fa";
+import { FaPlus, FaTrash } from "react-icons/fa";
 import PageMeta from "../../components/common/PageMeta";
+import PageBreadcrumb from "../../components/common/PageBreadCrumb";
 import DataTable from "../../components/common/DataTable";
 import CollapsibleForm from "../../components/common/CollapsibleForm";
 import FormField from "../../components/common/FormField";
@@ -9,7 +10,7 @@ import ConfirmModal from "../../components/common/ConfirmModal";
 import Toast from "../../components/common/Toast";
 import { useCrud } from "../../hooks/useCrud";
 import { usePermission } from "../../context/PermissionContext";
-import { sampleCustomer } from "../../data/sampleData"; // DEV ONLY
+
 
 import Cookies from "js-cookie";
 import { invalidateListCache } from "@/utils/sessionCache";
@@ -195,21 +196,7 @@ export default function CustomerList() {
         });
     };
 
-    // DEV ONLY - Fill form with sample data
-    const fillSampleData = () => {
-        setFormData({
-            name: sampleCustomer.name,
-            gstin: sampleCustomer.gstin || "",
-            panNo: sampleCustomer.panNo || "",
-            drugLicenseNo: sampleCustomer.drugLicenseNo || "",
-            address: sampleCustomer.address,
-            pincode: sampleCustomer.pincode,
-            warehouseId: "",
-            contactPersons: sampleCustomer.contactPersons || [],
-            isActive: sampleCustomer.isActive
-        });
-        setShowForm(true);
-    };
+
 
     const handleCloseForm = () => {
         setShowForm(false);
@@ -270,18 +257,12 @@ export default function CustomerList() {
         <>
             <PageMeta title="Customers | CBO - MANMED" description="Manage Customers" />
 
-            <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-xl font-semibold text-slate-800 dark:text-slate-200">
-                            Customers
-                        </h1>
-                        <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                            Manage customer database
-                        </p>
-                    </div>
-                    <div className="flex gap-2">
-                        {hasPermission("customer.create") && (
+            <div className="space-y-3.5">
+                <PageBreadcrumb
+                    pageTitle="Customers"
+                    subTitle="Manage customer records, contact information, and billing defaults"
+                    rightAction={
+                        hasPermission("customer.create") && (
                             <Button
                                 variant="primary"
                                 icon={<FaPlus />}
@@ -289,20 +270,9 @@ export default function CustomerList() {
                             >
                                 Add Customer
                             </Button>
-                        )}
-                        {/* DEV ONLY - Sample Data Button */}
-                        {hasPermission("customer.create") && (
-                            <Button
-                                variant="info"
-                                icon={<FaFlask size={12} />}
-                                onClick={fillSampleData}
-                                title="Fill sample data for testing"
-                            >
-                                Sample Data
-                            </Button>
-                        )}
-                    </div>
-                </div>
+                        )
+                    }
+                />
 
                 {/* Collapsible Form */}
                 <CollapsibleForm

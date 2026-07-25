@@ -940,9 +940,9 @@ const SellMedicine = React.forwardRef(
                   key={index}
                   className="w-full border border-slate-200 dark:border-neutral-700 rounded-md bg-white dark:bg-gray-950 flex flex-col gap-3"
                 >
-                  <div className="w-full bg-gradient-to-r from-emerald-800 via-emerald-900 to-emerald-800 dark:from-emerald-900 dark:via-slate-950 dark:to-emerald-900 px-4 py-2.5 rounded-t-xl text-white flex gap-4 justify-between items-center shadow-xs border-b border-emerald-700/50">
+                  <div className="w-full bg-emerald-600 dark:bg-emerald-800 px-4 h-[50px] rounded-t-xl text-white flex gap-4 justify-between items-center shadow-2xs border-b border-emerald-700/50">
                     <div className="flex items-center gap-2.5">
-                      <span className="px-2 py-0.5 text-xs font-extrabold rounded-md bg-emerald-500/25 text-emerald-300 border border-emerald-400/30">
+                      <span className="px-2 py-0.5 text-xs font-extrabold rounded-md bg-white/20 text-white border border-white/30">
                         #{medicines.length - index}
                       </span>
                       <span className="text-sm font-bold tracking-wide">
@@ -1091,7 +1091,7 @@ const SellMedicine = React.forwardRef(
                               );
                             }
                           }}
-                          className="bg-red-500 hover:bg-red-600 text-white rounded-md p-1.5 shadow-sm transition-colors duration-200"
+                          className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-md transition-colors cursor-pointer flex items-center justify-center shrink-0"
                         >
                           <IoMdRemove size={16} />
                         </button>
@@ -1133,7 +1133,7 @@ const SellMedicine = React.forwardRef(
                           className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 text-center ${
                             medicineErrors[index]?.quantity
                               ? "border-red-500 focus:ring-red-500"
-                              : "border-slate-200 dark:border-neutral-700 focus:ring-green-500 focus:border-green-500 dark:focus:border-green-500"
+                              : "border-slate-200 dark:border-neutral-700 focus:ring-emerald-500 focus:border-emerald-500 dark:focus:border-emerald-500"
                           }`}
                           hint={medicineErrors[index]?.quantity}
                           error={Boolean(medicineErrors[index]?.quantity)}
@@ -1147,7 +1147,7 @@ const SellMedicine = React.forwardRef(
                               Number(med.quantity) + 1,
                             );
                           }}
-                          className="bg-green-500 hover:bg-green-600 text-white rounded-md p-1.5 shadow-sm transition-colors duration-200"
+                          className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-md transition-colors cursor-pointer flex items-center justify-center shrink-0"
                         >
                           <IoMdAdd size={16} />
                         </button>
@@ -1169,7 +1169,7 @@ const SellMedicine = React.forwardRef(
                               );
                             }
                           }}
-                          className="bg-amber-500 hover:bg-amber-600 text-white rounded-md p-1.5 shadow-sm transition-colors duration-200"
+                          className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-md transition-colors cursor-pointer flex items-center justify-center shrink-0"
                         >
                           <IoMdRemove size={16} />
                         </button>
@@ -1193,7 +1193,7 @@ const SellMedicine = React.forwardRef(
                               }
                             }
                           }}
-                          className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 text-center border-slate-200 dark:border-neutral-700 focus:ring-green-500 focus:border-green-500 dark:focus:border-green-500`}
+                          className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 text-center border-slate-200 dark:border-neutral-700 focus:ring-emerald-500 focus:border-emerald-500 dark:focus:border-emerald-500`}
                         />
                         <button
                           type="button"
@@ -1204,7 +1204,7 @@ const SellMedicine = React.forwardRef(
                               Number(med.freeQuantity || 0) + 1,
                             );
                           }}
-                          className="bg-amber-500 hover:bg-amber-600 text-white rounded-md p-1.5 shadow-sm transition-colors duration-200"
+                          className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-md transition-colors cursor-pointer flex items-center justify-center shrink-0"
                         >
                           <IoMdAdd size={16} />
                         </button>
@@ -1212,75 +1212,75 @@ const SellMedicine = React.forwardRef(
                     </div>
 
                     {/* GST Breakdown - View Only */}
-                    <div className="col-span-3 flex flex-wrap gap-3 px-4 py-2 rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/30">
-                      <span className="font-semibold text-gray-700 dark:text-gray-300 w-full text-sm">
+                    <div className="col-span-3 flex flex-wrap items-center justify-between gap-3 px-3.5 py-1.5 rounded-md border border-slate-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/30 text-xs sm:text-sm">
+                      <span className="font-semibold text-slate-700 dark:text-slate-300 shrink-0">
                         GST Breakdown
                       </span>
-                      {isIntra ? (
-                        <>
-                          <div className="flex flex-col items-center flex-1 min-w-[80px]">
-                            <span className="text-xs text-gray-500 dark:text-gray-400">
-                              CGST ({Number(med.gstRate) / 2}%)
+
+                      <div className="flex items-center gap-4 flex-wrap">
+                        {isIntra ? (
+                          <>
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-gray-500 dark:text-gray-400">
+                                CGST ({Number(med.gstRate) / 2}%):
+                              </span>
+                              <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                                ₹{(
+                                  Number(med.sellPrice) *
+                                  Number(med.quantity) *
+                                  (Number(med.gstRate) / 2 / 100)
+                                ).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-gray-500 dark:text-gray-400">
+                                SGST ({Number(med.gstRate) / 2}%):
+                              </span>
+                              <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                                ₹{(
+                                  Number(med.sellPrice) *
+                                  Number(med.quantity) *
+                                  (Number(med.gstRate) / 2 / 100)
+                                ).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              </span>
+                            </div>
+                          </>
+                        ) : (
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-gray-500 dark:text-gray-400">
+                              IGST ({Number(med.gstRate)}%):
                             </span>
-                            <span className="font-semibold text-sm text-indigo-600 dark:text-indigo-400">
-                              ₹
-                              {(
+                            <span className="font-semibold text-orange-600 dark:text-orange-400">
+                              ₹{(
                                 Number(med.sellPrice) *
                                 Number(med.quantity) *
-                                (Number(med.gstRate) / 2 / 100)
-                              ).toFixed(2)}
+                                (Number(med.gstRate) / 100)
+                              ).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </span>
                           </div>
-                          <div className="flex flex-col items-center flex-1 min-w-[80px]">
-                            <span className="text-xs text-gray-500 dark:text-gray-400">
-                              SGST ({Number(med.gstRate) / 2}%)
-                            </span>
-                            <span className="font-semibold text-sm text-indigo-600 dark:text-indigo-400">
-                              ₹
-                              {(
-                                Number(med.sellPrice) *
-                                Number(med.quantity) *
-                                (Number(med.gstRate) / 2 / 100)
-                              ).toFixed(2)}
-                            </span>
-                          </div>
-                        </>
-                      ) : (
-                        <div className="flex flex-col items-center flex-1 min-w-[80px]">
-                          <span className="text-xs text-gray-500 dark:text-gray-400">
-                            IGST ({Number(med.gstRate)}%)
+                        )}
+
+                        <div className="flex items-center gap-1.5 border-l border-slate-300 dark:border-slate-700 pl-3">
+                          <span className="text-gray-500 dark:text-gray-400 font-medium">
+                            Total GST:
                           </span>
-                          <span className="font-semibold text-sm text-orange-600 dark:text-orange-400">
-                            ₹
-                            {(
-                              Number(med.sellPrice) *
-                              Number(med.quantity) *
-                              (Number(med.gstRate) / 100)
-                            ).toFixed(2)}
+                          <span className="font-semibold text-green-600 dark:text-green-400">
+                            ₹{Number(med.gstAmount || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </span>
                         </div>
-                      )}
-                      <div className="flex flex-col items-center flex-1 min-w-[80px]">
-                        <span className="text-xs text-gray-500 dark:text-gray-400">
-                          Total GST
-                        </span>
-                        <span className="font-semibold text-sm text-green-600 dark:text-green-400">
-                          ₹{Number(med.gstAmount).toFixed(2)}
-                        </span>
                       </div>
                     </div>
                     {/* Actual Price */}
                     <div className="col-span-3 flex flex-wrap justify-between items-center w-full px-4 py-2 rounded-md border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/30 gap-2">
-                      <span className="font-semibold text-blue-800 dark:text-blue-300">
+                      <span className="font-semibold text-sm text-blue-800 dark:text-blue-300">
                         Total Product Price :
                       </span>
-                      <span className="font-bold text-lg text-green-700 dark:text-green-300 break-all">
-                        ₹{" "}
-                        {Number(
+                      <span className="font-bold text-base text-green-700 dark:text-green-300 break-all">
+                        ₹{Number(
                           (
                             Number(med.totalPrice || 0)
                           ).toFixed(2),
-                        ).toLocaleString("en-IN")}
+                        ).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
                     </div>
                   </div>

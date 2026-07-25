@@ -57,9 +57,9 @@ export const Reports: React.FC = () => {
       <PageMeta title="Executive Reports | CBO - MANMED" description="Business reports and analytics" />
       <PageBreadcrumb pageTitle="Executive Reports" />
 
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Top Filters & Tabs Header */}
-        <div className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
           {/* Tab Selection */}
           <div className="flex flex-wrap gap-2">
             {[
@@ -71,9 +71,9 @@ export const Reports: React.FC = () => {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as ReportTab)}
-                className={`px-4 py-2 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                   activeTab === tab.id
-                    ? "bg-blue-600 text-white shadow-sm"
+                    ? "bg-blue-600 text-white shadow-2xs"
                     : "bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600"
                 }`}
               >
@@ -88,18 +88,18 @@ export const Reports: React.FC = () => {
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="px-3 py-1.5 text-xs font-medium bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-md text-slate-700 dark:text-slate-200"
+              className="px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-md text-slate-700 dark:text-slate-200"
             />
-            <span className="text-xs text-slate-500">to</span>
+            <span className="text-xs text-slate-500 font-medium">to</span>
             <input
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="px-3 py-1.5 text-xs font-medium bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-md text-slate-700 dark:text-slate-200"
+              className="px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-md text-slate-700 dark:text-slate-200"
             />
             <button
               type="submit"
-              className="px-3 py-1.5 text-xs font-semibold bg-blue-600 text-white rounded-md hover:bg-blue-700 transition cursor-pointer"
+              className="px-3.5 py-1.5 text-xs font-semibold bg-blue-600 text-white rounded-md hover:bg-blue-700 transition cursor-pointer"
             >
               Filter
             </button>
@@ -108,18 +108,18 @@ export const Reports: React.FC = () => {
 
         {/* Report Content */}
         {loading ? (
-          <div className="flex items-center justify-center h-64 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
+          <div className="flex items-center justify-center h-48 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
           </div>
         ) : (
           <>
             {/* Summary Metrics Cards */}
             {reportData?.summary && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 {Object.entries(reportData.summary).map(([key, value]: [string, any]) => (
                   <div
                     key={key}
-                    className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs"
+                    className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs"
                   >
                     <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                       {key.replace(/([A-Z])/g, " $1").trim()}
@@ -141,8 +141,8 @@ export const Reports: React.FC = () => {
 
             {/* Sales Table Report */}
             {activeTab === "sales" && reportData?.transactions && (
-              <div className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4">
+              <div className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs space-y-3">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   Sales Invoice Transactions
                 </h3>
                 <DataTable
@@ -169,8 +169,8 @@ export const Reports: React.FC = () => {
 
             {/* Purchase Table Report */}
             {activeTab === "purchases" && reportData?.transactions && (
-              <div className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4">
+              <div className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs space-y-3">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   Purchase Order Transactions
                 </h3>
                 <DataTable
@@ -197,8 +197,8 @@ export const Reports: React.FC = () => {
 
             {/* Inventory Table Report */}
             {activeTab === "inventory" && reportData?.products && (
-              <div className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4">
+              <div className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs space-y-3">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   Inventory Stock Valuation & Expiry Breakdown
                 </h3>
                 <DataTable
@@ -223,26 +223,26 @@ export const Reports: React.FC = () => {
 
             {/* Profit & Loss Report */}
             {activeTab === "profit-loss" && (
-              <div className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-4">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              <div className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs space-y-3">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   Financial Profit & Loss Statement
                 </h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                   <div className="p-4 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-lg">
                     <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Total Sales Revenue</p>
-                    <h4 className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-1">
+                    <h4 className="text-xl font-bold text-emerald-700 dark:text-emerald-300 mt-1">
                       ₹{(reportData?.totalRevenue || 0).toLocaleString("en-IN")}
                     </h4>
                   </div>
                   <div className="p-4 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 rounded-lg">
                     <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">Total Purchase Cost</p>
-                    <h4 className="text-2xl font-extrabold text-rose-700 dark:text-rose-300 mt-1">
+                    <h4 className="text-xl font-bold text-rose-700 dark:text-rose-300 mt-1">
                       ₹{(reportData?.totalCost || 0).toLocaleString("en-IN")}
                     </h4>
                   </div>
                   <div className="p-4 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
                     <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">Gross Net Profit Margin</p>
-                    <h4 className="text-2xl font-extrabold text-blue-700 dark:text-blue-300 mt-1">
+                    <h4 className="text-xl font-bold text-blue-700 dark:text-blue-300 mt-1">
                       ₹{(reportData?.grossProfit || 0).toLocaleString("en-IN")}
                     </h4>
                   </div>

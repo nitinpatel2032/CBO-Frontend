@@ -6,14 +6,9 @@ import Swal from "sweetalert2";
 /* ---------- Components ---------- */
 import PageBreadcrumb from "../../../components/common/PageBreadCrumb";
 import PageMeta from "../../../components/common/PageMeta";
-import {
-    Table,
-    TableHeader,
-    TableBody,
-    TableRow,
-    TableCell,
-} from "../../../components/ui/table";
 import Pagination from "../../../components/common/Pagination";
+import DataTable from "../../../components/common/DataTable";
+import Badge from "../../../components/common/Badge";
 
 /* ---------- Server ---------- */
 import { BACKEND_URL } from "../../../helper/BaseUrl";
@@ -448,29 +443,118 @@ const SellHistory = () => {
         }
     }, [sells]);
 
+    const columns = [
+        {
+            key: "sno",
+            header: "S.No",
+            render: (_: any, index?: number) => ((currentPage - 1) * 10 + (index ?? 0) + 1)
+        },
+        {
+            key: "soNumber",
+            header: "SO Number",
+            render: (sell: any) => (
+                <span className="font-semibold text-slate-900 dark:text-white">
+                    {sell.invoiceNo || sell.billNumber || sell.sellOrderNumber}
+                </span>
+            )
+        },
+        {
+            key: "sellDate",
+            header: "Sell Date",
+            render: (sell: any) => formatDate(sell.invoiceDate || sell.billDate || sell.sellDate)
+        },
+        {
+            key: "customer",
+            header: "Customer",
+            render: (sell: any) => (
+                <div>
+                    <div className="font-medium text-slate-900 dark:text-white">
+                        {sell.customerInfo?.name || "-"}
+                    </div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                        {sell.customerInfo?.contactPerson || "-"}
+                    </div>
+                </div>
+            )
+        },
+        {
+            key: "items",
+            header: "Items",
+            render: (sell: any) => (
+                <Badge variant="green">
+                    {sell.itemCount ?? sell.items?.length ?? 0} item{(sell.itemCount ?? sell.items?.length ?? 0) === 1 ? "" : "s"}
+                </Badge>
+            )
+        },
+        {
+            key: "amount",
+            header: "Amount",
+            className: "font-semibold text-slate-900 dark:text-white",
+            render: (sell: any) => formatCurrency(sell.netAmount || sell.finalAmount || 0)
+        },
+        {
+            key: "actions",
+            header: "Actions",
+            className: "text-center",
+            render: (sell: any) => (
+                <div className="flex items-center justify-center gap-1.5">
+                    <button
+                        onClick={() => handleView(sell)}
+                        className="p-1.5 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors cursor-pointer"
+                        title="View Details"
+                    >
+                        <FiEye size={16} />
+                    </button>
+                    {sell.status !== "CANCELLED" && (
+                        <>
+                            <button
+                                onClick={() => handleEdit(sell)}
+                                className="p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/30 rounded-lg transition-colors cursor-pointer"
+                                title="Edit Sale"
+                            >
+                                <FiEdit size={16} />
+                            </button>
+                            <button
+                                onClick={() => handleDelete(sell._id)}
+                                className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors cursor-pointer"
+                                title="Delete Sale"
+                            >
+                                <MdDelete size={16} />
+                            </button>
+                        </>
+                    )}
+                    <button
+                        onClick={() => handleDownload(sell)}
+                        className="p-1.5 text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-900/30 rounded-lg transition-colors cursor-pointer"
+                        title="Download Invoice"
+                    >
+                        <FiDownload size={16} />
+                    </button>
+                </div>
+            )
+        }
+    ];
+
     return (
         <>
-            <PageMeta title="Sales History | CBO - MANMED" description="" />
+            <PageMeta title="Sales History | CBO - MANMED" description="View and manage sales orders and invoices" />
             <PageBreadcrumb pageTitle="Sales History" />
 
-            <div className="rounded-lg border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
-                {/* Heading */}
-                <div className="w-full bg-green-600 dark:bg-green-800 px-4 py-1.5 rounded-tl-lg rounded-tr-lg text-white flex justify-between items-center">
-                    <span className="text-lg font-semibold dark:text-gray-100">
-                        Sales History
-                    </span>
-                    <div className="flex gap-3">
+            <div className="space-y-3.5">
+                <div className="flex justify-between items-center bg-emerald-600 dark:bg-emerald-800 px-4 py-2 rounded-t-xl text-white border-b border-emerald-700/50 shadow-2xs min-h-[52px]">
+                    <span className="text-base font-bold tracking-tight text-white dark:text-slate-100">Sales History</span>
+                    <div className="flex items-center gap-3">
                         <SearchableSelect
                             placeholder="Search Invoice No..."
                             value={searchQuery}
                             onChange={handleSelectInvoice}
                             onSearch={handleSearch}
                             options={searchOptions}
-                            className="text-gray-900 w-60"
+                            className="w-60 text-gray-900"
                         />
                         <button
                             onClick={() => navigate("/sales-invoice")}
-                            className="flex items-center gap-2 px-3 py-1.5 rounded-md text-green-600 bg-white transition font-medium text-sm hover:bg-gray-100"
+                            className="flex items-center gap-2 px-3 py-1.5 rounded-md text-emerald-700 bg-white hover:bg-emerald-50 transition font-semibold text-xs cursor-pointer shadow-2xs shrink-0"
                         >
                             <FiPlus size={16} />
                             New Sale
@@ -478,166 +562,30 @@ const SellHistory = () => {
                     </div>
                 </div>
 
-                {/* Table Content */}
-                <div className="p-4">
-                    {loading ? (
-                        <div className="flex justify-center items-center py-20">
-                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
-                        </div>
-                    ) : !sells || sells.length === 0 ? (
-                        <div className="text-center py-20 text-gray-500 dark:text-gray-400">
-                            No Sales Records Found
-                        </div>
-                    ) : (
-                        <>
-                            <div className="overflow-x-auto">
-                                <Table className="border-collapse min-w-full">
-                                    <TableHeader className="bg-gray-50 dark:bg-gray-800/50">
-                                        <TableRow>
-                                            <TableCell
-                                                isHeader
-                                                className="px-4 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
-                                            >
-                                                S.No
-                                            </TableCell>
-                                            <TableCell
-                                                isHeader
-                                                className="px-4 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
-                                            >
-                                                SO Number
-                                            </TableCell>
-                                            <TableCell
-                                                isHeader
-                                                className="px-4 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
-                                            >
-                                                Sell Date
-                                            </TableCell>
-                                            <TableCell
-                                                isHeader
-                                                className="px-4 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
-                                            >
-                                                Customer
-                                            </TableCell>
-                                            <TableCell
-                                                isHeader
-                                                className="px-4 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
-                                            >
-                                                Items
-                                            </TableCell>
-                                            <TableCell
-                                                isHeader
-                                                className="px-4 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
-                                            >
-                                                Amount
-                                            </TableCell>
-                                            <TableCell
-                                                isHeader
-                                                className="px-4 py-2 text-center text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider border-b dark:border-gray-700"
-                                            >
-                                                Actions
-                                            </TableCell>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {sells.map((sell, index) => (
-                                            <TableRow
-                                                key={sell._id}
-                                                className="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition"
-                                            >
-                                                <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 whitespace-nowrap">
-                                                    {(currentPage - 1) * 10 + index + 1}
-                                                </TableCell>
-                                                <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 font-medium whitespace-nowrap">
-                                                    {sell.invoiceNo ||
-                                                        sell.billNumber ||
-                                                        sell.sellOrderNumber}
-                                                </TableCell>
-                                                <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 whitespace-nowrap">
-                                                    {formatDate(
-                                                        sell.invoiceDate || sell.billDate || sell.sellDate,
-                                                    )}
-                                                </TableCell>
-                                                <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 whitespace-nowrap">
-                                                    <div>
-                                                        <div className="font-medium whitespace-nowrap">
-                                                            {sell.customerInfo?.name || "-"}
-                                                        </div>
-                                                        <div className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                                                            {sell.customerInfo?.contactPerson || "-"}
-                                                        </div>
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300 border-b dark:border-gray-700 whitespace-nowrap">
-                                                    <span className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 px-2 py-1 rounded-full text-xs font-medium">
-                                                        {sell.itemCount ?? sell.items?.length ?? 0} item
-                                                        {(sell.itemCount ?? sell.items?.length ?? 0) === 1 ? "" : "s"}
-                                                    </span>
-                                                </TableCell>
-                                                <TableCell className="px-4 py-2 text-xs font-semibold text-gray-900 dark:text-gray-100 border-b dark:border-gray-700 whitespace-nowrap">
-                                                    {formatCurrency(
-                                                        sell.netAmount || sell.finalAmount || 0,
-                                                    )}
-                                                </TableCell>
-                                                <TableCell className="px-4 py-2 text-xs border-b dark:border-gray-700">
-                                                    <div className="flex justify-center gap-2">
-                                                        <button
-                                                            onClick={() => handleView(sell)}
-                                                            className="p-1 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md transition"
-                                                            title="View Details"
-                                                        >
-                                                            <FiEye size={16} />
-                                                        </button>
-                                                        {sell.status !== "CANCELLED" && (
-                                                            <>
-                                                                <button
-                                                                    onClick={() => handleEdit(sell)}
-                                                                    className="p-1 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-md transition"
-                                                                    title="Edit Sale"
-                                                                >
-                                                                    <FiEdit size={16} />
-                                                                </button>
-                                                                <button
-                                                                    onClick={() => handleDelete(sell._id)}
-                                                                    className="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition"
-                                                                    title="Delete Sale"
-                                                                >
-                                                                    <MdDelete size={16} />
-                                                                </button>
-                                                            </>
-                                                        )}
-                                                        <button
-                                                            onClick={() => handleDownload(sell)}
-                                                            className="p-1 text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-900/20 rounded-md transition"
-                                                            title="Download Invoice"
-                                                        >
-                                                            <FiDownload size={16} />
-                                                        </button>
-                                                    </div>
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                            </div>
+                {/* Shared DataTable Primitive */}
+                <DataTable data={sells} columns={columns} loading={loading} actions={false} />
 
-                            {/* Pagination */}
-                            {totalPages > 1 && (
-                                <div className="mt-4 flex justify-between items-center">
-                                    <div className="text-sm text-gray-600 dark:text-gray-400">
-                                        Showing {(currentPage - 1) * 10 + 1} to{" "}
-                                        {Math.min(currentPage * 10, totalItems)} of {totalItems}{" "}
-                                        entries
-                                    </div>
-                                    <Pagination
-                                        currentPage={currentPage}
-                                        totalPages={totalPages}
-                                        onPageChange={handlePageChange}
-                                    />
-                                </div>
-                            )}
-                        </>
-                    )}
-                </div>
+                {/* Pagination */}
+                {totalPages > 1 && (
+                    <div className="flex items-center justify-between border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-3 sm:px-6 rounded-b-lg">
+                        <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+                            <div>
+                                <p className="text-sm text-gray-700 dark:text-gray-300">
+                                    Showing <span className="font-medium">{(currentPage - 1) * 10 + 1}</span> to{" "}
+                                    <span className="font-medium">
+                                        {Math.min(currentPage * 10, totalItems)}
+                                    </span>{" "}
+                                    of <span className="font-medium">{totalItems}</span> results
+                                </p>
+                            </div>
+                            <Pagination
+                                currentPage={currentPage}
+                                totalPages={totalPages}
+                                onPageChange={handlePageChange}
+                            />
+                        </div>
+                    </div>
+                )}
             </div>
 
             {/* View Modal */}

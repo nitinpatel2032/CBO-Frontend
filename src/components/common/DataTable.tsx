@@ -47,47 +47,47 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
     };
     if (loading) {
         return (
-            <div className="flex items-center justify-center h-64 border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800">
-                <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
+            <div className="flex items-center justify-center h-64 border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800">
+                <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-brand-500"></div>
             </div>
         );
     }
 
     if (data.length === 0) {
         return (
-            <div className="flex items-center justify-center p-12 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 text-slate-500 dark:text-slate-400">
-                <p>No data available</p>
+            <div className="flex items-center justify-center p-12 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 font-medium text-sm">
+                <p>No records found</p>
             </div>
         );
     }
 
     return (
-        <div className="w-full overflow-hidden rounded-xl border border-slate-200/90 dark:border-slate-700/80 shadow-xs bg-white dark:bg-slate-800/90 backdrop-blur-xs">
+        <div className="w-full overflow-hidden rounded-xl border border-slate-200/90 dark:border-slate-700/80 shadow-2xs bg-white dark:bg-slate-800/90 backdrop-blur-xs">
             {enableExport && (
                 <div className="p-3 border-b border-slate-200 dark:border-slate-700 flex justify-end bg-slate-50/70 dark:bg-slate-800/60">
                     <button
                         onClick={handleExport}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg shadow-xs hover:bg-blue-50 dark:hover:bg-slate-600 transition cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg shadow-2xs hover:bg-brand-50 dark:hover:bg-slate-600 transition cursor-pointer"
                     >
                         📥 Export to CSV / Excel
                     </button>
                 </div>
             )}
             {/* Desktop Table View - Hidden on mobile */}
-            <div className="hidden md:block overflow-x-auto w-full">
-                <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300 table-auto">
-                    <thead className="bg-slate-100/80 dark:bg-slate-800/90 text-xs uppercase text-slate-600 dark:text-slate-300 font-bold tracking-wider">
+            <div className="hidden md:block overflow-x-auto custom-scrollbar w-full border border-slate-200/80 dark:border-slate-700/80 rounded-xl">
+                <table className="min-w-full w-full text-left text-[13px] text-slate-600 dark:text-slate-300">
+                    <thead className="bg-slate-50 dark:bg-slate-800/95 text-[11px] uppercase text-slate-500 dark:text-slate-400 font-bold tracking-wider">
                         <tr>
                             {columns.map((column, index) => (
                                 <th
                                     key={index}
-                                    className="px-3 lg:px-4 py-3.5 font-bold whitespace-nowrap tracking-wider border-b border-slate-200 dark:border-slate-700/80"
+                                    className={`px-3.5 py-2.5 font-bold tracking-wider border-b border-slate-200 dark:border-slate-700/80 whitespace-nowrap ${column.className || ""}`}
                                 >
                                     {column.header}
                                 </th>
                             ))}
                             {actions && (
-                                <th className="px-3 lg:px-4 py-3.5 font-bold whitespace-nowrap tracking-wider border-b border-slate-200 dark:border-slate-700/80 text-right w-[120px]">
+                                <th className="px-3.5 py-2.5 font-bold tracking-wider border-b border-slate-200 dark:border-slate-700/80 text-right w-[100px] whitespace-nowrap">
                                     Actions
                                 </th>
                             )}
@@ -97,57 +97,65 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
                         {data.map((item) => (
                             <tr
                                 key={item._id}
-                                className="bg-white dark:bg-slate-800/90 hover:bg-blue-50/40 dark:hover:bg-slate-700/40 transition-colors duration-150"
+                                className="bg-white dark:bg-slate-800/90 hover:bg-brand-50/30 dark:hover:bg-slate-700/50 transition-colors duration-150"
                             >
-                                {columns.map((column, colIndex) => (
-                                    <td
-                                        key={colIndex}
-                                        className={`px-2 md:px-3 lg:px-4 py-3 ${column.className || "text-gray-700 dark:text-gray-300"}`}
-                                        style={{ maxWidth: '250px' }}
-                                    >
-                                        {column.render ? (
-                                            column.render(item)
-                                        ) : (
-                                            <span
-                                                title={String(item[column.key as keyof T] || "")}
-                                                className="block truncate"
-                                            >
-                                                {String(item[column.key as keyof T] || "-")}
-                                            </span>
-                                        )}
-                                    </td>
-                                ))}
+                                {columns.map((column, colIndex) => {
+                                    const keyStr = String(column.key || "").toLowerCase();
+                                    const isLongText = ["address", "description", "notes", "composition", "specification"].includes(keyStr);
+                                    const isCompact = ["sno", "status", "isactive", "actions", "date", "phone", "amount", "items"].some(k => keyStr.includes(k));
+
+                                    return (
+                                        <td
+                                            key={colIndex}
+                                            className={`px-3.5 py-2.5 text-[13px] align-middle ${
+                                                isLongText
+                                                    ? "max-w-xs md:max-w-sm break-words whitespace-normal leading-normal"
+                                                    : isCompact
+                                                    ? "whitespace-nowrap"
+                                                    : "whitespace-normal min-w-[120px]"
+                                            } ${column.className || "text-slate-700 dark:text-slate-300 font-normal"}`}
+                                        >
+                                            {column.render ? (
+                                                column.render(item)
+                                            ) : (
+                                                <span title={String(item[column.key as keyof T] || "")}>
+                                                    {String(item[column.key as keyof T] || "-")}
+                                                </span>
+                                            )}
+                                        </td>
+                                    );
+                                })}
                                 {actions && (
-                                    <td className="px-2 md:px-3 lg:px-4 py-3 text-right w-[120px]">
+                                    <td className="px-3.5 py-2.5 text-right w-[120px] whitespace-nowrap">
                                         <div className="flex gap-1 md:gap-1.5 lg:gap-2 justify-end items-center">
                                             {onEdit && (
                                                 <button
                                                     onClick={() => onEdit(item)}
-                                                    className="p-1.5 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded transition-colors flex-shrink-0"
+                                                    className="p-1.5 text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950/40 rounded-lg transition-colors flex-shrink-0 cursor-pointer"
                                                     title="Edit"
                                                 >
-                                                    <FaEdit size={16} />
+                                                    <FaEdit size={15} />
                                                 </button>
                                             )}
                                             {onToggleStatus && item.isActive !== undefined && (
                                                 <button
                                                     onClick={() => onToggleStatus(item)}
-                                                    className={`p-1.5 rounded transition-colors flex-shrink-0 ${item.isActive
-                                                        ? "text-green-600 hover:bg-green-50 dark:hover:bg-green-900/30"
-                                                        : "text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
+                                                    className={`p-1.5 rounded-lg transition-colors flex-shrink-0 cursor-pointer ${item.isActive
+                                                        ? "text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+                                                        : "text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700"
                                                         }`}
                                                     title={item.isActive ? "Active" : "Inactive"}
                                                 >
-                                                    {item.isActive ? <FaToggleOn size={22} /> : <FaToggleOff size={22} />}
+                                                    {item.isActive ? <FaToggleOn size={20} /> : <FaToggleOff size={20} />}
                                                 </button>
                                             )}
                                             {onDelete && (canDelete ? canDelete(item) : true) && (
                                                 <button
                                                     onClick={() => onDelete(item)}
-                                                    className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded transition-colors flex-shrink-0"
+                                                    className="p-1.5 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors flex-shrink-0 cursor-pointer"
                                                     title="Delete"
                                                 >
-                                                    <FaTrash size={16} />
+                                                    <FaTrash size={15} />
                                                 </button>
                                             )}
                                         </div>

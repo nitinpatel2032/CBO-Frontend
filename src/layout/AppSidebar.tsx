@@ -159,7 +159,7 @@ const adminItems: NavItem[] = [
 ];
 
 const AppSidebar: React.FC = () => {
-  const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
+  const { isExpanded, isMobileOpen, toggleSidebar } = useSidebar();
   const location = useLocation();
   const { hasPermission } = usePermission();
 
@@ -167,12 +167,11 @@ const AppSidebar: React.FC = () => {
     type: "main" | "admin";
     index: number;
   } | null>(null);
-  const [subMenuHeight, setSubMenuHeight] = useState<Record<string, number>>(
+  const [subMenuHeight, setSubMenuHeight] = useState<{ [key: string]: number }>(
     {}
   );
-  const subMenuRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const subMenuRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
-  // const isActive = (path: string) => location.pathname === path;
   const isActive = useCallback(
     (path: string) => location.pathname === path,
     [location.pathname]
@@ -181,10 +180,7 @@ const AppSidebar: React.FC = () => {
   useEffect(() => {
     let submenuMatched = false;
     ["main", "admin"].forEach((menuType) => {
-      let items: NavItem[] = [];
-      if (menuType === "main") items = navItems;
-      if (menuType === "admin") items = adminItems;
-
+      const items = menuType === "main" ? navItems : adminItems;
       items.forEach((nav, index) => {
         if (nav.subItems) {
           nav.subItems.forEach((subItem) => {
@@ -218,6 +214,9 @@ const AppSidebar: React.FC = () => {
   }, [openSubmenu]);
 
   const handleSubmenuToggle = (index: number, menuType: "main" | "admin") => {
+    if (!isExpanded) {
+      toggleSidebar();
+    }
     setOpenSubmenu((prevOpenSubmenu) => {
       if (
         prevOpenSubmenu &&
@@ -233,7 +232,6 @@ const AppSidebar: React.FC = () => {
   const renderMenuItems = (items: NavItem[], menuType: "main" | "admin") => (
     <ul className="flex flex-col gap-2">
       {items.filter(item => !item.permission || hasPermission(item.permission)).map((nav, index) => {
-        // Filter subItems if they exist
         const visibleSubItems = nav.subItems?.filter(sub => !sub.permission || hasPermission(sub.permission));
 
         if (nav.subItems && (!visibleSubItems || visibleSubItems.length === 0)) return null;
@@ -242,11 +240,12 @@ const AppSidebar: React.FC = () => {
           <li key={nav.name}>
             {nav.subItems ? (
               <button
+                title={!isExpanded ? nav.name : undefined}
                 onClick={() => handleSubmenuToggle(index, menuType)}
                 className={`menu-item group ${openSubmenu?.type === menuType && openSubmenu?.index === index
                   ? "menu-item-active"
                   : "menu-item-inactive"
-                  } cursor-pointer ${!isExpanded && !isHovered
+                  } cursor-pointer ${!isExpanded
                     ? "lg:justify-center"
                     : "lg:justify-start"
                   }`}
@@ -259,10 +258,10 @@ const AppSidebar: React.FC = () => {
                 >
                   {nav.icon}
                 </span>
-                {(isExpanded || isHovered || isMobileOpen) && (
+                {(isExpanded || isMobileOpen) && (
                   <span className="menu-item-text">{nav.name}</span>
                 )}
-                {(isExpanded || isHovered || isMobileOpen) && (
+                {(isExpanded || isMobileOpen) && (
                   <ChevronDownIcon
                     className={`ml-auto w-5 h-5 transition-transform duration-200 ${openSubmenu?.type === menuType &&
                       openSubmenu?.index === index
@@ -275,6 +274,7 @@ const AppSidebar: React.FC = () => {
             ) : (
               nav.path && (
                 <Link
+                  title={!isExpanded ? nav.name : undefined}
                   to={nav.path}
                   className={`menu-item group ${isActive(nav.path) ? "menu-item-active" : "menu-item-inactive"
                     }`}
@@ -287,13 +287,13 @@ const AppSidebar: React.FC = () => {
                   >
                     {nav.icon}
                   </span>
-                  {(isExpanded || isHovered || isMobileOpen) && (
+                  {(isExpanded || isMobileOpen) && (
                     <span className="menu-item-text">{nav.name}</span>
                   )}
                 </Link>
               )
             )}
-            {nav.subItems && (isExpanded || isHovered || isMobileOpen) && (
+            {nav.subItems && (isExpanded || isMobileOpen) && (
               <div
                 ref={(el) => {
                   subMenuRefs.current[`${menuType}-${index}`] = el;
@@ -340,60 +340,52 @@ const AppSidebar: React.FC = () => {
 
   return (
     <aside
-      className={`fixed mt-14 sm:mt-16 lg:mt-0 flex flex-col top-0 px-4 sm:px-5 left-0 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out z-50 border-r border-gray-200 pb-4 sm:pb-5
-        ${isExpanded || isMobileOpen
-          ? "w-[290px]"
-          : isHovered
-            ? "w-[290px]"
-            : "w-[90px]"
-        }
+      className={`fixed mt-14 lg:mt-0 flex flex-col top-0 px-2.5 sm:px-3 left-0 bg-slate-50/90 dark:bg-slate-900/95 text-slate-900 h-screen transition-all duration-300 ease-in-out z-50 border-r border-slate-200/80 dark:border-slate-800/90 pb-4 backdrop-blur-md shadow-2xs
+        ${isExpanded || isMobileOpen ? "w-[260px]" : "w-[68px]"}
         ${isMobileOpen ? "translate-x-0" : "-translate-x-full"}
         lg:translate-x-0`}
-      onMouseEnter={() => !isExpanded && setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
     >
       <div
-        className={`py-6 sm:py-8 flex ${!isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
-          }`}
+        className={`h-14 min-h-[56px] flex items-center border-b border-slate-200/80 dark:border-slate-800/80 mb-3 shrink-0 ${
+          !isExpanded ? "lg:justify-center" : "justify-start"
+        }`}
       >
-        <Link to="/">
-          {isExpanded || isHovered || isMobileOpen ? (
-            <>
-              <div className="flex justify-center items-center gap-x-2">
-                <img
-                  src={logo}
-                  alt="Logo"
-                  width={45}
-                  height={40}
-                  draggable="false"
-                />
-                <span className="text-xl sm:text-2xl font-bold text-slate-700 dark:text-slate-200 space-x-0.5">
-                  CBO - MANMED
-                </span>
-              </div>
-            </>
+        <Link to="/dashboard">
+          {isExpanded || isMobileOpen ? (
+            <div className="flex items-center gap-x-2">
+              <img
+                src={logo}
+                alt="Logo"
+                width={32}
+                height={28}
+                draggable="false"
+              />
+              <span className="text-sm font-bold tracking-tight text-brand-600 dark:text-brand-400">
+                CBO - MANMED
+              </span>
+            </div>
           ) : (
             <img
               src={logo}
               alt="Logo"
-              width={45}
-              height={40}
+              width={30}
+              height={26}
               draggable="false"
             />
           )}
         </Link>
       </div>
-      <div className="flex flex-col overflow-y-auto duration-300 ease-linear [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&::-webkit-scrollbar-thumb]:bg-gray-600">
+      <div className="flex flex-col overflow-y-auto duration-300 ease-linear [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         <nav className="mb-6">
           <div className="flex flex-col gap-4">
             <div>
               <h2
-                className={`mb-3 sm:mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${!isExpanded && !isHovered
+                className={`mb-2.5 text-[10px] font-extrabold uppercase tracking-wider flex leading-[20px] text-slate-400 dark:text-slate-500 ${!isExpanded
                   ? "lg:justify-center"
                   : "justify-start"
                   }`}
               >
-                {isExpanded || isHovered || isMobileOpen ? (
+                {isExpanded || isMobileOpen ? (
                   "Main Menu"
                 ) : (
                   <HorizontaLDots className="size-6" />
@@ -405,12 +397,12 @@ const AppSidebar: React.FC = () => {
             {/* Administration Section */}
             <div>
               <h2
-                className={`mb-3 sm:mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${!isExpanded && !isHovered
+                className={`mb-2.5 text-[10px] font-extrabold uppercase tracking-wider flex leading-[20px] text-slate-400 dark:text-slate-500 ${!isExpanded
                   ? "lg:justify-center"
                   : "justify-start"
                   }`}
               >
-                {isExpanded || isHovered || isMobileOpen ? (
+                {isExpanded || isMobileOpen ? (
                   "Administration"
                 ) : (
                   <HorizontaLDots className="size-6" />
@@ -420,7 +412,6 @@ const AppSidebar: React.FC = () => {
             </div>
           </div>
         </nav>
-        {/* {isExpanded || isHovered || isMobileOpen ? <SidebarWidget /> : null} */}
       </div>
     </aside>
   );

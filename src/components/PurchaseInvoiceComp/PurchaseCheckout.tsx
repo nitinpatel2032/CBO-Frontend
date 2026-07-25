@@ -5,9 +5,6 @@ import { roundCurrency } from "@/utils/taxUtils";
 import Label from "../form/Label";
 import Textarea from "../form/input/TextArea";
 
-/* ---------- Icons ---------- */
-import { MdPayment } from "react-icons/md";
-
 /* ------- Interfaces ------- */
 interface CheckoutInfo {
   grossAmount: number;
@@ -78,37 +75,37 @@ const PurchaseCheckout = ({ setCheckout, medicines, paymentTerms = "", onPayment
   }, [medicines, setCheckout]);
 
   return (
-    <div className="w-1/4 flex flex-col border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 shadow-sm h-fit sticky top-20">
+    <div className="w-1/4 flex flex-col border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 shadow-sm h-fit sticky top-20">
       {/* Header */}
-      <div className="bg-gradient-to-r from-blue-500 to-blue-600 dark:from-blue-700 dark:to-blue-800 w-full px-4 py-2.5 text-center text-base font-semibold rounded-t-lg text-white shadow-sm">
+      <div className="w-full bg-brand-600 dark:bg-slate-800/95 px-4 h-[50px] text-center text-sm font-bold tracking-wide uppercase rounded-t-xl text-white shadow-2xs border-b border-brand-700/50 dark:border-slate-700/80 flex items-center justify-center">
         Summary
       </div>
 
       {/* Financial Information */}
       <div className="flex flex-col p-3 gap-2">
         {/* Gross Amount */}
-        <div className="flex justify-between items-center text-xs md:text-base">
-          <span className="text-gray-600 dark:text-gray-400">Gross Amount</span>
-          <span className="font-semibold text-gray-800 dark:text-gray-200">
-            ₹{grossAmount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+        <div className="flex justify-between items-center text-sm">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">Gross Amount</span>
+          <span className="font-semibold text-slate-800 dark:text-slate-200 break-all">
+            ₹{grossAmount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
         </div>
 
         {/* GST Amount */}
-        <div className="flex justify-between items-center text-xs md:text-base">
-          <span className="text-gray-600 dark:text-gray-400">Total GST</span>
-          <span className="font-semibold text-gray-600 dark:text-gray-200">
-            +₹{totalGST.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+        <div className="flex justify-between items-center text-sm">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">Total GST</span>
+          <span className="font-semibold text-slate-600 dark:text-slate-300 break-all">
+            +₹{totalGST.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
         </div>
 
         <hr className="border-slate-200 dark:border-gray-700" />
 
         {/* Final Total */}
-        <div className="flex justify-between items-center text-sm md:text-base font-semibold">
-          <span className="text-gray-800 dark:text-white">Net Amount</span>
-          <span className="text-blue-600 dark:text-blue-400">
-            ₹{netAmount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+        <div className="flex justify-between items-center text-sm font-semibold">
+          <span className="text-slate-800 dark:text-white font-bold">Net Amount</span>
+          <span className="text-base font-bold text-brand-600 dark:text-brand-400 break-all">
+            ₹{netAmount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
         </div>
 
@@ -117,17 +114,14 @@ const PurchaseCheckout = ({ setCheckout, medicines, paymentTerms = "", onPayment
 
         {/* Payment Terms */}
         <div className="flex flex-col gap-1.5">
-          <Label required={!entryMode}>
-            <MdPayment className="ml-0.5 dark:text-white/90 text-gray-800" size={16} />
-            Payment Terms
-          </Label>
+          <Label required={!entryMode}>Payment Terms</Label>
           <Textarea
             name="paymentTerms"
             id="paymentTerms"
             placeholder="Enter payment terms (e.g., Net 30, Due on Receipt, etc.)"
             value={paymentTerms}
             onChange={(e) => onPaymentTermsChange?.(e.target.value)}
-            className="px-3 py-2 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 bg-white dark:bg-gray-950 border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500 resize-none h-20"
+            className="px-3 py-2 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 bg-white dark:bg-gray-950 border-slate-200 dark:border-neutral-700 focus:ring-brand-500 focus:border-brand-500 dark:focus:border-brand-500 resize-none h-20"
             readOnly={entryMode}
             disabled={entryMode}
             maxLength={500}

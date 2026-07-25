@@ -1,4 +1,4 @@
-﻿import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 /* ---------- Components ---------- */
@@ -722,8 +722,8 @@ const PurchaseInvoice = () => {
       ) : (
         <div className="rounded-lg border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
           {/* Heading */}
-          <div className="w-full bg-blue-600 dark:text-gray-300 dark:bg-blue-800 px-4 py-2 rounded-tl-lg rounded-tr-lg text-white flex justify-between items-center">
-            <span className="text-lg font-semibold dark:text-gray-100">
+          <div className="w-full bg-brand-600 dark:bg-slate-800/95 px-4 py-2 rounded-t-xl text-white flex justify-between items-center border-b border-brand-700/50 dark:border-slate-700/80 shadow-2xs min-h-[52px]">
+            <span className="text-base font-bold tracking-tight text-white dark:text-slate-100">
               {entryMode
                 ? editEntryMode
                   ? "Edit Purchase Entry"
@@ -841,7 +841,7 @@ const PurchaseInvoice = () => {
           <div className="flex justify-end m-4 gap-2">
             <button
               onClick={() => navigate("/purchase-history")}
-              className="bg-gray-600 text-white px-4 py-1.5 text-sm rounded-md hover:bg-gray-700 transition"
+              className="px-4 py-1.5 text-sm font-medium rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
             >
               {editMode || entryMode ? "Cancel" : "Back to History"}
             </button>
@@ -862,13 +862,11 @@ const PurchaseInvoice = () => {
               <button
                 onClick={handleSave}
                 disabled={payload.items.length === 0 || loading}
-                className={`bg-blue-600 text-white px-4 py-1.5 text-sm rounded-md hover:bg-blue-700 transition 
-            ${
-              payload.items.length === 0 || loading
-                ? "cursor-not-allowed opacity-50"
-                : "cursor-pointer opacity-100"
-            }
-            `}
+                className={`bg-brand-600 dark:bg-brand-700 hover:bg-brand-700 dark:hover:bg-brand-800 text-white px-4 py-1.5 text-sm font-semibold rounded-md shadow-2xs transition ${
+                  payload.items.length === 0 || loading
+                    ? "cursor-not-allowed opacity-50"
+                    : "cursor-pointer opacity-100"
+                }`}
               >
                 {loading
                   ? entryMode

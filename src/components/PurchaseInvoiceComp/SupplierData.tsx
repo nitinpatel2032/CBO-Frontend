@@ -637,17 +637,17 @@ const SupplierData = React.forwardRef(({ onUpdate, initialData, entryMode, editE
     <div className="w-full p-3">
       {/* Supplier Search Details */}
       {/* Supplier Header */}
-      <div className="w-full mb-3 bg-gradient-to-r from-slate-600 to-slate-700 dark:from-slate-700 dark:to-slate-800 px-3 py-1.5 text-base rounded-md text-white font-medium shadow-sm flex justify-between items-center">
+      <div className="w-full mb-3 bg-slate-700 dark:bg-slate-800 px-4 py-2 text-sm font-bold tracking-wide rounded-lg text-white shadow-2xs flex justify-between items-center min-h-[44px]">
         <span>Supplier Details</span>
 
         {/* Combobox */}
         {!entryMode && !editEntryMode && (
           <div className="relative w-1/2 md:w-1/3" ref={dropdownRef}>
-            <div className="flex gap-2 items-center flex-1 border border-slate-300 dark:border-slate-600 text-sm focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 px-3 py-1 rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 text-slate-800">
-              <IoSearch className="dark:text-white/90 text-gray-800" size={16} />
+            <div className="flex gap-2 items-center flex-1 border border-slate-300 dark:border-slate-600 text-sm focus-within:ring-2 focus-within:ring-brand-500 focus-within:border-brand-500 px-3 py-1 rounded-md bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200">
+              <IoSearch className="text-gray-500 dark:text-gray-400" size={16} />
               <input
                 type="text"
-                className="w-full text-sm focus:outline-none dark:text-slate-300 bg-transparent"
+                className="w-full text-sm focus:outline-none bg-transparent placeholder-gray-500 dark:placeholder-gray-400 dark:text-slate-200"
                 placeholder="Search or select supplier..."
                 onChange={handleSupplierSearch}
                 onFocus={() => setShowDropdown(true)}

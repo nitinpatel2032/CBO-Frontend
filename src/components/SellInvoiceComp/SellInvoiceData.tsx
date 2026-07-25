@@ -330,9 +330,9 @@ const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLo
                         value={invoice.sellOrderNumber}
                         onChange={handleInvoiceChange}
                         onBlur={handleInvoiceBlur}
-                        className={`px-4 py-1 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 bg-white dark:bg-gray-950 ${invoiceError.sellOrderNumber
+                        className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 bg-white dark:bg-gray-950 ${invoiceError.sellOrderNumber
                             ? "border-red-500 focus:ring-red-500"
-                            : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500"
+                            : "border-slate-200 dark:border-neutral-700 focus:ring-emerald-500 focus:border-emerald-500 dark:focus:border-emerald-500"
                             }`}
                         hint={invoiceError.sellOrderNumber}
                         error={Boolean(invoiceError.sellOrderNumber)}
@@ -355,7 +355,7 @@ const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLo
                         id="sellDate"
                         value={invoice.sellDate}
                         onChange={handleInvoiceChange}
-                        className={`px-4 py-1 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 bg-white dark:bg-gray-950 border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500`}
+                        className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 bg-white dark:bg-gray-950 border-slate-200 dark:border-neutral-700 focus:ring-emerald-500 focus:border-emerald-500 dark:focus:border-emerald-500`}
                     />
                 </div>
 
@@ -374,7 +374,7 @@ const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLo
                         id="deliveryDate"
                         value={invoice.deliveryDate}
                         onChange={handleInvoiceChange}
-                        className={`px-4 py-1 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 bg-white dark:bg-gray-950 border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500`}
+                        className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 bg-white dark:bg-gray-950 border-slate-200 dark:border-neutral-700 focus:ring-emerald-500 focus:border-emerald-500 dark:focus:border-emerald-500`}
                     />
                 </div>
 
@@ -387,9 +387,9 @@ const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLo
                             value={invoice.warehouseId}
                             onChange={handleInvoiceChange}
                             onBlur={handleInvoiceBlur}
-                            className={`w-full px-4 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 bg-white dark:bg-gray-950 border ${invoiceError.warehouseId
+                            className={`w-full px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 bg-white dark:bg-gray-950 border ${invoiceError.warehouseId
                                 ? "border-red-500 focus:ring-red-500"
-                                : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500"
+                                : "border-slate-200 dark:border-neutral-700 focus:ring-emerald-500 focus:border-emerald-500"
                                 }`}
                             disabled={isWarehouseLocked}
                         >

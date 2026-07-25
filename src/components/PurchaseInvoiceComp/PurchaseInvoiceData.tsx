@@ -224,9 +224,9 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
               value={invoice[field.name]}
               onChange={handleInvoiceChange}
               onBlur={handleInvoiceBlur}
-              className={`px-4 py-1 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 ${field.readOnly ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed text-black" : "bg-white dark:bg-gray-950"} ${invoiceError[field.name]
+              className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 ${field.readOnly ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed text-black" : "bg-white dark:bg-gray-950"} ${invoiceError[field.name]
                 ? "border-red-500 focus:ring-red-500"
-                : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500"
+                : "border-slate-200 dark:border-neutral-700 focus:ring-brand-500 focus:border-brand-500 dark:focus:border-brand-500"
                 }
               `}
               hint={invoiceError[field.name]}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useLocation } from "react-router";
 
 // Components
 import ThemeToggleButton from "../components/common/ThemeToggleButton";
@@ -86,6 +86,30 @@ const AppHeader: React.FC = () => {
   }, []);
 
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const getBreadcrumbName = (pathname: string) => {
+    if (pathname === "/" || pathname === "/dashboard") return "";
+    if (pathname.includes("sales-invoice") || pathname.includes("sell/invoice")) return "Sales Invoice";
+    if (pathname.includes("sales-history") || pathname.includes("sell/history")) return "Sales History";
+    if (pathname.includes("purchase-invoice") || pathname.includes("purchase/invoice")) return "Purchase Invoice";
+    if (pathname.includes("purchase-history") || pathname.includes("purchase/history")) return "Purchase History";
+    if (pathname.includes("purchase-entry") || pathname.includes("purchase/entry")) return "Purchase Entry";
+    if (pathname.includes("customers")) return "Customers";
+    if (pathname.includes("suppliers")) return "Suppliers";
+    if (pathname.includes("warehouses")) return "Warehouses";
+    if (pathname.includes("products")) return "Products";
+    if (pathname.includes("batches")) return "Batches";
+    if (pathname.includes("users")) return "User Accounts";
+    if (pathname.includes("roles")) return "Roles & Permissions";
+    if (pathname.includes("reports")) return "Reports";
+    if (pathname.includes("audit-logs")) return "Security & Audit Logs";
+    if (pathname.includes("ledger")) return "Ledgers";
+    if (pathname.includes("profile")) return "User Profile";
+    return "";
+  };
+
+  const currentPathName = getBreadcrumbName(location.pathname);
 
   //   Clear All Cookies Func
   const clearAllCookies = () => {
@@ -96,12 +120,12 @@ const AppHeader: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 flex w-full bg-white border-gray-200 z-999 dark:border-gray-800 dark:bg-gray-900 lg:border-b">
-      <div className="flex flex-col items-center justify-between grow lg:flex-row lg:px-6">
+    <header className="sticky top-0 flex w-full h-14 items-center bg-slate-50/90 backdrop-blur-md border-b border-slate-200/80 z-999 dark:border-slate-800/80 dark:bg-slate-900/90 shadow-2xs">
+      <div className="flex flex-col lg:flex-row items-center justify-between grow h-full lg:px-6">
         {/* Toogler Menu Icon */}
-        <div className="flex items-center justify-between w-full gap-2 px-3 py-2.5 sm:py-3 border-b border-gray-200 dark:border-gray-800 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4">
+        <div className="flex items-center justify-between w-full h-full gap-2 px-3 sm:gap-4 lg:justify-normal border-b lg:border-b-0 border-slate-200/80 dark:border-slate-800/80 lg:px-0">
           <button
-            className="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 text-gray-500 border-gray-200 rounded-lg z-99999 dark:border-gray-800 lg:border dark:text-gray-400 lg:h-11 lg:w-11"
+            className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 text-slate-600 bg-white dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-slate-700/80 hover:text-brand-600 border border-slate-200/90 dark:border-slate-700/80 rounded-xl transition-all z-99999 dark:text-slate-300 lg:h-9 lg:w-9 shadow-2xs cursor-pointer"
             onClick={handleToggle}
             aria-label="Toggle Sidebar"
           >
@@ -136,8 +160,22 @@ const AppHeader: React.FC = () => {
                 />
               </svg>
             )}
-            {/* Cross Icon */}
           </button>
+
+          {/* Top Navbar Breadcrumb */}
+          <div className="hidden sm:flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300 ml-2">
+            <Link to="/dashboard" className="hover:text-brand-500 transition-colors">
+              Dashboard
+            </Link>
+            {currentPathName && (
+              <>
+                <span className="text-slate-400 dark:text-slate-500 font-normal">/</span>
+                <span className="font-bold text-brand-600 dark:text-brand-400">
+                  {currentPathName}
+                </span>
+              </>
+            )}
+          </div>
 
           <Link to="/" className="lg:hidden flex-shrink-0">
             <img
@@ -176,7 +214,7 @@ const AppHeader: React.FC = () => {
         </div>
         <div
           className={`${isApplicationMenuOpen ? "flex" : "hidden"
-            } items-center justify-between w-full gap-3 sm:gap-4 px-3 sm:px-5 py-3 sm:py-4 lg:flex shadow-theme-md lg:justify-end lg:px-0 lg:shadow-none`}
+            } items-center justify-between w-full gap-3 sm:gap-4 px-3 sm:px-4 py-1.5 sm:py-2 lg:flex shadow-theme-md lg:justify-end lg:px-0 lg:py-2 lg:shadow-none`}
         >
           <WarehouseSelector />
           <UserDropdown

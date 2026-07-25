@@ -13,6 +13,7 @@ import Swal from "sweetalert2";
 import BatchEditModal from "./BatchEditModal";
 import { formatMonthYear } from "@/utils/dateUtils";
 import Badge from "@/components/common/Badge";
+import DataTable from "../../components/common/DataTable";
 
 
 interface Batch {
@@ -187,12 +188,106 @@ const BatchList = () => {
 
 
 
+    const columns = [
+        {
+            key: "batchNo",
+            header: "Batch No",
+            render: (batch: Batch) => <span className="font-semibold text-slate-900 dark:text-white">{batch.batchNo}</span>
+        },
+        {
+            key: "itemCode",
+            header: "Item Code",
+            render: (batch: Batch) => batch.itemCode || "-"
+        },
+        {
+            key: "productName",
+            header: "Product Name",
+            render: (batch: Batch) => (
+                <div className="font-medium text-slate-900 dark:text-white truncate" title={batch.productId?.brandName}>
+                    {batch.productId?.brandName || "-"}
+                </div>
+            )
+        },
+        {
+            key: "manufacturingDate",
+            header: "Mfg Date",
+            render: (batch: Batch) => batch.manufacturingDate ? formatMonthYear(batch.manufacturingDate) : "-"
+        },
+        {
+            key: "expiryDate",
+            header: "Expiry Date",
+            render: (batch: Batch) => formatMonthYear(batch.expiryDate)
+        },
+        {
+            key: "purchaseQuantity",
+            header: "Purchase Qty",
+            className: "text-center",
+            render: (batch: Batch) => <span className="text-xs text-slate-500 dark:text-slate-400">{batch.purchaseQuantity || 0}</span>
+        },
+        {
+            key: "quantityAvailable",
+            header: "Avail. Qty",
+            className: "text-center font-bold text-slate-900 dark:text-white",
+            render: (batch: Batch) => batch.quantityAvailable
+        },
+        {
+            key: "mrp",
+            header: "MRP",
+            className: "text-right font-medium",
+            render: (batch: Batch) => `₹${batch.mrp}`
+        },
+        {
+            key: "status",
+            header: "Status",
+            className: "text-center",
+            render: (batch: Batch) => {
+                const status = getBatchStatus(batch);
+                return (
+                    <Badge variant={status.variant} dot>
+                        {status.label}
+                    </Badge>
+                );
+            }
+        },
+        {
+            key: "actions",
+            header: "Actions",
+            className: "text-center",
+            render: (batch: Batch) => (
+                <div className="flex items-center justify-center gap-2">
+                    {hasPermission("product.update") && (
+                        <button
+                            onClick={() => handleEditQuantity(batch)}
+                            className="p-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors cursor-pointer"
+                            title="Edit Quantity"
+                        >
+                            <FiEdit size={16} />
+                        </button>
+                    )}
+                    {hasPermission("product.update") && (
+                        <button
+                            onClick={() => handleToggleBlock(batch)}
+                            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                                batch.isBlocked
+                                    ? "text-green-600 hover:text-green-800 hover:bg-green-50 dark:hover:bg-green-900/30"
+                                    : "text-red-600 hover:text-red-800 hover:bg-red-50 dark:hover:bg-red-900/30"
+                            }`}
+                            title={batch.isBlocked ? "Unblock Batch" : "Block Batch"}
+                        >
+                            {batch.isBlocked ? <FiCheckCircle size={16} /> : <FiXCircle size={16} />}
+                        </button>
+                    )}
+                </div>
+            )
+        }
+    ];
+
     return (
         <>
             <PageMeta title="Batch Management | CBO - MANMED" description="Manage all product batches" />
             <PageBreadcrumb pageTitle="Batch Management" />
 
-            <div className="space-y-6">
+            <div className="space-y-3.5">
                 {/* Filters */}
                 <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border border-gray-200 dark:border-gray-700">
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -237,96 +332,22 @@ const BatchList = () => {
                     </div>
                 </div>
 
-                {/* Table */}
-                <div className="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden border border-gray-200 dark:border-gray-700">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-                            <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-300">
-                                <tr>
-                                    <th className="px-6 py-3">Batch No</th>
-                                    <th className="px-6 py-3">Item Code</th>
-                                    <th className="px-6 py-3">Product Name</th>
-                                    <th className="px-6 py-3">Mfg Date</th>
-                                    <th className="px-6 py-3">Expiry Date</th>
-                                    <th className="px-6 py-3 text-center">Purchase Qty</th>
-                                    <th className="px-6 py-3 text-center">Avail. Qty</th>
-                                    <th className="px-6 py-3 text-right">MRP</th>
-                                    <th className="px-6 py-3 text-center">Status</th>
-                                    <th className="px-6 py-3 text-center">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {loading ? (
-                                    <tr>
-                                        <td colSpan={10} className="text-center py-10">Loading...</td>
-                                    </tr>
-                                ) : batches.length === 0 ? (
-                                    <tr>
-                                        <td colSpan={10} className="text-center py-10">No batches found</td>
-                                    </tr>
-                                ) : (
-                                    batches.map((batch) => {
-                                        const status = getBatchStatus(batch);
-                                        return (
-                                            <tr key={batch._id} className="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                                                <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">{batch.batchNo}</td>
-                                                <td className="px-6 py-4 text-gray-900 dark:text-white">{batch.itemCode || "-"}</td>
-                                                <td className="px-6 py-4">
-                                                    <div className="font-medium text-gray-900 dark:text-white">{batch.productId?.brandName}</div>
-                                                </td>
-                                                <td className="px-6 py-4">{batch.manufacturingDate ? formatMonthYear(batch.manufacturingDate) : "-"}</td>
-                                                <td className="px-6 py-4">{formatMonthYear(batch.expiryDate)}</td>
-                                                <td className="px-6 py-4 text-center">
-                                                    <span className="text-xs text-gray-500 dark:text-gray-400">{batch.purchaseQuantity || 0}</span>
-                                                </td>
-                                                <td className="px-6 py-4 text-center font-semibold">{batch.quantityAvailable}</td>
-                                                <td className="px-6 py-4 text-right">₹{batch.mrp}</td>
-                                                <td className="px-6 py-4 text-center">
-                                                    <Badge variant={status.variant} dot>
-                                                        {status.label}
-                                                    </Badge>
-                                                </td>
-                                                <td className="px-6 py-4 text-center">
-                                                    {hasPermission("product.update") && (
-                                                        <button
-                                                            onClick={() => handleEditQuantity(batch)}
-                                                            className="font-medium text-blue-600 hover:underline mr-3"
-                                                            title="Edit Quantity"
-                                                        >
-                                                            <FiEdit size={18} />
-                                                        </button>
-                                                    )}
-                                                    {hasPermission("product.update") && (
-                                                        <button
-                                                            onClick={() => handleToggleBlock(batch)}
-                                                            className={`font-medium ${batch.isBlocked ? "text-green-600 hover:underline" : "text-red-600 hover:underline"}`}
-                                                            title={batch.isBlocked ? "Unblock Batch" : "Block Batch"}
-                                                        >
-                                                            {batch.isBlocked ? <FiCheckCircle size={18} /> : <FiXCircle size={18} />}
-                                                        </button>
-                                                    )}
-                                                </td>
-                                            </tr>
-                                        );
-                                    })
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                    {/* Pagination */}
-                    {pagination.totalPages > 1 && (
-                        <div className="p-4 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center">
-                            <div className="text-sm text-gray-500">
-                                Showing {((pagination.page - 1) * pagination.limit) + 1} to {Math.min(pagination.page * pagination.limit, pagination.totalItems)} of {pagination.totalItems} entries
-                            </div>
-                            <Pagination
-                                currentPage={pagination.page}
-                                totalPages={pagination.totalPages}
-                                onPageChange={(page) => setPagination({ ...pagination, page })}
-                            />
+                {/* Shared DataTable Primitive */}
+                <DataTable data={batches} columns={columns} loading={loading} actions={false} />
+
+                {/* Pagination */}
+                {pagination.totalPages > 1 && (
+                    <div className="p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl flex justify-between items-center">
+                        <div className="text-sm text-slate-500">
+                            Showing {((pagination.page - 1) * pagination.limit) + 1} to {Math.min(pagination.page * pagination.limit, pagination.totalItems)} of {pagination.totalItems} entries
                         </div>
-                    )}
-                </div>
+                        <Pagination
+                            currentPage={pagination.page}
+                            totalPages={pagination.totalPages}
+                            onPageChange={(page) => setPagination({ ...pagination, page })}
+                        />
+                    </div>
+                )}
             </div>
 
             <BatchEditModal

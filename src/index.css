@@ -223,19 +223,19 @@
 }
 
 @utility menu-item {
-  @apply relative flex items-center w-full gap-3 px-3 py-2 font-medium rounded-lg text-theme-sm;
+  @apply relative flex items-center w-full gap-3 px-3 py-2 font-medium rounded-lg text-theme-sm transition-all duration-150;
 }
 
 @utility menu-item-active {
-  @apply bg-brand-50 text-brand-500 dark:bg-brand-500/[0.12] dark:text-brand-400;
+  @apply bg-brand-50/90 text-brand-600 font-semibold shadow-2xs dark:bg-brand-500/15 dark:text-brand-400 border-r-2 border-brand-500;
 }
 
 @utility menu-item-inactive {
-  @apply text-gray-700 hover:bg-gray-100 group-hover:text-gray-700 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-gray-300;
+  @apply text-slate-600 hover:bg-slate-100/90 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white;
 }
 
 @utility menu-item-icon {
-  @apply text-gray-500 group-hover:text-gray-700 dark:text-gray-400;
+  @apply text-slate-400 group-hover:text-slate-700 dark:text-slate-400 dark:group-hover:text-slate-200 transition-colors;
 }
 
 @utility menu-item-icon-active {
@@ -249,11 +249,11 @@
 }
 
 @utility menu-item-icon-inactive {
-  @apply text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-300;
+  @apply text-slate-400 group-hover:text-slate-700 dark:text-slate-400 dark:group-hover:text-slate-200 transition-colors;
 }
 
 @utility menu-item-arrow {
-  @apply relative;
+  @apply relative transition-transform duration-200;
 }
 
 @utility menu-item-arrow-active {
@@ -261,7 +261,7 @@
 }
 
 @utility menu-item-arrow-inactive {
-  @apply text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-300;
+  @apply text-slate-400 group-hover:text-slate-600 dark:text-slate-400 dark:group-hover:text-slate-300;
 }
 
 @utility menu-dropdown-item {

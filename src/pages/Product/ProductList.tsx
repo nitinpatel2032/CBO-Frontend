@@ -1,7 +1,8 @@
 import { STORAGE_KEYS } from "@/constants";
 import { useState, useEffect } from "react";
-import { FaPlus, FaFlask } from "react-icons/fa";
+import { FaPlus } from "react-icons/fa";
 import PageMeta from "../../components/common/PageMeta";
+import PageBreadcrumb from "../../components/common/PageBreadCrumb";
 import DataTable from "../../components/common/DataTable";
 import CollapsibleForm from "../../components/common/CollapsibleForm";
 import FormField from "../../components/common/FormField";
@@ -9,7 +10,7 @@ import ConfirmModal from "../../components/common/ConfirmModal";
 import Toast from "../../components/common/Toast";
 import { useCrud } from "../../hooks/useCrud";
 import { usePermission } from "../../context/PermissionContext";
-import { sampleProduct } from "../../data/sampleData"; // DEV ONLY
+
 import Cookies from "js-cookie";
 import axiosInstance from "@/utils/axiosInstance";
 import { BACKEND_URL } from "@/utils/baseUrl";
@@ -177,20 +178,7 @@ export default function ProductList() {
         });
     };
 
-    // DEV ONLY - Fill form with sample data
-    const fillSampleData = () => {
-        setFormData({
-            brandName: sampleProduct.brandName,
-            category: sampleProduct.category,
-            composition: sampleProduct.composition,
-            specification: sampleProduct.specification || "",
-            packSize: sampleProduct.packSize || "",
-            packingType: sampleProduct.packingType || "",
-            gstPercent: sampleProduct.gstPercent,
-            isActive: sampleProduct.isActive
-        });
-        setShowForm(true);
-    };
+
 
     const handleCloseForm = () => {
         setShowForm(false);
@@ -247,52 +235,37 @@ export default function ProductList() {
         <>
             <PageMeta title="Products | CBO - MANMED" description="Manage Products" />
 
-            <div className="space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div>
-                        <h1 className="text-lg sm:text-xl font-semibold text-slate-800 dark:text-slate-200">
-                            Products
-                        </h1>
-                        <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                            Manage product catalog and inventory
-                        </p>
-                    </div>
-                    <div className="flex gap-2 flex-wrap items-center">
-                        {role === "SUPER_ADMIN" && (
-                        <select
-                            className="rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-1.5 text-xs sm:text-sm focus:border-blue-500 focus:outline-none dark:text-white"
-                            value={warehouseFilter}
-                            onChange={(e) => setWarehouseFilter(e.target.value)}
-                        >
-                            <option value="all">All Warehouses</option>
-                            {warehouses.map(w => (
-                                <option key={w._id} value={w._id}>{w.name}</option>
-                            ))}
-                        </select>
-                        )}
+            <div className="space-y-3.5">
+                <PageBreadcrumb
+                    pageTitle="Products"
+                    subTitle="Manage product catalog, compositions, GST percentages, and stock limits"
+                    rightAction={
+                        <div className="flex gap-2 flex-wrap items-center">
+                            {role === "SUPER_ADMIN" && (
+                                <select
+                                    className="rounded-lg border border-slate-300 dark:border-slate-700/80 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-medium focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none dark:text-white"
+                                    value={warehouseFilter}
+                                    onChange={(e) => setWarehouseFilter(e.target.value)}
+                                >
+                                    <option value="all">All Warehouses</option>
+                                    {warehouses.map(w => (
+                                        <option key={w._id} value={w._id}>{w.name}</option>
+                                    ))}
+                                </select>
+                            )}
 
-                        {hasPermission("product.create") && (
-                            <Button
-                                variant="primary"
-                                icon={<FaPlus />}
-                                onClick={() => setShowForm(true)}
-                            >
-                                Add Product
-                            </Button>
-                        )}
-                        {/* DEV ONLY - Sample Data Button */}
-                        {hasPermission("product.create") && (
-                            <Button
-                                variant="info"
-                                icon={<FaFlask size={12} />}
-                                onClick={fillSampleData}
-                                title="Fill sample data for testing"
-                            >
-                                Sample Data
-                            </Button>
-                        )}
-                    </div>
-                </div>
+                            {hasPermission("product.create") && (
+                                <Button
+                                    variant="primary"
+                                    icon={<FaPlus />}
+                                    onClick={() => setShowForm(true)}
+                                >
+                                    Add Product
+                                </Button>
+                            )}
+                        </div>
+                    }
+                />
 
                 {/* Collapsible Form */}
                 <CollapsibleForm
