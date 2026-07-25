@@ -1,5 +1,4 @@
-import type React from "react";
-import { forwardRef } from "react";
+import React from "react";
 import { GoInfo } from "react-icons/go";
 
 interface InputProps {
@@ -24,7 +23,7 @@ interface InputProps {
   readOnly?: boolean;
 }
 
-const Input = forwardRef<HTMLInputElement, InputProps>(
+const Input = React.forwardRef<HTMLInputElement, InputProps>(
   (
     {
       type = "text",

@@ -1,8 +1,7 @@
-﻿import {
+import React, {
   useRef,
   useState,
   useImperativeHandle,
-  forwardRef,
   useEffect,
   useMemo,
 } from "react";
@@ -65,7 +64,7 @@ interface Props {
   editEntryMode?: boolean;
 }
 
-const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMode }: Props, ref) => {
+const SupplierData = React.forwardRef(({ onUpdate, initialData, entryMode, editEntryMode }: Props, ref) => {
 
   /* ---------- Refs ---------- */
   const nameRef = useRef<HTMLInputElement>(null);
@@ -752,4 +751,5 @@ const SupplierData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
   );
 });
 
+SupplierData.displayName = "SupplierData";
 export default SupplierData;

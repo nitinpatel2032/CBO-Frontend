@@ -1,8 +1,7 @@
-import {
+import React, {
   useRef,
   useState,
   useImperativeHandle,
-  forwardRef,
   useEffect,
 } from "react";
 
@@ -113,7 +112,7 @@ const formatExpiryDate = (dateString: string) => {
   return dateString;
 };
 
-const SellMedicine = forwardRef(
+const SellMedicine = React.forwardRef(
   (
     {
       onUpdate,
@@ -1304,4 +1303,5 @@ const SellMedicine = forwardRef(
   },
 );
 
+SellMedicine.displayName = "SellMedicine";
 export default SellMedicine;

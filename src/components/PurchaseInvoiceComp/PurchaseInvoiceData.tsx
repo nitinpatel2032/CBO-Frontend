@@ -2,7 +2,6 @@ import React, {
   useRef,
   useState,
   useImperativeHandle,
-  forwardRef,
   useEffect,
   useMemo,
 } from "react";
@@ -44,7 +43,7 @@ export interface PurchaseInvoiceDataRef {
   validate: () => boolean;
 }
 
-const PurchaseInvoiceData = forwardRef<PurchaseInvoiceDataRef, Props>(({ onUpdate, initialData, entryMode = false, editEntryMode = false, editMode = false }, ref) => {
+const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ onUpdate, initialData, entryMode = false, editEntryMode = false, editMode = false }, ref) => {
   /* ---------- Refs ---------- */
   const purchaseOrderNumberRef = useRef<HTMLInputElement>(null);
   const purchaseDateRef = useRef<HTMLInputElement>(null);
@@ -256,4 +255,5 @@ const PurchaseInvoiceData = forwardRef<PurchaseInvoiceDataRef, Props>(({ onUpdat
   );
 });
 
+PurchaseInvoiceData.displayName = "PurchaseInvoiceData";
 export default PurchaseInvoiceData;

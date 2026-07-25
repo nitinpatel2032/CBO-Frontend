@@ -1,8 +1,7 @@
-﻿import React, {
+import React, {
     useRef,
     useState,
     useImperativeHandle,
-    forwardRef,
     useEffect,
     useMemo,
 } from "react";
@@ -67,7 +66,7 @@ interface Props {
     scenario: "A" | "B" | "";
 }
 
-const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref) => {
+const CustomerData = React.forwardRef(({ onUpdate, initialData, scenario }: Props, ref) => {
     /* ---------- Refs ---------- */
     const nameRef = useRef<HTMLInputElement>(null);
     const contactRef = useRef<HTMLInputElement>(null);
@@ -732,4 +731,5 @@ const CustomerData = forwardRef(({ onUpdate, initialData, scenario }: Props, ref
     );
 });
 
+CustomerData.displayName = "CustomerData";
 export default CustomerData;

@@ -1,9 +1,8 @@
-﻿import { STORAGE_KEYS } from "@/constants";
+import { STORAGE_KEYS } from "@/constants";
 import React, {
   useRef,
   useState,
   useImperativeHandle,
-  forwardRef,
   useEffect,
   useMemo,
 } from "react";
@@ -60,7 +59,7 @@ interface Props {
   editEntryMode?: boolean;
 }
 
-const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMode }: Props, ref) => {
+const DeliveryData = React.forwardRef(({ onUpdate, initialData, entryMode, editEntryMode }: Props, ref) => {
   /* ---------- Refs ---------- */
   const nameRef = useRef<HTMLInputElement>(null);
   const contactRef = useRef<HTMLInputElement>(null);
@@ -618,4 +617,5 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, entryMode, editEntryMo
   );
 });
 
+DeliveryData.displayName = "DeliveryData";
 export default DeliveryData;

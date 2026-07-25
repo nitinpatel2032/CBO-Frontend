@@ -1,5 +1,4 @@
-import type React from "react";
-import { forwardRef } from "react";
+import React from "react";
 import { GoInfo } from "react-icons/go";
 
 interface TextareaProps {
@@ -22,7 +21,7 @@ interface TextareaProps {
   resize?: boolean; // allows optional resize control
 }
 
-const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
+const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
   (
     {
       id,

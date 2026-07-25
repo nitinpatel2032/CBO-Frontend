@@ -1,8 +1,7 @@
-import {
+import React, {
   useRef,
   useState,
   useImperativeHandle,
-  forwardRef,
   useEffect,
 } from "react";
 
@@ -112,7 +111,7 @@ interface Props {
   isIntra: boolean;
 }
 
-const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(
+const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
   (
     {
       onUpdate,
@@ -1735,4 +1734,5 @@ const PurchaseMedicine = forwardRef<{ validate: () => boolean }, Props>(
   },
 );
 
+PurchaseMedicine.displayName = "PurchaseMedicine";
 export default PurchaseMedicine;

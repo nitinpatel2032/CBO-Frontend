@@ -2,7 +2,6 @@ import React, {
     useRef,
     useState,
     useImperativeHandle,
-    forwardRef,
     useEffect,
 } from "react";
 
@@ -35,7 +34,7 @@ interface Props {
     customerData?: DeliveryInfo;
 }
 
-const DeliveryData = forwardRef(({ onUpdate, initialData, customerData }: Props, ref) => {
+const DeliveryData = React.forwardRef(({ onUpdate, initialData, customerData }: Props, ref) => {
     /* ---------- Refs ---------- */
     const contactRef = useRef<HTMLInputElement>(null);
     const emailRef = useRef<HTMLInputElement>(null);
@@ -255,4 +254,5 @@ const DeliveryData = forwardRef(({ onUpdate, initialData, customerData }: Props,
     );
 });
 
+DeliveryData.displayName = "DeliveryData";
 export default DeliveryData;

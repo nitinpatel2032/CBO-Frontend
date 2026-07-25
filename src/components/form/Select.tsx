@@ -1,4 +1,4 @@
-import React, { forwardRef, useState } from "react";
+import React, { useState } from "react";
 import { GoInfo } from "react-icons/go";
 
 interface Option {
@@ -21,7 +21,7 @@ interface SelectProps {
   hint?: string;
 }
 
-const Select = forwardRef<HTMLSelectElement, SelectProps>(
+const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
   (
     {
       id,
