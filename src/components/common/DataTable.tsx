@@ -74,20 +74,27 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
                 </div>
             )}
             {/* Desktop Table View - Hidden on mobile */}
-            <div className="hidden md:block overflow-x-auto custom-scrollbar w-full border border-slate-200/80 dark:border-slate-700/80 rounded-xl">
-                <table className="min-w-full w-full text-left text-[13px] text-slate-600 dark:text-slate-300">
+            <div className="hidden md:block overflow-x-auto custom-scrollbar w-full">
+                <table className="min-w-full w-full table-fixed text-left text-xs text-slate-600 dark:text-slate-300">
                     <thead className="bg-slate-50 dark:bg-slate-800/95 text-[11px] uppercase text-slate-500 dark:text-slate-400 font-bold tracking-wider">
                         <tr>
-                            {columns.map((column, index) => (
-                                <th
-                                    key={index}
-                                    className={`px-3.5 py-2.5 font-bold tracking-wider border-b border-slate-200 dark:border-slate-700/80 whitespace-nowrap ${column.className || ""}`}
-                                >
-                                    {column.header}
-                                </th>
-                            ))}
+                            {columns.map((column, index) => {
+                                const keyStr = String(column.key || "").toLowerCase();
+                                const headerStr = String(column.header || "").toLowerCase();
+                                const isSno = keyStr === "sno" || keyStr === "#" || headerStr.includes("s.no") || headerStr.includes("s. no");
+                                const autoWidth = isSno ? "w-[65px]" : "";
+
+                                return (
+                                    <th
+                                        key={index}
+                                        className={`px-4 py-3 text-xs font-bold tracking-wider border-b border-slate-200 dark:border-slate-700/80 whitespace-nowrap ${autoWidth} ${column.className || ""}`}
+                                    >
+                                        {column.header}
+                                    </th>
+                                );
+                            })}
                             {actions && (
-                                <th className="px-3.5 py-2.5 font-bold tracking-wider border-b border-slate-200 dark:border-slate-700/80 text-right w-[100px] whitespace-nowrap">
+                                <th className="px-4 py-3 text-xs font-bold tracking-wider border-b border-slate-200 dark:border-slate-700/80 text-right w-[100px] whitespace-nowrap">
                                     Actions
                                 </th>
                             )}
@@ -101,27 +108,27 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
                             >
                                 {columns.map((column, colIndex) => {
                                     const keyStr = String(column.key || "").toLowerCase();
-                                    const isLongText = ["address", "description", "notes", "composition", "specification"].includes(keyStr);
-                                    const isCompact = ["sno", "status", "isactive", "actions", "date", "phone", "amount", "items"].some(k => keyStr.includes(k));
+                                    const headerStr = String(column.header || "").toLowerCase();
+                                    const isSno = keyStr === "sno" || keyStr === "#" || headerStr.includes("s.no") || headerStr.includes("s. no");
+                                    const autoWidth = isSno ? "w-[65px]" : "";
 
                                     return (
                                         <td
                                             key={colIndex}
-                                            className={`px-3.5 py-2.5 text-[13px] align-middle ${
-                                                isLongText
-                                                    ? "max-w-xs md:max-w-sm break-words whitespace-normal leading-normal"
-                                                    : isCompact
-                                                    ? "whitespace-nowrap"
-                                                    : "whitespace-normal min-w-[120px]"
-                                            } ${column.className || "text-slate-700 dark:text-slate-300 font-normal"}`}
+                                            className={`px-4 py-3 text-xs align-middle whitespace-nowrap ${autoWidth} ${column.className || "text-slate-700 dark:text-slate-300 font-normal"}`}
                                         >
-                                            {column.render ? (
-                                                column.render(item)
-                                            ) : (
-                                                <span title={String(item[column.key as keyof T] || "")}>
-                                                    {String(item[column.key as keyof T] || "-")}
-                                                </span>
-                                            )}
+                                            {column.render
+                                                ? column.render(item)
+                                                : (() => {
+                                                    const rawVal = String(item[column.key as keyof T] ?? "");
+                                                    const isLong = rawVal.length > 20;
+                                                    const displayVal = isLong ? `${rawVal.slice(0, 20)}...` : (rawVal || "-");
+                                                    return (
+                                                        <span title={rawVal} className={isLong ? "cursor-help" : ""}>
+                                                            {displayVal}
+                                                        </span>
+                                                    );
+                                                })()}
                                         </td>
                                     );
                                 })}

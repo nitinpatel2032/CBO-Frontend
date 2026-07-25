@@ -54,12 +54,19 @@ export const AuditLogList: React.FC = () => {
     fetchAuditLogs();
   };
 
+  const truncateString = (str: string, maxLength: number = 20) => {
+    if (!str) return "";
+    if (str.length <= maxLength) return str;
+    return str.slice(0, maxLength) + "...";
+  };
+
   const columns = [
     {
       key: "createdAt",
       header: "Timestamp",
+      className: "w-[160px]",
       render: (row: AuditLogItem) => (
-        <span className="text-xs font-mono text-slate-600 dark:text-slate-400">
+        <span className="text-xs font-mono text-slate-600 dark:text-slate-400 block truncate" title={new Date(row.createdAt).toLocaleString("en-GB")}>
           {new Date(row.createdAt).toLocaleString("en-GB")}
         </span>
       ),
@@ -67,10 +74,13 @@ export const AuditLogList: React.FC = () => {
     {
       key: "userEmail",
       header: "User",
+      className: "w-[160px]",
       render: (row: AuditLogItem) => (
-        <div>
-          <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">{row.userEmail}</p>
-          <span className="text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+        <div className="truncate min-w-0" title={row.userEmail}>
+          <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate cursor-help">
+            {truncateString(row.userEmail, 20)}
+          </p>
+          <span className="text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 inline-block mt-0.5">
             {row.userRole}
           </span>
         </div>
@@ -79,56 +89,41 @@ export const AuditLogList: React.FC = () => {
     {
       key: "action",
       header: "Action Event",
+      className: "w-[220px]",
       render: (row: AuditLogItem) => (
         <span
           title={row.action}
-          className="text-xs font-extrabold text-brand-600 dark:text-brand-400 tracking-wide font-mono block truncate"
+          className="text-xs font-extrabold text-brand-600 dark:text-brand-400 tracking-wide font-mono block truncate cursor-help"
         >
-          {row.action}
+          {truncateString(row.action, 20)}
         </span>
-      ),
-    },
-    {
-      key: "resource",
-      header: "Resource Path",
-      render: (row: AuditLogItem) => (
-        <div className="flex items-center gap-1.5 min-w-0">
-          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 shrink-0">
-            {row.method}
-          </span>
-          <span
-            title={row.resource}
-            className="text-xs text-slate-600 dark:text-slate-400 font-mono truncate"
-          >
-            {row.resource}
-          </span>
-        </div>
       ),
     },
     {
       key: "ipAddress",
       header: "IP Address",
+      className: "w-[150px]",
       render: (row: AuditLogItem) => (
-        <span className="text-xs font-mono text-slate-600 dark:text-slate-400">
-          {row.ipAddress}
+        <span className="text-xs font-mono text-slate-600 dark:text-slate-400 block truncate cursor-help" title={row.ipAddress}>
+          {truncateString(row.ipAddress, 20)}
         </span>
       ),
     },
     {
       key: "status",
       header: "Status",
+      className: "w-[110px]",
       render: (row: AuditLogItem) => {
         const isSuccess = row.status === "SUCCESS";
         const isWarning = row.status === "WARNING";
         return (
           <span
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${
-              isSuccess
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${isSuccess
                 ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
                 : isWarning
-                ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-                : "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
-            }`}
+                  ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                  : "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
+              }`}
           >
             <span className={`w-1.5 h-1.5 rounded-full ${isSuccess ? "bg-emerald-500" : isWarning ? "bg-amber-500" : "bg-rose-500"}`}></span>
             {row.status}
@@ -184,7 +179,7 @@ export const AuditLogList: React.FC = () => {
       </form>
 
       {/* Audit Log Table */}
-      <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+      <div className="w-full">
         <DataTable columns={columns} data={logs} loading={loading} actions={false} />
       </div>
 

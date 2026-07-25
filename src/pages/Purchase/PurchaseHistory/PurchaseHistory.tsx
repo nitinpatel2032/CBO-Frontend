@@ -257,7 +257,7 @@ const PurchaseHistory = () => {
     try {
       setLoading(true);
       const res = await axiosInstance.get(`${BACKEND_URL}/purchases/${purchase._id}`, {
-        
+
       });
       if (res.data.success) {
         setCachedList(cacheKey, res.data.data);
@@ -277,7 +277,7 @@ const PurchaseHistory = () => {
       setIsDownloading(purchase._id);
       // 1. Fetch Full Data
       const res = await axiosInstance.get(`${BACKEND_URL}/purchases/${purchase._id}`, {
-        
+
       });
 
       if (res.data.success) {
@@ -426,23 +426,27 @@ const PurchaseHistory = () => {
     {
       key: "sno",
       header: "S.No",
+      className: "w-[5%] text-center",
       render: (_: any, index?: number) => ((currentPage - 1) * 10 + (index ?? 0) + 1)
     },
     {
       key: "invoiceNo",
       header: "PO Number",
-      render: (purchase: any) => <span className="font-semibold text-slate-900 dark:text-white">{purchase.invoiceNo}</span>
+      className: "w-[16%]",
+      render: (purchase: any) => <span className="font-semibold text-slate-900 dark:text-white block truncate">{purchase.invoiceNo}</span>
     },
     {
       key: "invoiceDate",
       header: "Purchase Date",
+      className: "w-[12%]",
       render: (purchase: any) => formatDate(purchase.invoiceDate)
     },
     {
       key: "supplier",
       header: "Supplier",
+      className: "w-[32%]",
       render: (purchase: any) => (
-        <span className="font-medium text-slate-900 dark:text-white">
+        <span className="font-medium text-slate-900 dark:text-white truncate block" title={purchase.supplierId?.name || "N/A"}>
           {purchase.supplierId?.name || "N/A"}
         </span>
       )
@@ -450,6 +454,7 @@ const PurchaseHistory = () => {
     {
       key: "items",
       header: "Items",
+      className: "w-[10%]",
       render: (purchase: any) => (
         <Badge variant="blue">
           {purchase.itemCount ?? purchase.items?.length ?? 0} item{(purchase.itemCount ?? purchase.items?.length ?? 0) !== 1 ? "s" : ""}
@@ -459,13 +464,13 @@ const PurchaseHistory = () => {
     {
       key: "netAmount",
       header: "Amount",
-      className: "font-semibold text-slate-900 dark:text-white",
+      className: "w-[13%] font-semibold text-slate-900 dark:text-white",
       render: (purchase: any) => formatCurrency(purchase.netAmount)
     },
     {
       key: "actions",
       header: "Actions",
-      className: "text-center",
+      className: "w-[12%] text-center",
       render: (purchase: any) => (
         <div className="flex items-center justify-center gap-1.5">
           <button
@@ -518,14 +523,13 @@ const PurchaseHistory = () => {
       <PageBreadcrumb pageTitle="Purchase History" />
 
       <div className="space-y-3.5">
-        <div className="flex justify-between items-center bg-brand-600 dark:bg-slate-800/95 px-4 py-2 rounded-t-xl text-white border-b border-brand-700/50 dark:border-slate-700/80 shadow-2xs min-h-[52px]">
+        <div className="flex justify-between items-center bg-slate-700 dark:bg-slate-800 px-4 py-2 rounded-t-xl text-white border-b border-slate-600/50 dark:border-slate-700/80 shadow-2xs min-h-[52px]">
           <span className="text-base font-bold tracking-tight text-white dark:text-slate-100">Purchase History</span>
           <button
             onClick={() => navigate("/purchase-invoice")}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-md text-brand-700 bg-white hover:bg-brand-50 transition font-semibold text-xs cursor-pointer shadow-2xs shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white text-slate-800 font-semibold text-xs rounded-lg shadow-sm hover:bg-slate-100 transition cursor-pointer shrink-0"
           >
-            <FiPlus size={16} />
-            New Purchase
+            <FiPlus size={14} /> New Purchase
           </button>
         </div>
 

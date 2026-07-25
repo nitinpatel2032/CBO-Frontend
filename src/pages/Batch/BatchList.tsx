@@ -191,7 +191,7 @@ const BatchList = () => {
     const columns = [
         {
             key: "batchNo",
-            header: "Batch No",
+            header: "Batch",
             render: (batch: Batch) => <span className="font-semibold text-slate-900 dark:text-white">{batch.batchNo}</span>
         },
         {
@@ -201,7 +201,7 @@ const BatchList = () => {
         },
         {
             key: "productName",
-            header: "Product Name",
+            header: "Product",
             render: (batch: Batch) => (
                 <div className="font-medium text-slate-900 dark:text-white truncate" title={batch.productId?.brandName}>
                     {batch.productId?.brandName || "-"}
@@ -210,17 +210,17 @@ const BatchList = () => {
         },
         {
             key: "manufacturingDate",
-            header: "Mfg Date",
+            header: "Mfg. Date",
             render: (batch: Batch) => batch.manufacturingDate ? formatMonthYear(batch.manufacturingDate) : "-"
         },
         {
             key: "expiryDate",
-            header: "Expiry Date",
+            header: "Exp. Date",
             render: (batch: Batch) => formatMonthYear(batch.expiryDate)
         },
         {
             key: "purchaseQuantity",
-            header: "Purchase Qty",
+            header: "Purch. Qty",
             className: "text-center",
             render: (batch: Batch) => <span className="text-xs text-slate-500 dark:text-slate-400">{batch.purchaseQuantity || 0}</span>
         },
@@ -267,11 +267,10 @@ const BatchList = () => {
                     {hasPermission("product.update") && (
                         <button
                             onClick={() => handleToggleBlock(batch)}
-                            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                                batch.isBlocked
-                                    ? "text-green-600 hover:text-green-800 hover:bg-green-50 dark:hover:bg-green-900/30"
-                                    : "text-red-600 hover:text-red-800 hover:bg-red-50 dark:hover:bg-red-900/30"
-                            }`}
+                            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${batch.isBlocked
+                                ? "text-green-600 hover:text-green-800 hover:bg-green-50 dark:hover:bg-green-900/30"
+                                : "text-red-600 hover:text-red-800 hover:bg-red-50 dark:hover:bg-red-900/30"
+                                }`}
                             title={batch.isBlocked ? "Unblock Batch" : "Block Batch"}
                         >
                             {batch.isBlocked ? <FiCheckCircle size={16} /> : <FiXCircle size={16} />}
@@ -292,19 +291,19 @@ const BatchList = () => {
                 <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border border-gray-200 dark:border-gray-700">
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                         {role === "SUPER_ADMIN" && (
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Warehouse</label>
-                            <select
-                                className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:text-white"
-                                value={filter.warehouseId}
-                                onChange={(e) => setFilter({ ...filter, warehouseId: e.target.value })}
-                            >
-                                <option value="all">All Warehouses</option>
-                                {warehouses.map(w => (
-                                    <option key={w._id} value={w._id}>{w.name}</option>
-                                ))}
-                            </select>
-                        </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Warehouse</label>
+                                <select
+                                    className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:text-white"
+                                    value={filter.warehouseId}
+                                    onChange={(e) => setFilter({ ...filter, warehouseId: e.target.value })}
+                                >
+                                    <option value="all">All Warehouses</option>
+                                    {warehouses.map(w => (
+                                        <option key={w._id} value={w._id}>{w.name}</option>
+                                    ))}
+                                </select>
+                            </div>
                         )}
                         <div>
                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">View Type</label>

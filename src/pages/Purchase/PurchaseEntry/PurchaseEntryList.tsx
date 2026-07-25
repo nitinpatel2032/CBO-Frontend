@@ -163,7 +163,7 @@ const PurchaseEntryList = () => {
       const response = await axiosInstance.get(
         `${BACKEND_URL}/purchases?status=PENDING&limit=100`, // PENDING = Waiting for Entry
         {
-                  },
+        },
       );
       const options = response.data.data.map((po: Purchase) => ({
         value: po._id,
@@ -227,7 +227,7 @@ const PurchaseEntryList = () => {
       const res = await axiosInstance.get(
         `${BACKEND_URL}/purchases/${poId}${entryId ? `?entryId=${entryId}` : ""}`,
         {
-          
+
         },
       );
       if (res.data.success) {
@@ -383,7 +383,7 @@ const PurchaseEntryList = () => {
       const res = await axiosInstance.get(
         `${BACKEND_URL}/purchases/${poId}${entryId ? `?entryId=${entryId}` : ""}`,
         {
-          
+
         },
       );
 
@@ -418,37 +418,41 @@ const PurchaseEntryList = () => {
     {
       key: "sno",
       header: "S.No",
+      className: "w-[5%] text-center",
       render: (_: any, index?: number) => ((currentPage - 1) * 10 + (index ?? 0) + 1)
     },
     {
       key: "entryNo",
       header: "Entry No",
-      render: (purchase: any) => <span className="font-bold text-blue-600 dark:text-blue-400">{purchase.purchaseEntryNo || "-"}</span>
-    },
-    {
-      key: "invoiceNo",
-      header: "PO Number",
-      render: (purchase: any) => <span className="font-medium text-slate-900 dark:text-white">{purchase.invoiceNo}</span>
-    },
-    {
-      key: "invoiceDate",
-      header: "Purchase Date",
-      render: (purchase: any) => formatDate(purchase.invoiceDate)
-    },
-    {
-      key: "supplier",
-      header: "Supplier",
+      className: "w-[17%]",
       render: (purchase: any) => (
-        <span className="font-medium text-slate-900 dark:text-white">
-          {purchase.supplierId?.name || "N/A"}
+        <span className="font-bold text-blue-600 dark:text-blue-400 block truncate" title={purchase.purchaseEntryNo || "-"}>
+          {purchase.purchaseEntryNo || "-"}
         </span>
       )
     },
     {
+      key: "invoiceNo",
+      header: "PO Number",
+      className: "w-[17%]",
+      render: (purchase: any) => (
+        <span className="font-medium text-slate-900 dark:text-white block truncate" title={purchase.invoiceNo}>
+          {purchase.invoiceNo}
+        </span>
+      )
+    },
+    {
+      key: "invoiceDate",
+      header: "Purchase Date",
+      className: "w-[12%]",
+      render: (purchase: any) => formatDate(purchase.invoiceDate)
+    },
+    {
       key: "items",
       header: "Items",
+      className: "w-[18%]",
       render: (purchase: any) => (
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 whitespace-nowrap">
           <Badge variant="blue">
             {purchase.itemCount ?? purchase.items?.length ?? 0} item{(purchase.itemCount ?? purchase.items?.length ?? 0) !== 1 ? "s" : ""}
           </Badge>
@@ -460,13 +464,13 @@ const PurchaseEntryList = () => {
     {
       key: "amount",
       header: "Amount",
-      className: "font-semibold text-slate-900 dark:text-white",
+      className: "w-[16%] font-semibold text-slate-900 dark:text-white",
       render: (purchase: any) => formatCurrency(purchase.receivedAmount || purchase.netAmount)
     },
     {
       key: "actions",
       header: "Actions",
-      className: "text-center",
+      className: "w-[15%] text-center",
       render: (purchase: any) => (
         <div className="flex items-center justify-center gap-1.5">
           <button
@@ -549,16 +553,16 @@ const PurchaseEntryList = () => {
 
       <div className="space-y-3.5">
         {/* Header with Create Entry Controls */}
-        <div className="w-full bg-blue-600 dark:bg-blue-800 px-4 py-1.5 rounded-lg text-white flex flex-col sm:flex-row justify-between items-center gap-4">
-          <span className="text-lg font-semibold dark:text-gray-100">
+        <div className="flex justify-between items-center bg-slate-700 dark:bg-slate-800 px-4 py-2 rounded-t-xl text-white border-b border-slate-600/50 dark:border-slate-700/80 shadow-2xs min-h-[52px]">
+          <span className="text-base font-bold tracking-tight text-white dark:text-slate-100">
             Purchase Entry List
           </span>
 
-          <div className="flex gap-2 items-center w-full sm:w-auto">
+          <div className="flex gap-3 items-center">
             <select
               value={selectedPendingPO}
               onChange={(e) => setSelectedPendingPO(e.target.value)}
-              className="bg-white text-gray-800 text-sm rounded-md px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-300 w-full sm:w-64"
+              className="bg-white text-slate-800 text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-slate-400 w-60 shadow-2xs border border-slate-200 cursor-pointer"
             >
               <option value="">Select Pending PO...</option>
               {pendingPOs.map((po) => (
@@ -570,10 +574,10 @@ const PurchaseEntryList = () => {
             <button
               onClick={handleCreateEntry}
               disabled={!selectedPendingPO}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-blue-600 bg-white transition font-medium text-sm hover:bg-gray-100
-                             ${!selectedPendingPO ? "opacity-50 cursor-not-allowed" : ""}`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 bg-white text-slate-800 font-semibold text-xs rounded-lg shadow-sm hover:bg-slate-100 transition cursor-pointer shrink-0 ${!selectedPendingPO ? "opacity-50 cursor-not-allowed" : ""
+                }`}
             >
-              <FiPlus size={16} />
+              <FiPlus size={14} />
               Create Entry
             </button>
           </div>
