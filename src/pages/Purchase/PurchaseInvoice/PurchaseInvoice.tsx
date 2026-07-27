@@ -214,38 +214,40 @@ const PurchaseInvoice = () => {
             status: purchaseData.status || "",
           });
 
-          // Set loaded items separately
-          setLoadedItems(
-            (purchaseData.items || []).map((item: any) => ({
-              productId: item.productId?._id,
-              name: item.productId?.brandName || "Unknown Product",
-              composition: item.productId?.composition || "",
-              category: item.productId?.category,
-              hsnCode: item.hsnCode || item.productId?.hsnCode || "",
-              packSize: item.productId?.packSize,
-              batchNumber: item.batchNo,
-              expiryDate: formatToMMYYYY(item.expiryDate),
-              deliveryDate: safeDateString(item.deliveryDate),
-              itemCode: item.itemCode || "",
-              manufacturingDate: formatToMMYYYY(item.manufacturingDate),
-              quantity: purchaseData.isEditingEntry
-                ? item.quantity
-                : entryMode
-                  ? item.remainingQuantity !== undefined
-                    ? item.remainingQuantity
-                    : item.quantity - (item.receivedQuantity || 0)
-                  : item.quantity,
-              caseLot: item.caseLot,
-              orderedQuantity: item.orderedQuantity || item.quantity,
-              receivedQuantity: item.receivedQuantity || 0,
-              purchasePrice: item.purchasePrice,
-              mrp: item.mrp,
-              gstRate: item.gstPercent,
-              gstAmount: item.quantity ? item.gstAmount / item.quantity : 0,
-              totalPrice: item.quantity ? item.totalAmount / item.quantity : 0,
-              isFromSearch: true,
-            })),
-          );
+          // Set loaded items separately & sync to payload items
+          const mappedItems = (purchaseData.items || []).map((item: any) => ({
+            productId: item.productId?._id || item.productId,
+            name: item.productId?.brandName || item.name || "Unknown Product",
+            composition: item.productId?.composition || item.composition || "",
+            specification: item.specification || item.productId?.specification || "",
+            category: item.productId?.category || item.category,
+            hsnCode: item.hsnCode || item.productId?.hsnCode || "",
+            packSize: item.packSize || item.productId?.packSize,
+            batchNumber: item.batchNo,
+            expiryDate: formatToMMYYYY(item.expiryDate),
+            deliveryDate: safeDateString(item.deliveryDate),
+            itemCode: item.itemCode || "",
+            manufacturingDate: formatToMMYYYY(item.manufacturingDate),
+            quantity: purchaseData.isEditingEntry
+              ? item.quantity
+              : entryMode
+                ? item.remainingQuantity !== undefined
+                  ? item.remainingQuantity
+                  : item.quantity - (item.receivedQuantity || 0)
+                : item.quantity,
+            caseLot: item.caseLot,
+            orderedQuantity: item.orderedQuantity || item.quantity,
+            receivedQuantity: item.receivedQuantity || 0,
+            purchasePrice: item.purchasePrice,
+            mrp: item.mrp,
+            gstRate: item.gstPercent,
+            gstAmount: item.quantity ? item.gstAmount / item.quantity : 0,
+            totalPrice: item.quantity ? item.totalAmount / item.quantity : 0,
+            isFromSearch: true,
+          }));
+
+          setLoadedItems(mappedItems);
+          setPayload((prev) => ({ ...prev, items: mappedItems }));
         })
         .catch((err: any) => {
           console.error("Error fetching purchase data:", err); // Log full error
@@ -538,7 +540,7 @@ const PurchaseInvoice = () => {
             packSize: item.packSize,
             gstPercent: item.gstRate || 0,
             composition: item.composition,
-            specification: "",
+            specification: item.specification || "",
           };
 
           // Basic validation before API call to avoid 400
@@ -861,9 +863,9 @@ const PurchaseInvoice = () => {
 
               <button
                 onClick={handleSave}
-                disabled={payload.items.length === 0 || loading}
+                disabled={(payload.items.length === 0 && loadedItems.length === 0) || loading}
                 className={`bg-brand-600 dark:bg-brand-700 hover:bg-brand-700 dark:hover:bg-brand-800 text-white px-4 py-1.5 text-sm font-semibold rounded-md shadow-2xs transition ${
-                  payload.items.length === 0 || loading
+                  (payload.items.length === 0 && loadedItems.length === 0) || loading
                     ? "cursor-not-allowed opacity-50"
                     : "cursor-pointer opacity-100"
                 }`}

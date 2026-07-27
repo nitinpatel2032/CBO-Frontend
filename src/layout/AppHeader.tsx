@@ -104,7 +104,7 @@ const AppHeader: React.FC = () => {
     if (pathname.includes("roles")) return "Roles & Permissions";
     if (pathname.includes("reports")) return "Reports";
     if (pathname.includes("audit-logs")) return "Security & Audit Logs";
-    if (pathname.includes("ledger")) return "Ledgers";
+    if (pathname.includes("ledger")) return "Account Ledger";
     if (pathname.includes("profile")) return "User Profile";
     return "";
   };

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, SectionCard, InfoItem, Button, Badge } from '../common';
+import { Modal, SectionCard, Button, Badge } from '../common';
 
 interface SellItem {
     productId: {
@@ -119,7 +119,7 @@ const SellModal: React.FC<Props> = ({ sell, onClose, onEdit }) => {
             isOpen={true}
             onClose={onClose}
             title="Sale Details"
-            headerColor="blue"
+            headerColor="emerald"
             size="5xl"
             footer={
                 <>
@@ -127,7 +127,7 @@ const SellModal: React.FC<Props> = ({ sell, onClose, onEdit }) => {
                         Close
                     </Button>
                     <Button
-                        variant="primary"
+                        variant="success"
                         onClick={() => {
                             onClose();
                             onEdit(sell);
@@ -146,31 +146,31 @@ const SellModal: React.FC<Props> = ({ sell, onClose, onEdit }) => {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                 }
-                iconColor="blue"
+                iconColor="green"
             >
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-100 dark:border-blue-800 transition-all hover:shadow-sm">
-                        <label className="block text-xs font-semibold text-blue-600 dark:text-blue-400 mb-1 uppercase tracking-wider">
+                    <div className="bg-emerald-50/50 dark:bg-emerald-950/20 p-2.5 sm:p-3 rounded-lg border border-emerald-100 dark:border-emerald-800/60 transition-all hover:shadow-sm">
+                        <label className="block text-xs font-semibold text-emerald-700 dark:text-emerald-400 mb-1 uppercase tracking-wider">
                             Invoice No
                         </label>
-                        <p className="text-sm font-bold text-gray-900 dark:text-white break-all font-mono">
+                        <p className="text-sm font-bold text-slate-900 dark:text-slate-100 break-all font-mono">
                             {sell.invoiceNo || sell.billNumber || sell.sellOrderNumber}
                         </p>
                     </div>
-                    <div className="bg-purple-50 dark:bg-purple-900/20 p-3 rounded-lg border border-purple-100 dark:border-purple-800 transition-all hover:shadow-sm">
-                        <label className="block text-xs font-semibold text-purple-600 dark:text-purple-400 mb-1 uppercase tracking-wider">
+                    <div className="bg-emerald-50/50 dark:bg-emerald-950/20 p-2.5 sm:p-3 rounded-lg border border-emerald-100 dark:border-emerald-800/60 transition-all hover:shadow-sm">
+                        <label className="block text-xs font-semibold text-emerald-700 dark:text-emerald-400 mb-1 uppercase tracking-wider">
                             Invoice Date
                         </label>
-                        <p className="text-sm font-bold text-gray-900 dark:text-white font-mono">
+                        <p className="text-sm font-bold text-slate-900 dark:text-slate-100 font-mono">
                             {formatDate(sell.invoiceDate || sell.billDate || sell.sellDate)}
                         </p>
                     </div>
                     {typeof sell.warehouseId === 'object' && (
-                        <div className="bg-orange-50 dark:bg-orange-900/20 p-3 rounded-lg border border-orange-100 dark:border-orange-800 transition-all hover:shadow-sm md:col-span-2">
-                            <label className="block text-xs font-semibold text-orange-600 dark:text-orange-400 mb-1 uppercase tracking-wider">
+                        <div className="bg-emerald-50/50 dark:bg-emerald-950/20 p-2.5 sm:p-3 rounded-lg border border-emerald-100 dark:border-emerald-800/60 transition-all hover:shadow-sm md:col-span-2">
+                            <label className="block text-xs font-semibold text-emerald-700 dark:text-emerald-400 mb-1 uppercase tracking-wider">
                                 Warehouse
                             </label>
-                            <p className="text-sm font-bold text-gray-900 dark:text-white">
+                            <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
                                 {sell.warehouseId.name}
                             </p>
                         </div>
@@ -186,35 +186,35 @@ const SellModal: React.FC<Props> = ({ sell, onClose, onEdit }) => {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                     </svg>
                 }
-                iconColor="purple"
+                iconColor="green"
             >
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                     {/* Card 1: Name and Contact Person */}
-                    <div className="bg-gray-50 dark:bg-slate-800/50 p-3 rounded-lg border border-gray-200 dark:border-gray-700 transition-all hover:bg-white dark:hover:bg-slate-800 hover:shadow-md">
-                        <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">
+                    <div className="bg-emerald-50/50 dark:bg-emerald-950/20 p-2.5 sm:p-3 rounded-lg border border-emerald-100 dark:border-emerald-800/60 transition-all hover:shadow-sm">
+                        <label className="block text-xs font-semibold text-emerald-700 dark:text-emerald-400 mb-1 uppercase tracking-wider">
                             Customer Details
                         </label>
-                        <p className="text-sm font-bold text-gray-900 dark:text-white">
+                        <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
                             {cust.name}
                         </p>
                     </div>
 
                     {/* Card 2: Contact Person */}
-                    <div className="bg-gray-50 dark:bg-slate-800/50 p-3 rounded-lg border border-gray-200 dark:border-gray-700 transition-all hover:bg-white dark:hover:bg-slate-800 hover:shadow-md">
-                        <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">
+                    <div className="bg-emerald-50/50 dark:bg-emerald-950/20 p-2.5 sm:p-3 rounded-lg border border-emerald-100 dark:border-emerald-800/60 transition-all hover:shadow-sm">
+                        <label className="block text-xs font-semibold text-emerald-700 dark:text-emerald-400 mb-1 uppercase tracking-wider">
                             Contact Person
                         </label>
                         <div className="flex flex-col gap-1 mt-1">
-                            <p className="text-xs text-gray-500 mt-1">
-                                <span className="font-semibold text-gray-900 dark:text-white">{cust.contactPerson || "N/A"}</span>
+                            <p className="text-xs text-slate-600 dark:text-slate-300">
+                                <span className="font-semibold text-slate-900 dark:text-slate-100">{cust.contactPerson || "N/A"}</span>
                             </p>
                             {cust.phone && (
-                                <div className="text-xs text-blue-600 dark:text-blue-400 hover:underline cursor-pointer flex items-center gap-1">
+                                <div className="text-xs text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer flex items-center gap-1">
                                     <span>Phone:</span> {cust.phone}
                                 </div>
                             )}
                             {cust.email && (
-                                <div className="text-xs text-blue-600 dark:text-blue-400 hover:underline cursor-pointer flex items-center gap-1">
+                                <div className="text-xs text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer flex items-center gap-1">
                                     <span>Email:</span> {cust.email}
                                 </div>
                             )}
@@ -222,38 +222,38 @@ const SellModal: React.FC<Props> = ({ sell, onClose, onEdit }) => {
                     </div>
 
                     {/* Card 3: GSTIN & License Info */}
-                    <div className="bg-gray-50 dark:bg-slate-800/50 p-3 rounded-lg border border-gray-200 dark:border-gray-700 transition-all hover:bg-white dark:hover:bg-slate-800 hover:shadow-md">
-                        <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">
+                    <div className="bg-emerald-50/50 dark:bg-emerald-950/20 p-2.5 sm:p-3 rounded-lg border border-emerald-100 dark:border-emerald-800/60 transition-all hover:shadow-sm">
+                        <label className="block text-xs font-semibold text-emerald-700 dark:text-emerald-400 mb-1 uppercase tracking-wider">
                             GSTIN & License Info
                         </label>
                         <div className="flex flex-col gap-1 mt-1">
                             {cust.gstin && (
                                 <div className="text-xs">
-                                    <span className="text-gray-500 mr-1">GSTIN:</span>
-                                    <span className="font-mono text-gray-800 dark:text-gray-200">{cust.gstin}</span>
+                                    <span className="text-slate-500 dark:text-slate-400 mr-1">GSTIN:</span>
+                                    <span className="font-mono text-slate-800 dark:text-slate-200">{cust.gstin}</span>
                                 </div>
                             )}
                             {cust.panNo && (
                                 <div className="text-xs">
-                                    <span className="text-gray-500 mr-1">PAN:</span>
-                                    <span className="font-mono text-gray-800 dark:text-gray-200">{cust.panNo}</span>
+                                    <span className="text-slate-500 dark:text-slate-400 mr-1">PAN:</span>
+                                    <span className="font-mono text-slate-800 dark:text-slate-200">{cust.panNo}</span>
                                 </div>
                             )}
                             {cust.dlNo && (
                                 <div className="text-xs">
-                                    <span className="text-gray-500 mr-1">DL No:</span>
-                                    <span className="font-mono text-gray-800 dark:text-gray-200">{cust.dlNo}</span>
+                                    <span className="text-slate-500 dark:text-slate-400 mr-1">DL No:</span>
+                                    <span className="font-mono text-slate-800 dark:text-slate-200">{cust.dlNo}</span>
                                 </div>
                             )}
                         </div>
                     </div>
 
                     {/* Card 4: Address (Span full width) */}
-                    <div className="bg-gray-50 dark:bg-slate-800/50 p-3 rounded-lg border border-gray-200 dark:border-gray-700 transition-all hover:bg-white dark:hover:bg-slate-800 hover:shadow-md col-span-1 md:col-span-2 lg:col-span-3">
-                        <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">
+                    <div className="bg-emerald-50/50 dark:bg-emerald-950/20 p-2.5 sm:p-3 rounded-lg border border-emerald-100 dark:border-emerald-800/60 transition-all hover:shadow-sm col-span-1 md:col-span-2 lg:col-span-3">
+                        <label className="block text-xs font-semibold text-emerald-700 dark:text-emerald-400 mb-1 uppercase tracking-wider">
                             Address
                         </label>
-                        <p className="text-sm text-gray-700 dark:text-gray-300">
+                        <p className="text-sm text-slate-800 dark:text-slate-200">
                             {cust.address} {cust.pincode ? `- ${cust.pincode}` : ""}
                         </p>
                     </div>
@@ -268,9 +268,9 @@ const SellModal: React.FC<Props> = ({ sell, onClose, onEdit }) => {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
                     </svg>
                 }
-                iconColor="orange"
+                iconColor="green"
                 badge={`${sell.itemCount ?? sell.items?.length ?? 0} ${(sell.itemCount ?? sell.items?.length ?? 0) === 1 ? 'Item' : 'Items'}`}
-                badgeColor="orange"
+                badgeColor="green"
             >
                 <div className="overflow-x-auto rounded border border-gray-200 dark:border-gray-700">
                     <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
@@ -354,7 +354,7 @@ const SellModal: React.FC<Props> = ({ sell, onClose, onEdit }) => {
                                             {batch.hsnCode || (prod as any).hsnCode || (item as any).hsn || (item as any).hsnCode || "-"}
                                         </td>
                                         <td className="px-3 py-2 text-sm text-center">
-                                            <Badge variant="blue" size="sm">
+                                            <Badge variant="green" size="sm">
                                                 {prod.packSize}
                                             </Badge>
                                         </td>
@@ -375,7 +375,7 @@ const SellModal: React.FC<Props> = ({ sell, onClose, onEdit }) => {
                                                 {item.gstPercent}%
                                             </Badge>
                                         </td>
-                                        <td className="px-3 py-2 text-sm text-right font-medium text-green-600 dark:text-green-400">
+                                        <td className="px-3 py-2 text-sm text-right font-medium text-emerald-600 dark:text-emerald-400">
                                             {formatCurrency(rowTotal)}
                                         </td>
                                     </tr>
@@ -399,30 +399,30 @@ const SellModal: React.FC<Props> = ({ sell, onClose, onEdit }) => {
             >
                 <div className="space-y-2">
                     {sell.paymentTerms && (
-                        <InfoItem label="Payment Terms" value={sell.paymentTerms} />
+                        <div className="bg-emerald-50/40 dark:bg-slate-800/50 p-2.5 rounded-lg border border-emerald-100 dark:border-gray-700 flex items-center justify-between text-xs sm:text-sm">
+                            <span className="font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Payment Terms:</span>
+                            <span className="font-medium text-gray-900 dark:text-gray-100">{sell.paymentTerms}</span>
+                        </div>
                     )}
-                    <div className="space-y-1 pt-2 border-t border-gray-100 dark:border-gray-700">
-                        <div className="flex items-center justify-between text-sm">
-                            <span className="text-gray-500 dark:text-gray-400">Gross Amount:</span>
-                            <span className="font-medium text-gray-900 dark:text-gray-100">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                        <div className="bg-emerald-50/50 dark:bg-emerald-950/20 p-2.5 rounded-lg border border-emerald-100 dark:border-emerald-800/60 flex flex-col justify-between">
+                            <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">Gross Amount</span>
+                            <span className="text-sm font-bold text-slate-900 dark:text-slate-100 font-mono mt-1">
                                 {formatCurrency(sell.grossAmount || 0)}
                             </span>
                         </div>
-                        <div className="flex items-center justify-between text-sm">
-                            <span className="text-gray-500 dark:text-gray-400">Total GST:</span>
-                            <span className="font-medium text-gray-900 dark:text-gray-100">
+                        <div className="bg-emerald-50/50 dark:bg-emerald-950/20 p-2.5 rounded-lg border border-emerald-100 dark:border-emerald-800/60 flex flex-col justify-between">
+                            <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">Total GST</span>
+                            <span className="text-sm font-bold text-slate-900 dark:text-slate-100 font-mono mt-1">
                                 {formatCurrency(calculatedTotalGST)}
                             </span>
                         </div>
-                    </div>
-                    <div className="flex items-center justify-between bg-gray-50 dark:bg-gray-800 p-2.5 rounded border border-gray-100 dark:border-gray-700">
-                        <span className="text-sm font-medium text-gray-900 dark:text-gray-100 flex items-center gap-2">
-                            <span className="text-base font-semibold text-green-600 dark:text-green-400">₹</span>
-                            Total Amount:
-                        </span>
-                        <span className="text-base font-semibold text-green-700 dark:text-green-400">
-                            {formatCurrency(sell.netAmount || sell.finalAmount || 0)}
-                        </span>
+                        <div className="bg-emerald-50/50 dark:bg-emerald-950/20 p-2.5 rounded-lg border border-emerald-100 dark:border-emerald-800/60 flex flex-col justify-between">
+                            <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">Total Order Amount</span>
+                            <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300 font-mono mt-1">
+                                {formatCurrency(sell.netAmount || sell.finalAmount || 0)}
+                            </span>
+                        </div>
                     </div>
                 </div>
             </SectionCard>

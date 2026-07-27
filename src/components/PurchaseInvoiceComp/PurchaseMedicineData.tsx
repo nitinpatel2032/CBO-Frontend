@@ -43,6 +43,7 @@ interface MedicineInfo {
   productId?: string;
   name: string;
   composition?: string;
+  specification?: string;
   category?: string;
   hsnCode?: string;
   packSize: string;
@@ -69,6 +70,7 @@ interface MedicineSearchInfo extends MedicineInfo {
   _id: string;
   medicineCode: string;
   composition?: string;
+  specification?: string;
   batches?: {
     batchNumber: string;
     expiryDate: string;
@@ -324,6 +326,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
         (p) =>
           p.name?.toLowerCase().includes(searchLower) ||
           p.composition?.toLowerCase().includes(searchLower) ||
+          p.specification?.toLowerCase().includes(searchLower) ||
           p.category?.toLowerCase().includes(searchLower) ||
           p.hsnCode?.includes(searchMedicine),
       );
@@ -360,6 +363,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
         productId: med._id,
         name: med.name,
         composition: med.composition || "",
+        specification: med.specification || "",
         category: med.category ?? "",
         hsnCode: "", // Always empty - user must enter manually
         packSize: med.packSize,
@@ -392,6 +396,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
         productId: "",
         name: "",
         composition: "",
+        specification: "",
         category: "",
         hsnCode: "",
         packSize: "",
@@ -424,6 +429,8 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
       const resetData: MedicineInfo = {
         productId: "",
         name: "",
+        composition: "",
+        specification: "",
         category: "",
         hsnCode: "",
         packSize: "",
@@ -1233,7 +1240,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                           className={`${
                             field.name === "name" ||
                             field.name === "composition"
-                              ? "col-span-3 row-span-2"
+                              ? "col-span-3"
                               : ""
                           }`}
                         >
@@ -1253,15 +1260,14 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                           >
                             {field.label}
                           </Label>
-                          {field.name === "name" ||
-                          field.name === "composition" ? (
+                          {field.name === "composition" ? (
                             <Textarea
                               ref={(el: any) => {
                                 inputRefs.current[`${index}-${field.name}`] =
                                   el;
                               }}
                               placeholder={field.placeholder}
-                              maxLength={field.name === "name" ? 100 : 255}
+                              maxLength={255}
                               readOnly={
                                 med.isFromSearch &&
                                 [
@@ -1271,7 +1277,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                                   "packSize",
                                 ].includes(field.name)
                               }
-                              className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 ${med.isFromSearch && ["name", "composition", "category", "packSize"].includes(field.name) ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${field.name === "name" ? "h-14" : "h-20"} ${
+                              className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 ${med.isFromSearch && ["name", "composition", "category", "packSize"].includes(field.name) ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} h-20 ${
                                 medicineErrors[index]?.[field.name]
                                   ? "border-red-500 focus:ring-red-500"
                                   : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500"
@@ -1353,13 +1359,15 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                               type={field.type}
                               placeholder={field.placeholder}
                               maxLength={
-                                field.name === "category"
-                                  ? 50
-                                  : field.name === "packSize"
+                                field.name === "name"
+                                  ? 100
+                                  : field.name === "category"
                                     ? 50
-                                    : field.name === "batchNumber"
+                                    : field.name === "packSize"
                                       ? 50
-                                      : undefined
+                                      : field.name === "batchNumber"
+                                        ? 50
+                                        : undefined
                               }
                               min={
                                 field.name === "quantity"

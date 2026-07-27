@@ -195,7 +195,7 @@ const SellInvoice = () => {
               sellData.deliveryDate || sellData.invoiceDate || sellData.createdAt
             ),
             customerInfo: {
-              _id: sellData.customerId?._id || sellData.customerId || "",
+              _id: (typeof sellData.customerId === "object" ? sellData.customerId?._id : sellData.customerId) || sellData.customerInfo?._id || "",
               name: sellData.customerInfo?.name || "",
               contactPerson: sellData.customerInfo?.contactPerson || "",
               email: sellData.customerInfo?.email || "",
@@ -317,19 +317,17 @@ const SellInvoice = () => {
           // Automatic Customer Creation Logic
           if (!finalCustomerId && payload.customerInfo.name) {
             try {
-              // First, double check if customer exists by name and (GSTIN or PAN)
+              // First, double check if customer exists by ID, name, GSTIN, or PAN
               const checkRes = await axiosInstance.get(`${BACKEND_URL}/customers`);
               const allCustomers =
                 checkRes.data.data || checkRes.data.customers || [];
 
               const existing = allCustomers.find(
                 (c: any) =>
-                  c.name.toLowerCase() ===
-                    payload.customerInfo.name.toLowerCase() &&
-                  ((payload.customerInfo.gstin &&
-                    c.gstin === payload.customerInfo.gstin) ||
-                    (payload.customerInfo.panNo &&
-                      c.panNo === payload.customerInfo.panNo)),
+                  (payload.customerInfo._id && String(c._id) === String(payload.customerInfo._id)) ||
+                  (c.name && payload.customerInfo.name && c.name.trim().toLowerCase() === payload.customerInfo.name.trim().toLowerCase()) ||
+                  (payload.customerInfo.gstin && c.gstin && c.gstin.trim().toLowerCase() === payload.customerInfo.gstin.trim().toLowerCase()) ||
+                  (payload.customerInfo.panNo && c.panNo && c.panNo.trim().toLowerCase() === payload.customerInfo.panNo.trim().toLowerCase())
               );
 
               if (existing) {

@@ -20,8 +20,7 @@ import PurchaseModal, {
 } from "../../../components/PurchaseInvoiceComp/PurchaseModal";
 
 /* ---------- Icons ---------- */
-import { FiEdit, FiEye, FiDownload, FiPlus } from "react-icons/fi";
-import { MdDelete } from "react-icons/md";
+import { FiEdit, FiEye, FiDownload, FiPlus, FiTrash2 } from "react-icons/fi";
 import { pdf } from "@react-pdf/renderer";
 // import InvoicePDF from "../PurchaseInvoice/InvoicePDF";
 import UpdatedInvoice from "../PurchaseInvoice/UpdateInvoice";
@@ -38,9 +37,11 @@ interface PurchaseOrderItem {
     category?: string;
     hsnCode?: string;
     composition?: string;
+    specification?: string;
     packSize?: string;
     gstPercent?: number;
   };
+  specification?: string;
 
   // Quantity
   quantity: number;
@@ -377,7 +378,7 @@ const PurchaseHistory = () => {
         productCode:
           (item.productId as any)?.productCode || item.productId?.hsnCode || "",
         composition: (item.productId as any)?.composition || "",
-        specification: (item.productId as any)?.specification || "",
+        specification: item.specification || (item.productId as any)?.specification || "",
         category: item.productId?.category || "",
         packSize: item.productId?.packSize || "",
 
@@ -481,33 +482,31 @@ const PurchaseHistory = () => {
             <FiEye size={16} />
           </button>
           {purchase.status !== "COMPLETED" && (
-            <>
-              <button
-                onClick={() => handleEdit(purchase._id, purchase.status)}
-                className="p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/30 rounded-lg transition-colors cursor-pointer"
-                title="Edit Purchase"
-              >
-                <FiEdit size={16} />
-              </button>
-              {purchase.status === "PENDING" && (
-                <button
-                  onClick={() => handleDelete(purchase._id)}
-                  className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors cursor-pointer"
-                  title="Delete Purchase"
-                >
-                  <MdDelete size={16} />
-                </button>
-              )}
-            </>
+            <button
+              onClick={() => handleEdit(purchase._id, purchase.status)}
+              className="p-1.5 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/30 rounded-lg transition-colors cursor-pointer"
+              title="Edit Purchase"
+            >
+              <FiEdit size={16} />
+            </button>
+          )}
+          {purchase.status !== "COMPLETED" && purchase.status === "PENDING" && (
+            <button
+              onClick={() => handleDelete(purchase._id)}
+              className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors cursor-pointer"
+              title="Delete Purchase"
+            >
+              <FiTrash2 size={16} />
+            </button>
           )}
           <button
             onClick={() => handleDownload(purchase)}
             disabled={isDownloading === purchase._id}
-            className="p-1.5 text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-900/30 rounded-lg transition-colors cursor-pointer disabled:opacity-60"
+            className="p-1.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 rounded-lg transition-colors cursor-pointer disabled:opacity-60"
             title="Download PDF"
           >
             {isDownloading === purchase._id ? (
-              <div className="w-4 h-4 rounded-full border-2 border-purple-600 border-t-transparent animate-spin" />
+              <div className="w-4 h-4 rounded-full border-2 border-emerald-600 border-t-transparent animate-spin" />
             ) : (
               <FiDownload size={16} />
             )}

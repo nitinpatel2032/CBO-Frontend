@@ -23,8 +23,7 @@ import PurchaseEntryPDF from "../PurchaseInvoice/PurchaseEntryPDF";
 import { PDFPurchaseData } from "../../../types/purchaseInvoice.type";
 
 /* ---------- Icons ---------- */
-import { FiEye, FiPlus, FiEdit, FiDownload } from "react-icons/fi";
-import { MdDelete } from "react-icons/md";
+import { FiEye, FiPlus, FiEdit, FiDownload, FiTrash2 } from "react-icons/fi";
 
 /* ---------- Interfaces ---------- */
 interface PurchaseItem {
@@ -37,6 +36,9 @@ interface PurchaseItem {
     packSize?: string;
     hsnCode?: string;
   };
+  composition?: string;
+  specification?: string;
+  category?: string;
   packSize: string;
   hsnCode?: string;
   quantity: number;
@@ -353,9 +355,9 @@ const PurchaseEntryList = () => {
         deliveryDate: item.deliveryDate,
         manufacturingDate: item.manufacturingDate || "",
         expiryDate: item.expiryDate || "",
-        composition: item.productId?.composition || "",
-        specification: item.productId?.specification || "",
-        category: item.productId?.category || "",
+        composition: item.composition || item.productId?.composition || "",
+        specification: item.specification || item.productId?.specification || "",
+        category: item.category || item.productId?.category || "",
         packSize: item.packSize || item.productId?.packSize || "",
         mrp: Number(item.mrp || 0),
         purchasePrice: Number(item.purchasePrice || 0),
@@ -481,67 +483,66 @@ const PurchaseEntryList = () => {
           >
             <FiEye size={16} />
           </button>
+          {!purchase.hasSales && (
+            <button
+              onClick={() => {
+                const poId = purchase.poId || purchase._id;
+                const entryId = purchase.isEntry ? purchase._id : "";
+                navigate(
+                  `/purchase-invoice?entry=true&id=${poId}${entryId ? `&entryId=${entryId}` : ""}&editEntry=true`
+                );
+              }}
+              className="p-1.5 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/30 rounded-lg transition-colors cursor-pointer"
+              title="Edit Entry"
+            >
+              <FiEdit size={16} />
+            </button>
+          )}
+          {!purchase.hasSales && (
+            <button
+              onClick={() => {
+                Swal.fire({
+                  title: "Delete Entry?",
+                  text: "This will revert the stock and delete this entry. PO status will be reset to Pending.",
+                  icon: "warning",
+                  showCancelButton: true,
+                  confirmButtonColor: "#d33",
+                  cancelButtonColor: "#3085d6",
+                  confirmButtonText: "Yes, Delete it!",
+                }).then(async (result) => {
+                  if (result.isConfirmed) {
+                    try {
+                      setLoading(true);
+                      await axiosInstance.delete(`${BACKEND_URL}/purchases/${purchase._id}/entry`);
+                      Swal.fire("Deleted!", "Purchase entry has been deleted.", "success");
+                      fetchPurchaseHistory(currentPage);
+                      fetchPendingPOs();
+                    } catch (err: any) {
+                      Swal.fire("Error", err?.response?.data?.message || "Failed to delete entry", "error");
+                    } finally {
+                      setLoading(false);
+                    }
+                  }
+                });
+              }}
+              className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors cursor-pointer"
+              title="Delete Entry"
+            >
+              <FiTrash2 size={16} />
+            </button>
+          )}
           <button
             onClick={() => handleDownload(purchase)}
             disabled={isDownloading === purchase._id}
-            className="p-1.5 text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-900/30 rounded-lg transition-colors cursor-pointer disabled:opacity-60"
+            className="p-1.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 rounded-lg transition-colors cursor-pointer disabled:opacity-60"
             title="Download PDF"
           >
             {isDownloading === purchase._id ? (
-              <div className="w-4 h-4 rounded-full border-2 border-purple-600 border-t-transparent animate-spin" />
+              <div className="w-4 h-4 rounded-full border-2 border-emerald-600 border-t-transparent animate-spin" />
             ) : (
               <FiDownload size={16} />
             )}
           </button>
-          {!purchase.hasSales && (
-            <>
-              <button
-                onClick={() => {
-                  const poId = purchase.poId || purchase._id;
-                  const entryId = purchase.isEntry ? purchase._id : "";
-                  navigate(
-                    `/purchase-invoice?entry=true&id=${poId}${entryId ? `&entryId=${entryId}` : ""}&editEntry=true`
-                  );
-                }}
-                className="p-1.5 text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/30 rounded-lg transition-colors cursor-pointer"
-                title="Edit Entry"
-              >
-                <FiEdit size={16} />
-              </button>
-
-              <button
-                onClick={() => {
-                  Swal.fire({
-                    title: "Delete Entry?",
-                    text: "This will revert the stock and delete this entry. PO status will be reset to Pending.",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#d33",
-                    cancelButtonColor: "#3085d6",
-                    confirmButtonText: "Yes, Delete it!",
-                  }).then(async (result) => {
-                    if (result.isConfirmed) {
-                      try {
-                        setLoading(true);
-                        await axiosInstance.delete(`${BACKEND_URL}/purchases/${purchase._id}/entry`);
-                        Swal.fire("Deleted!", "Purchase entry has been deleted.", "success");
-                        fetchPurchaseHistory(currentPage);
-                        fetchPendingPOs();
-                      } catch (err: any) {
-                        Swal.fire("Error", err?.response?.data?.message || "Failed to delete entry", "error");
-                      } finally {
-                        setLoading(false);
-                      }
-                    }
-                  });
-                }}
-                className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors cursor-pointer"
-                title="Delete Entry"
-              >
-                <MdDelete size={16} />
-              </button>
-            </>
-          )}
         </div>
       )
     }

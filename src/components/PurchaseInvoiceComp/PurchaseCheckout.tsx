@@ -31,7 +31,7 @@ interface Props {
   entryMode?: boolean;
 }
 
-const PurchaseCheckout = ({ setCheckout, medicines, paymentTerms = "", onPaymentTermsChange, entryMode }: Props) => {
+const PurchaseCheckout = ({ setCheckout, medicines, paymentTerms = "", onPaymentTermsChange }: Props) => {
   /* ------- States ------- */
   const [grossAmount, setGrossAmount] = useState(0);
   const [totalGST, setTotalGST] = useState(0);
@@ -114,7 +114,7 @@ const PurchaseCheckout = ({ setCheckout, medicines, paymentTerms = "", onPayment
 
         {/* Payment Terms */}
         <div className="flex flex-col gap-1.5">
-          <Label required={!entryMode}>Payment Terms</Label>
+          <Label>Payment Terms</Label>
           <Textarea
             name="paymentTerms"
             id="paymentTerms"
@@ -122,8 +122,6 @@ const PurchaseCheckout = ({ setCheckout, medicines, paymentTerms = "", onPayment
             value={paymentTerms}
             onChange={(e) => onPaymentTermsChange?.(e.target.value)}
             className="px-3 py-2 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 bg-white dark:bg-gray-950 border-slate-200 dark:border-neutral-700 focus:ring-brand-500 focus:border-brand-500 dark:focus:border-brand-500 resize-none h-20"
-            readOnly={entryMode}
-            disabled={entryMode}
             maxLength={500}
           />
         </div>

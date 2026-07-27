@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
-import { FaEye, FaSearch } from "react-icons/fa";
+import { FaSearch } from "react-icons/fa";
+import { FiEye } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import PageMeta from "../../components/common/PageMeta";
+import PageBreadcrumb from "../../components/common/PageBreadCrumb";
 import DataTable from "../../components/common/DataTable";
 import Toast from "../../components/common/Toast";
 import Badge from "../../components/common/Badge";
@@ -105,7 +107,7 @@ export default function LedgerList() {
                     to={`/ledger/${p._id}`}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/20 dark:text-blue-400 rounded transition-all font-medium text-xs border border-blue-100 dark:border-blue-900/30"
                 >
-                    <FaEye size={14} />
+                    <FiEye size={16} />
                     View Ledger
                 </Link>
             )
@@ -116,15 +118,9 @@ export default function LedgerList() {
         <>
             <PageMeta title="Account Ledger | CBO - MANMED" description="Manage Customer and Supplier Ledgers" />
 
-            <div className="space-y-6">
-                <div>
-                    <h1 className="text-xl font-semibold text-slate-800 dark:text-slate-200">
-                        Account Ledgers
-                    </h1>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                        Track financial transactions for all parties
-                    </p>
-                </div>
+            <PageBreadcrumb pageTitle="Account Ledger" />
+
+            <div className="space-y-3.5">
 
                 <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-white dark:bg-slate-800 p-4 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm">
                     <div className="relative w-full md:w-96">

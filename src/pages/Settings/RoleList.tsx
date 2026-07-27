@@ -4,6 +4,7 @@ import axiosInstance from "@/utils/axiosInstance";
 import Cookies from "js-cookie";
 import { FaPlus } from "react-icons/fa";
 import PageMeta from "../../components/common/PageMeta";
+import PageBreadcrumb from "../../components/common/PageBreadCrumb";
 import DataTable from "../../components/common/DataTable";
 import CollapsibleForm from "../../components/common/CollapsibleForm";
 import FormField from "../../components/common/FormField";
@@ -187,18 +188,11 @@ export default function RoleList() {
     return (
         <>
             <PageMeta title="Roles & Permissions | CBO - MANMED" description="Manage Roles" />
-
-            <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-xl font-semibold text-slate-800 dark:text-slate-200">
-                            Roles & Permissions
-                        </h1>
-                        <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                            Manage access control levels
-                        </p>
-                    </div>
-                    {hasPermission("role.create") && (
+            <PageBreadcrumb
+                pageTitle="Roles & Permissions"
+                subTitle="Manage access control levels"
+                rightAction={
+                    hasPermission("role.create") && (
                         <Button
                             variant="primary"
                             icon={<FaPlus />}
@@ -206,8 +200,11 @@ export default function RoleList() {
                         >
                             Add Role
                         </Button>
-                    )}
-                </div>
+                    )
+                }
+            />
+
+            <div className="space-y-3.5">
 
                 <CollapsibleForm
                     isOpen={showForm}

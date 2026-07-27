@@ -258,7 +258,7 @@ const BatchList = () => {
                     {hasPermission("product.update") && (
                         <button
                             onClick={() => handleEditQuantity(batch)}
-                            className="p-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors cursor-pointer"
+                            className="p-1.5 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/30 rounded-lg transition-colors cursor-pointer"
                             title="Edit Quantity"
                         >
                             <FiEdit size={16} />

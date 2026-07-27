@@ -126,7 +126,7 @@ const PurchaseModal: React.FC<Props> = ({
       isOpen={true}
       onClose={onClose}
       title={isEntryView ? "Purchase Entry Details" : "Purchase Order Details"}
-      headerColor={isEntryView ? "green" : "blue"}
+      headerColor="blue"
       size="5xl"
       footer={
         <>
@@ -188,15 +188,15 @@ const PurchaseModal: React.FC<Props> = ({
             />
           </svg>
         }
-        iconColor={isEntryView ? "green" : "blue"}
+        iconColor="blue"
       >
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {/* Block 1: Invoice / Entry No */}
-          <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-100 dark:border-blue-800 transition-all hover:shadow-sm">
-            <label className="block text-xs font-semibold text-blue-600 dark:text-blue-400 mb-1 uppercase tracking-wider">
+          <div className="bg-blue-50/50 dark:bg-blue-950/20 p-2.5 sm:p-3 rounded-lg border border-blue-100 dark:border-blue-800/60 transition-all hover:shadow-sm">
+            <label className="block text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1 uppercase tracking-wider">
               {isEntryView ? "Entry Number" : "Invoice Number"}
             </label>
-            <p className="text-sm font-bold text-gray-800 dark:text-gray-100 break-all font-mono">
+            <p className="text-sm font-bold text-slate-900 dark:text-slate-100 break-all font-mono">
               {isEntryView
                 ? purchase.purchaseEntryNo || "N/A"
                 : purchase.invoiceNo}
@@ -204,11 +204,11 @@ const PurchaseModal: React.FC<Props> = ({
           </div>
 
           {/* Block 2: Date / PO No */}
-          <div className="bg-purple-50 dark:bg-purple-900/20 p-3 rounded-lg border border-purple-100 dark:border-purple-800 transition-all hover:shadow-sm">
-            <label className="block text-xs font-semibold text-purple-600 dark:text-purple-400 mb-1 uppercase tracking-wider">
+          <div className="bg-blue-50/50 dark:bg-blue-950/20 p-2.5 sm:p-3 rounded-lg border border-blue-100 dark:border-blue-800/60 transition-all hover:shadow-sm">
+            <label className="block text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1 uppercase tracking-wider">
               {isEntryView ? "PO Invoice Number" : "Invoice Date"}
             </label>
-            <p className="text-sm font-bold text-gray-800 dark:text-gray-100 break-all font-mono">
+            <p className="text-sm font-bold text-slate-900 dark:text-slate-100 break-all font-mono">
               {isEntryView
                 ? purchase.invoiceNo
                 : new Date(purchase.invoiceDate)
@@ -217,19 +217,12 @@ const PurchaseModal: React.FC<Props> = ({
             </p>
           </div>
 
-          {/* Block 3: Status / Entry Date (for Entry view, if we want Date) */}
-          {/* If Entry View, we might need a 4th block or squeeze it. 
-                         Let's use the layout: 
-                         Entry View: Entry# | PO# | EntryDate | Status
-                         Order View: Inv# | InvDate | Status
-                     */}
-
           {isEntryView && (
-            <div className="bg-orange-50 dark:bg-orange-900/20 p-3 rounded-lg border border-orange-100 dark:border-orange-800 transition-all hover:shadow-sm">
-              <label className="block text-xs font-semibold text-orange-600 dark:text-orange-400 mb-1 uppercase tracking-wider">
+            <div className="bg-blue-50/50 dark:bg-blue-950/20 p-2.5 sm:p-3 rounded-lg border border-blue-100 dark:border-blue-800/60 transition-all hover:shadow-sm">
+              <label className="block text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1 uppercase tracking-wider">
                 Entry Date
               </label>
-              <p className="text-sm font-bold text-gray-800 dark:text-gray-100">
+              <p className="text-sm font-bold text-slate-900 dark:text-slate-100 font-mono">
                 {new Date(purchase.entryDate || purchase.updatedAt)
                   .toLocaleDateString("en-GB")
                   .replace(/\//g, "-")}
@@ -237,21 +230,19 @@ const PurchaseModal: React.FC<Props> = ({
             </div>
           )}
 
-          {!isEntryView && (
-            <div className="bg-green-50 dark:bg-green-900/20 p-3 rounded-lg border border-green-100 dark:border-green-800 transition-all hover:shadow-sm flex flex-col justify-center">
-              <label className="block text-xs font-semibold text-green-600 dark:text-green-400 mb-1 uppercase tracking-wider">
-                Status
-              </label>
-              <div>
-                <Badge
-                  variant={purchase.status === "COMPLETED" ? "green" : "yellow"}
-                  dot
-                >
-                  {purchase.status}
-                </Badge>
-              </div>
+          <div className="bg-blue-50/50 dark:bg-blue-950/20 p-2.5 sm:p-3 rounded-lg border border-blue-100 dark:border-blue-800/60 transition-all hover:shadow-sm flex flex-col justify-center">
+            <label className="block text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1 uppercase tracking-wider">
+              Status
+            </label>
+            <div>
+              <Badge
+                variant={purchase.status === "COMPLETED" ? "green" : "yellow"}
+                dot
+              >
+                {purchase.status}
+              </Badge>
             </div>
-          )}
+          </div>
         </div>
       </SectionCard>
 
@@ -273,23 +264,23 @@ const PurchaseModal: React.FC<Props> = ({
             />
           </svg>
         }
-        iconColor="purple"
+        iconColor="blue"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          <div className="bg-gray-50 dark:bg-slate-800/50 p-3 rounded-lg border border-gray-200 dark:border-gray-700 transition-all hover:bg-white dark:hover:bg-slate-800 hover:shadow-md col-span-1 md:col-span-2 lg:col-span-1">
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">
+          <div className="bg-blue-50/50 dark:bg-blue-950/20 p-2.5 sm:p-3 rounded-lg border border-blue-100 dark:border-blue-800/60 transition-all hover:shadow-sm col-span-1 md:col-span-2 lg:col-span-1">
+            <label className="block text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1 uppercase tracking-wider">
               Supplier Name
             </label>
-            <p className="text-sm font-bold text-gray-900 dark:text-white">
+            <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
               {purchase.supplierInfo?.name || purchase.supplierId?.name || "N/A"}
             </p>
           </div>
 
-          <div className="bg-gray-50 dark:bg-slate-800/50 p-3 rounded-lg border border-gray-200 dark:border-gray-700 transition-all hover:bg-white dark:hover:bg-slate-800 hover:shadow-md">
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">
+          <div className="bg-blue-50/50 dark:bg-blue-950/20 p-2.5 sm:p-3 rounded-lg border border-blue-100 dark:border-blue-800/60 transition-all hover:shadow-sm">
+            <label className="block text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1 uppercase tracking-wider">
               Contact Person
             </label>
-            <p className="text-sm font-medium text-gray-900 dark:text-white">
+            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
               {purchase.supplierInfo?.contactPerson || purchase.supplierId?.contactPersons?.[0]?.name || "N/A"}
             </p>
             <div className="flex flex-col gap-0.5 mt-1">
@@ -314,31 +305,31 @@ const PurchaseModal: React.FC<Props> = ({
             </div>
           </div>
 
-          <div className="bg-gray-50 dark:bg-slate-800/50 p-3 rounded-lg border border-gray-200 dark:border-gray-700 transition-all hover:bg-white dark:hover:bg-slate-800 hover:shadow-md">
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">
+          <div className="bg-blue-50/50 dark:bg-blue-950/20 p-2.5 sm:p-3 rounded-lg border border-blue-100 dark:border-blue-800/60 transition-all hover:shadow-sm">
+            <label className="block text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1 uppercase tracking-wider">
               GSTIN & License
             </label>
             <div className="flex flex-col gap-1.5">
               <div>
-                <span className="text-xs text-gray-500 mr-2">GSTIN:</span>
-                <span className="text-sm font-medium font-mono text-gray-900 dark:text-white">
+                <span className="text-xs text-slate-500 dark:text-slate-400 mr-2">GSTIN:</span>
+                <span className="text-sm font-medium font-mono text-slate-900 dark:text-slate-100">
                   {purchase.supplierInfo?.gstin || purchase.supplierId?.gstin || "N/A"}
                 </span>
               </div>
               <div>
-                <span className="text-xs text-gray-500 mr-2">DL No:</span>
-                <span className="text-sm font-medium font-mono text-gray-900 dark:text-white">
+                <span className="text-xs text-slate-500 dark:text-slate-400 mr-2">DL No:</span>
+                <span className="text-sm font-medium font-mono text-slate-900 dark:text-slate-100">
                   {purchase.supplierInfo?.dlNo || purchase.supplierId?.drugLicenseNo || "N/A"}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="bg-gray-50 dark:bg-slate-800/50 p-3 rounded-lg border border-gray-200 dark:border-gray-700 transition-all hover:bg-white dark:hover:bg-slate-800 hover:shadow-md md:col-span-2 lg:col-span-3">
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">
+          <div className="bg-blue-50/50 dark:bg-blue-950/20 p-2.5 sm:p-3 rounded-lg border border-blue-100 dark:border-blue-800/60 transition-all hover:shadow-sm md:col-span-2 lg:col-span-3">
+            <label className="block text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1 uppercase tracking-wider">
               Address
             </label>
-            <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">
+            <p className="text-sm text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
               {purchase.supplierInfo?.address || purchase.supplierId?.address || "N/A"}
               {purchase.supplierInfo?.pincode ? ` - ${purchase.supplierInfo.pincode}` : ""}
             </p>
@@ -370,23 +361,23 @@ const PurchaseModal: React.FC<Props> = ({
             />
           </svg>
         }
-        iconColor="green"
+        iconColor="blue"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          <div className="bg-gray-50 dark:bg-slate-800/50 p-3 rounded-lg border border-gray-200 dark:border-gray-700 transition-all hover:bg-white dark:hover:bg-slate-800 hover:shadow-md col-span-1 md:col-span-2 lg:col-span-1">
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">
+          <div className="bg-blue-50/50 dark:bg-blue-950/20 p-2.5 sm:p-3 rounded-lg border border-blue-100 dark:border-blue-800/60 transition-all hover:shadow-sm col-span-1 md:col-span-2 lg:col-span-1">
+            <label className="block text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1 uppercase tracking-wider">
               Warehouse Name
             </label>
-            <p className="text-sm font-bold text-gray-900 dark:text-white">
+            <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
               {purchase.deliveryInfo?.name || purchase.warehouseId?.name}
             </p>
           </div>
 
-          <div className="bg-gray-50 dark:bg-slate-800/50 p-3 rounded-lg border border-gray-200 dark:border-gray-700 transition-all hover:bg-white dark:hover:bg-slate-800 hover:shadow-md">
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">
+          <div className="bg-blue-50/50 dark:bg-blue-950/20 p-2.5 sm:p-3 rounded-lg border border-blue-100 dark:border-blue-800/60 transition-all hover:shadow-sm">
+            <label className="block text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1 uppercase tracking-wider">
               Contact Person
             </label>
-            <p className="text-sm font-medium text-gray-900 dark:text-white">
+            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
               {purchase.deliveryInfo?.contactPerson || "N/A"}
             </p>
             <div className="flex flex-col gap-0.5 mt-1">
@@ -411,29 +402,29 @@ const PurchaseModal: React.FC<Props> = ({
             </div>
           </div>
 
-          <div className="bg-gray-50 dark:bg-slate-800/50 p-3 rounded-lg border border-gray-200 dark:border-gray-700 transition-all hover:bg-white dark:hover:bg-slate-800 hover:shadow-md">
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">
+          <div className="bg-blue-50/50 dark:bg-blue-950/20 p-2.5 sm:p-3 rounded-lg border border-blue-100 dark:border-blue-800/60 transition-all hover:shadow-sm">
+            <label className="block text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1 uppercase tracking-wider">
               GSTIN & License
             </label>
             <div className="flex flex-col gap-1.5">
               <div>
-                <span className="text-xs text-gray-500 mr-2">GSTIN:</span>
-                <span className="text-sm font-medium font-mono text-gray-900 dark:text-white">
+                <span className="text-xs text-slate-500 dark:text-slate-400 mr-2">GSTIN:</span>
+                <span className="text-sm font-medium font-mono text-slate-900 dark:text-slate-100">
                   {purchase.deliveryInfo?.gstin || "N/A"}
                 </span>
               </div>
               <div>
-                <span className="text-xs text-gray-500 mr-2">CIN:</span>
-                <span className="text-sm font-medium font-mono text-gray-900 dark:text-white">
+                <span className="text-xs text-slate-500 dark:text-slate-400 mr-2">CIN:</span>
+                <span className="text-sm font-medium font-mono text-slate-900 dark:text-slate-100">
                   {purchase.deliveryInfo?.cin || "N/A"}
                 </span>
               </div>
               {(purchase.deliveryInfo?.dlNo1 ||
                 purchase.deliveryInfo?.dlNo2) && (
                 <div>
-                  <span className="text-xs text-gray-500 mr-2">DL:</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 mr-2">DL:</span>
                   <span
-                    className="text-sm font-medium font-mono text-gray-900 dark:text-white"
+                    className="text-sm font-medium font-mono text-slate-900 dark:text-slate-100"
                     title={`${purchase.deliveryInfo?.dlNo1 || ""} | ${purchase.deliveryInfo?.dlNo2 || ""}`}
                   >
                     {purchase.deliveryInfo?.dlNo1
@@ -448,11 +439,11 @@ const PurchaseModal: React.FC<Props> = ({
             </div>
           </div>
 
-          <div className="bg-gray-50 dark:bg-slate-800/50 p-3 rounded-lg border border-gray-200 dark:border-gray-700 transition-all hover:bg-white dark:hover:bg-slate-800 hover:shadow-md md:col-span-2 lg:col-span-3">
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">
+          <div className="bg-blue-50/50 dark:bg-blue-950/20 p-2.5 sm:p-3 rounded-lg border border-blue-100 dark:border-blue-800/60 transition-all hover:shadow-sm md:col-span-2 lg:col-span-3">
+            <label className="block text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1 uppercase tracking-wider">
               Address
             </label>
-            <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">
+            <p className="text-sm text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
               {purchase.deliveryInfo?.address ||
                 purchase.warehouseId?.address ||
                 "N/A"}
@@ -479,9 +470,9 @@ const PurchaseModal: React.FC<Props> = ({
             />
           </svg>
         }
-        iconColor="orange"
+        iconColor="blue"
         badge={`${purchase.itemCount ?? purchase.items?.length ?? 0} ${(purchase.itemCount ?? purchase.items?.length ?? 0) === 1 ? "Item" : "Items"}`}
-        badgeColor="orange"
+        badgeColor="blue"
       >
         <div className="overflow-x-auto rounded border border-gray-200 dark:border-gray-700">
           <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
@@ -637,50 +628,47 @@ const PurchaseModal: React.FC<Props> = ({
             />
           </svg>
         }
-        iconColor="green"
+        iconColor="blue"
         className="mb-0"
       >
         <div className="space-y-2">
-          {/* Gross and GST are hardled to recalculate in UI cleanly without stored fields, so showing Net is safest, or showing original */}
-          <div className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-400">
-            <span>{isEntryView ? "Entry Gross Amount" : "Gross Amount"}:</span>
-            <span>
-              {formatCurrency(
-                isEntryView &&
-                  (purchase as any).receivedGrossAmount !== undefined
-                  ? (purchase as any).receivedGrossAmount
-                  : purchase.grossAmount,
-              )}
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between text-sm text-blue-600 dark:text-blue-400">
-            <span>{isEntryView ? "Entry Total GST" : "Total GST"}:</span>
-            <span>
-              {formatCurrency(
-                isEntryView && (purchase as any).receivedTotalGST !== undefined
-                  ? (purchase as any).receivedTotalGST
-                  : purchase.totalGST,
-              )}
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-400">
-            <span>Payment Terms:</span>
-            <span className="font-medium text-gray-800 dark:text-gray-200">
-              {purchase.paymentTerms || "N/A"}
-            </span>
-          </div>
-
-          <div className="pt-2 border-t border-gray-100 dark:border-gray-700 mt-2">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-                <span className="text-base font-semibold text-green-600 dark:text-green-400">
-                  ₹
-                </span>
-                {isEntryView ? "Total Entry Amount" : "Total Order Amount"}:
+          {purchase.paymentTerms && (
+            <div className="bg-blue-50/40 dark:bg-slate-800/50 p-2.5 rounded-lg border border-blue-100 dark:border-gray-700 flex items-center justify-between text-xs sm:text-sm">
+              <span className="font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Payment Terms:</span>
+              <span className="font-medium text-gray-900 dark:text-gray-100">{purchase.paymentTerms}</span>
+            </div>
+          )}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+            <div className="bg-blue-50/50 dark:bg-blue-950/20 p-2.5 rounded-lg border border-blue-100 dark:border-blue-800/60 flex flex-col justify-between">
+              <span className="text-xs font-semibold text-blue-700 dark:text-blue-400 uppercase tracking-wider">
+                Gross Amount
               </span>
-              <span className="text-base font-bold text-green-700 dark:text-green-400">
+              <span className="text-sm font-bold text-slate-900 dark:text-slate-100 font-mono mt-1">
+                {formatCurrency(
+                  isEntryView &&
+                    (purchase as any).receivedGrossAmount !== undefined
+                    ? (purchase as any).receivedGrossAmount
+                    : purchase.grossAmount,
+                )}
+              </span>
+            </div>
+            <div className="bg-blue-50/50 dark:bg-blue-950/20 p-2.5 rounded-lg border border-blue-100 dark:border-blue-800/60 flex flex-col justify-between">
+              <span className="text-xs font-semibold text-blue-700 dark:text-blue-400 uppercase tracking-wider">
+                Total GST
+              </span>
+              <span className="text-sm font-bold text-slate-900 dark:text-slate-100 font-mono mt-1">
+                {formatCurrency(
+                  isEntryView && (purchase as any).receivedTotalGST !== undefined
+                    ? (purchase as any).receivedTotalGST
+                    : purchase.totalGST,
+                )}
+              </span>
+            </div>
+            <div className="bg-blue-50/50 dark:bg-blue-950/20 p-2.5 rounded-lg border border-blue-100 dark:border-blue-800/60 flex flex-col justify-between">
+              <span className="text-xs font-semibold text-blue-700 dark:text-blue-400 uppercase tracking-wider">
+                Total Order Amount
+              </span>
+              <span className="text-sm font-bold text-blue-700 dark:text-blue-300 font-mono mt-1">
                 {formatCurrency(displayFinalAmount)}
               </span>
             </div>

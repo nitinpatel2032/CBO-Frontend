@@ -15,8 +15,7 @@ import { BACKEND_URL } from "../../../helper/BaseUrl";
 import { getCachedList, setCachedList } from "../../../helper/sessionCache";
 
 /* ---------- Icons ---------- */
-import { FiEdit, FiEye, FiDownload, FiPlus } from "react-icons/fi";
-import { MdDelete } from "react-icons/md";
+import { FiEdit, FiEye, FiDownload, FiPlus, FiTrash2 } from "react-icons/fi";
 import { pdf } from "@react-pdf/renderer";
 import SellInvoiceCreditPDF from "../SellInvoice/SellInvoiceCreditPDF";
 import SearchableSelect, {
@@ -511,26 +510,26 @@ const SellHistory = () => {
                         <FiEye size={16} />
                     </button>
                     {sell.status !== "CANCELLED" && (
-                        <>
-                            <button
-                                onClick={() => handleEdit(sell)}
-                                className="p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/30 rounded-lg transition-colors cursor-pointer"
-                                title="Edit Sale"
-                            >
-                                <FiEdit size={16} />
-                            </button>
-                            <button
-                                onClick={() => handleDelete(sell._id)}
-                                className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors cursor-pointer"
-                                title="Delete Sale"
-                            >
-                                <MdDelete size={16} />
-                            </button>
-                        </>
+                        <button
+                            onClick={() => handleEdit(sell)}
+                            className="p-1.5 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/30 rounded-lg transition-colors cursor-pointer"
+                            title="Edit Sale"
+                        >
+                            <FiEdit size={16} />
+                        </button>
+                    )}
+                    {sell.status !== "CANCELLED" && (
+                        <button
+                            onClick={() => handleDelete(sell._id)}
+                            className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors cursor-pointer"
+                            title="Delete Sale"
+                        >
+                            <FiTrash2 size={16} />
+                        </button>
                     )}
                     <button
                         onClick={() => handleDownload(sell)}
-                        className="p-1.5 text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-900/30 rounded-lg transition-colors cursor-pointer"
+                        className="p-1.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 rounded-lg transition-colors cursor-pointer"
                         title="Download Invoice"
                     >
                         <FiDownload size={16} />

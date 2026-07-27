@@ -110,28 +110,28 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
         }
     };
 
-    const inputClass = `px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all shadow-sm w-full outline-none ${readOnly ? 'opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-800' : ''}`;
+    const inputClass = `px-3 py-1.5 text-sm rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 border border-slate-200 dark:border-neutral-700 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 dark:focus:border-emerald-500 transition-all duration-200 w-full ${readOnly ? 'opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-800/50' : ''}`;
 
     return (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fadeIn">
-            <div className="bg-white dark:bg-gray-900 rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden border border-gray-200 dark:border-gray-800">
+            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
                 {/* Header */}
-                <div className="bg-green-600 px-6 py-4 flex justify-between items-center text-white">
+                <div className="bg-emerald-600 dark:bg-emerald-800 px-5 py-3 flex justify-between items-center text-white border-b border-emerald-700/50">
                     <div className="flex items-center gap-2">
-                        <MdLocalShipping size={24} />
-                        <h2 className="text-xl font-bold italic underline">Invoice Details: {customerName} {readOnly && "(Read Only)"}</h2>
+                        <MdLocalShipping size={20} className="text-white" />
+                        <h2 className="text-sm sm:text-base font-bold tracking-wide uppercase">Invoice Details: {customerName} {readOnly && "(Read Only)"}</h2>
                     </div>
                     <button onClick={onClose} className="hover:bg-white/20 p-1 rounded-full transition-colors">
-                        <MdClose size={24} />
+                        <MdClose size={20} />
                     </button>
                 </div>
 
                 {/* Body */}
-                <div className="p-6 max-h-[70vh] overflow-y-auto custom-scrollbar">
+                <div className="p-4 sm:p-5 max-h-[78vh] overflow-y-auto custom-scrollbar">
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
                         <div>
-                            <Label><MdConfirmationNumber className="inline mr-1 text-green-600" /> E-way Bill No</Label>
+                            <Label><MdConfirmationNumber className="inline mr-1 text-emerald-600 dark:text-emerald-400" /> E-way Bill No</Label>
                             <Input
                                 name="eWayBillNo"
                                 value={extraData.eWayBillNo}
@@ -154,9 +154,9 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
                         <div>
-                            <Label><MdCases className="inline mr-1 text-green-600" /> No. of Cases</Label>
+                            <Label><MdCases className="inline mr-1 text-emerald-600 dark:text-emerald-400" /> No. of Cases</Label>
                             <Input
                                 name="noOfCases"
                                 value={extraData.noOfCases}
@@ -179,51 +179,49 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
                         </div>
                     </div>
 
-
-
-                    <div className="mb-6">
-                        <Label><MdNote className="inline mr-1 text-green-600" /> Note / Remarks</Label>
+                    <div className="mb-3">
+                        <Label><MdNote className="inline mr-1 text-emerald-600 dark:text-emerald-400" /> Note / Remarks</Label>
                         <Textarea
                             name="note"
                             value={extraData.note}
                             onChange={handleChange}
                             placeholder="Add any additional notes for the invoice..."
-                            className={`${inputClass} h-20 resize-none`}
+                            className={`${inputClass} h-14 resize-none`}
                             disabled={readOnly}
                         />
                     </div>
 
-                    <div className="mb-6">
-                        <Label className="mb-2 block font-semibold text-slate-700 dark:text-slate-300">Bank Details</Label>
-                        <div className="space-y-2">
+                    <div className="mb-3">
+                        <Label className="mb-1 block font-semibold text-slate-700 dark:text-slate-300">Bank Details</Label>
+                        <div className="space-y-1.5">
                             {availableBanks.length > 0 ? (
                                 availableBanks.map((bank, idx) => (
-                                    <label key={idx} className={`flex items-start gap-3 p-3 border border-slate-200 dark:border-slate-700 rounded-lg ${!readOnly ? 'cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50' : ''} transition-colors group`}>
+                                    <label key={idx} className={`flex items-start gap-2.5 p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg ${!readOnly ? 'cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50' : ''} transition-colors group`}>
                                         <input
                                             type="checkbox"
-                                            className="mt-1 w-4 h-4 text-green-600 rounded border-slate-300 focus:ring-green-500 transition-all cursor-pointer"
+                                            className="mt-0.5 w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 transition-all cursor-pointer"
                                             checked={extraData.selectedBanks.some(b => b.accountNo === bank.accountNo)}
                                             onChange={() => handleBankToggle(bank)}
                                             disabled={readOnly}
                                         />
                                         <div className="flex-1">
-                                            <div className="text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-green-600 transition-colors">{bank.bankName} - {bank.accountNo}</div>
-                                            <div className="text-xs text-slate-500 dark:text-slate-400">{bank.beneficiary} | {bank.ifsc}</div>
+                                            <div className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">{bank.bankName} - {bank.accountNo}</div>
+                                            <div className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">{bank.beneficiary} | {bank.ifsc}</div>
                                         </div>
                                     </label>
                                 ))
                             ) : (
-                                <p className="text-sm text-amber-600 bg-amber-50 dark:bg-amber-900/20 p-2 rounded">No bank details found for this warehouse. Please add them in Settings.</p>
+                                <p className="text-xs text-amber-600 bg-amber-50 dark:bg-amber-900/20 p-2 rounded">No bank details found for this warehouse. Please add them in Settings.</p>
                             )}
                         </div>
                     </div>
 
-                    <div className="border-t border-slate-200 dark:border-slate-700 pt-6">
-                        <h3 className="text-lg font-semibold mb-4 flex items-center gap-2 text-slate-800 dark:text-slate-200">
-                            <MdLocalShipping className="text-green-600" />
+                    <div className="border-t border-slate-200 dark:border-slate-700 pt-3">
+                        <h3 className="text-sm font-semibold mb-2.5 flex items-center gap-2 text-slate-800 dark:text-slate-200">
+                            <MdLocalShipping className="text-emerald-600 dark:text-emerald-400" />
                             Delivery Address
                         </h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div>
                                 <Label>Contact Person</Label>
                                 <Input
@@ -260,13 +258,13 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
                                     name="delivery.address"
                                     value={extraData.deliveryInfo.address}
                                     onChange={handleChange}
-                                    className={`${inputClass} h-20 resize-none`}
+                                    className={`${inputClass} h-14 resize-none`}
                                     disabled={readOnly}
                                 />
                             </div>
                         </div>
 
-                        <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
                             <div>
                                 <Label>Transportation</Label>
                                 <Input
@@ -305,16 +303,16 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
                 </div>
 
                 {/* Footer */}
-                <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-700 flex justify-end gap-3">
+                <div className="px-5 py-3 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-700 flex justify-end gap-2.5">
                     <button
                         onClick={onClose}
-                        className="px-4 py-2 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors text-sm font-medium"
+                        className="px-4 py-1.5 text-sm font-medium rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
                     >
                         Close
                     </button>
                     <button
                         onClick={() => onGenerate(extraData)}
-                        className="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-bold shadow-lg shadow-green-500/30 transition-all flex items-center gap-2 text-sm"
+                        className="px-5 py-1.5 bg-emerald-600 dark:bg-emerald-700 hover:bg-emerald-700 dark:hover:bg-emerald-800 text-white text-sm font-semibold rounded-md shadow-2xs transition-all flex items-center gap-2 cursor-pointer"
                     >
                         {readOnly ? "Download Only" : "Generate & Download PDF"}
                     </button>

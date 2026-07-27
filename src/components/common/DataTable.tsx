@@ -1,5 +1,6 @@
 import React from "react";
-import { FaEdit, FaTrash, FaToggleOn, FaToggleOff } from "react-icons/fa";
+import { FaToggleOn, FaToggleOff } from "react-icons/fa";
+import { FiEdit, FiTrash2 } from "react-icons/fi";
 
 interface Column<T> {
     key: keyof T | string;
@@ -138,10 +139,10 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
                                             {onEdit && (
                                                 <button
                                                     onClick={() => onEdit(item)}
-                                                    className="p-1.5 text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950/40 rounded-lg transition-colors flex-shrink-0 cursor-pointer"
+                                                    className="p-1.5 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-lg transition-colors flex-shrink-0 cursor-pointer"
                                                     title="Edit"
                                                 >
-                                                    <FaEdit size={15} />
+                                                    <FiEdit size={16} />
                                                 </button>
                                             )}
                                             {onToggleStatus && item.isActive !== undefined && (
@@ -159,10 +160,10 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
                                             {onDelete && (canDelete ? canDelete(item) : true) && (
                                                 <button
                                                     onClick={() => onDelete(item)}
-                                                    className="p-1.5 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors flex-shrink-0 cursor-pointer"
+                                                    className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors flex-shrink-0 cursor-pointer"
                                                     title="Delete"
                                                 >
-                                                    <FaTrash size={15} />
+                                                    <FiTrash2 size={16} />
                                                 </button>
                                             )}
                                         </div>
@@ -207,18 +208,18 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
                                         {onEdit && (
                                             <button
                                                 onClick={() => onEdit(item)}
-                                                className="p-2 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded transition-colors"
+                                                className="p-2 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/30 rounded transition-colors"
                                                 title="Edit"
                                             >
-                                                <FaEdit size={18} />
+                                                <FiEdit size={18} />
                                             </button>
                                         )}
                                         {onToggleStatus && item.isActive !== undefined && (
                                             <button
                                                 onClick={() => onToggleStatus(item)}
                                                 className={`p-2 rounded transition-colors ${item.isActive
-                                                    ? "text-green-600 hover:bg-green-50 dark:hover:bg-green-900/30"
-                                                    : "text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
+                                                    ? "text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
+                                                    : "text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700"
                                                     }`}
                                                 title={item.isActive ? "Active" : "Inactive"}
                                             >
@@ -231,7 +232,7 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
                                                 className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded transition-colors"
                                                 title="Delete"
                                             >
-                                                <FaTrash size={18} />
+                                                <FiTrash2 size={18} />
                                             </button>
                                         )}
                                     </div>

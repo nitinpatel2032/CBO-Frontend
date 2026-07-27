@@ -36,6 +36,7 @@ export default function Modal({
     const headerBgClasses: Record<string, string> = {
         blue: "bg-blue-600 text-white",
         green: "bg-green-600 text-white",
+        emerald: "bg-emerald-600 text-white",
         red: "bg-red-600 text-white",
         purple: "bg-purple-600 text-white",
         default: "bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200"
@@ -49,26 +50,26 @@ export default function Modal({
             <div
                 className={`bg-white dark:bg-slate-800 rounded-lg w-full ${sizeClasses[size]} max-h-[95vh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden`}
             >
-                <div className={`flex items-center justify-between px-3 sm:px-4 md:px-6 py-3 sm:py-4 border-b border-gray-100 dark:border-gray-700 ${headerClass}`}>
-                    <h2 className={`text-base sm:text-lg md:text-xl font-bold ${isColoredHeader ? 'text-white' : 'text-slate-800 dark:text-slate-200'}`}>
+                <div className={`flex items-center justify-between px-4 sm:px-5 py-2.5 sm:py-3 border-b border-gray-100 dark:border-gray-700 ${headerClass}`}>
+                    <h2 className={`text-base sm:text-lg font-bold ${isColoredHeader ? 'text-white' : 'text-slate-800 dark:text-slate-200'}`}>
                         {title}
                     </h2>
                     <button
                         onClick={onClose}
                         className={`transition-colors p-1 rounded-md ${isColoredHeader ? 'text-white/80 hover:text-white hover:bg-white/20' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-gray-100 dark:hover:bg-gray-700'}`}
                     >
-                        <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                         </svg>
                     </button>
                 </div>
 
-                <div className="p-3 sm:p-4 md:p-6 overflow-y-auto custom-scrollbar flex-1">
+                <div className="p-3 sm:p-4 overflow-y-auto custom-scrollbar flex-1">
                     {children}
                 </div>
 
                 {footer && (
-                    <div className="px-3 sm:px-4 md:px-6 py-3 sm:py-4 border-t border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-slate-900/50 flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 sticky bottom-0">
+                    <div className="px-4 sm:px-5 py-2.5 sm:py-3 border-t border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-slate-900/50 flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 sticky bottom-0">
                         {footer}
                     </div>
                 )}
