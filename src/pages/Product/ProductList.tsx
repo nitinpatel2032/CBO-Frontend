@@ -231,6 +231,16 @@ export default function ProductList() {
         }
     ];
 
+    const isGstValid = formData.gstPercent !== "" && !isNaN(Number(formData.gstPercent)) && Number(formData.gstPercent) >= 0 && Number(formData.gstPercent) <= 28;
+
+    const isFormInvalid = Boolean(
+        !formData.brandName.trim() ||
+        !formData.category ||
+        !formData.packSize.trim() ||
+        !formData.composition.trim() ||
+        !isGstValid
+    );
+
     return (
         <>
             <PageMeta title="Products | CBO - MANMED" description="Manage Products" />
@@ -332,6 +342,7 @@ export default function ProductList() {
                                 onChange={handleChange}
                                 required
                                 placeholder="5"
+                                error={formData.gstPercent !== "" && !isGstValid ? "GST must be between 0% and 28%" : undefined}
                             />
                         </div>
 
@@ -368,7 +379,12 @@ export default function ProductList() {
                             </button>
                             <button
                                 type="submit"
-                                className="w-full sm:w-auto px-4 py-2 sm:py-1.5 text-sm font-medium bg-blue-600 text-white rounded-md hover:bg-blue-700 shadow-sm hover:shadow transition-all"
+                                disabled={isFormInvalid}
+                                className={`w-full sm:w-auto px-4 py-2 sm:py-1.5 text-sm font-medium rounded-md shadow-sm transition-all ${
+                                    isFormInvalid
+                                        ? "bg-slate-300 dark:bg-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed opacity-60"
+                                        : "bg-blue-600 text-white hover:bg-blue-700 hover:shadow"
+                                }`}
                             >
                                 {editingId ? "Update" : "Create"}
                             </button>

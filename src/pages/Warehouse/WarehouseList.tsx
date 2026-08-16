@@ -14,6 +14,8 @@ import { usePermission } from "../../context/PermissionContext";
 import Cookies from "js-cookie";
 import Button from "@/components/common/Button";
 import Badge from "@/components/common/Badge";
+import SearchableSelect from "@/components/common/SearchableSelect";
+import { INDIAN_BANKS } from "@/constants/banks";
 
 interface Warehouse {
     _id: string;
@@ -27,6 +29,7 @@ interface Warehouse {
     dlNo2?: string;
     cin?: string;
     bankDetails?: {
+        accountName?: string;
         beneficiary: string;
         bankName: string;
         accountNo: string;
@@ -149,8 +152,16 @@ export default function WarehouseList() {
             dlNo2: warehouse.dlNo2 || "",
             cin: warehouse.cin || "",
             bankDetails: (warehouse.bankDetails && warehouse.bankDetails.length > 0)
-                ? warehouse.bankDetails.map(b => ({ ...b }))
-                : [{ beneficiary: "", bankName: "", accountNo: "", ifsc: "", branch: "", isDefault: true }],
+                ? warehouse.bankDetails.map(b => ({
+                    accountName: b.accountName || "Current Account",
+                    beneficiary: b.beneficiary || "",
+                    bankName: b.bankName || "",
+                    accountNo: b.accountNo || "",
+                    ifsc: b.ifsc || "",
+                    branch: b.branch || "",
+                    isDefault: b.isDefault ?? false
+                }))
+                : [{ accountName: "Current Account", beneficiary: "", bankName: "", accountNo: "", ifsc: "", branch: "", isDefault: true }],
             isActive: warehouse.isActive
         });
         setShowForm(true);
@@ -216,11 +227,38 @@ export default function WarehouseList() {
             return;
         }
 
+        if (name === "gstin" || name === "cin") {
+            setFormData(prev => ({ ...prev, [name]: value.toUpperCase() }));
+            return;
+        }
+
         setFormData(prev => ({
             ...prev,
             [name]: type === "checkbox" ? (e.target as HTMLInputElement).checked : value
         }));
     };
+
+    const isGstinValid = !formData.gstin || /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(formData.gstin);
+    const isPincodeValid = !formData.pincode || formData.pincode.length === 6;
+    const isEmailValid = !formData.email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email);
+
+    const hasBankErrors = (formData.bankDetails || []).some(
+        b => (b.ifsc && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(b.ifsc.toUpperCase()))
+    );
+
+    const isFormInvalid = Boolean(
+        !formData.name.trim() ||
+        !formData.address.trim() ||
+        !formData.pincode.trim() ||
+        !isPincodeValid ||
+        !formData.gstin.trim() ||
+        !isGstinValid ||
+        !formData.cin.trim() ||
+        !formData.dlNo1.trim() ||
+        !formData.dlNo2.trim() ||
+        !isEmailValid ||
+        hasBankErrors
+    );
 
     const columns = [
         { key: "name", header: "Name" },
@@ -284,6 +322,7 @@ export default function WarehouseList() {
                                 onChange={handleChange}
                                 placeholder="GSTIN"
                                 required
+                                error={formData.gstin && !isGstinValid ? "Invalid GSTIN format (15 characters, e.g. 27ABCDE1234F1Z5)" : undefined}
                             />
                             <FormField
                                 label="CIN"
@@ -333,6 +372,7 @@ export default function WarehouseList() {
                                 onChange={handleChange}
                                 placeholder="Enter pincode"
                                 maxLength={6}
+                                error={formData.pincode && !isPincodeValid ? "Pincode must be 6 digits" : undefined}
                             />
                             <FormField
                                 label="Phone"
@@ -344,10 +384,11 @@ export default function WarehouseList() {
                             <FormField
                                 label="Email"
                                 name="email"
-                                type="text"
+                                type="email"
                                 value={formData.email}
                                 onChange={handleChange}
-                                placeholder="Enter email address(es)"
+                                placeholder="Enter email address"
+                                error={formData.email && !isEmailValid ? "Invalid email address format" : undefined}
                             />
                         </div>
 
@@ -360,7 +401,7 @@ export default function WarehouseList() {
                                         type="button"
                                         onClick={() => setFormData(prev => ({
                                             ...prev,
-                                            bankDetails: [...prev.bankDetails, { accountName: "", beneficiary: "", bankName: "", accountNo: "", ifsc: "", branch: "", isDefault: false }]
+                                            bankDetails: [...prev.bankDetails, { accountName: "Current Account", beneficiary: "", bankName: "", accountNo: "", ifsc: "", branch: "", isDefault: false }]
                                         }))}
                                         className="text-blue-600 hover:text-blue-800 text-xs flex items-center gap-1"
                                     >
@@ -369,108 +410,117 @@ export default function WarehouseList() {
                                 </h3>
 
                                 <div className="space-y-4">
-                                    {formData.bankDetails.map((bank, index) => (
-                                        <div key={index} className="p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md shadow-sm relative pt-8">
-                                            <div className="absolute top-2 right-2 flex gap-2">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        const newBanks = formData.bankDetails.map((b, i) => ({ ...b, isDefault: i === index }));
-                                                        setFormData(prev => ({ ...prev, bankDetails: newBanks }));
-                                                    }}
-                                                    className={`px-2 py-0.5 text-[10px] font-bold rounded uppercase ${bank.isDefault
-                                                        ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-                                                        : "bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-700"}`}
-                                                >
-                                                    {bank.isDefault ? "Default" : "Set Default"}
-                                                </button>
-                                                {formData.bankDetails.length > 1 && (
+                                    {formData.bankDetails.map((bank, index) => {
+                                        const ifscError = bank.ifsc && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(bank.ifsc.toUpperCase())
+                                            ? "Invalid IFSC format (e.g. HDFC0001234)"
+                                            : undefined;
+
+                                        return (
+                                            <div key={index} className="p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md shadow-sm relative pt-8">
+                                                <div className="absolute top-2 right-2 flex gap-2">
                                                     <button
                                                         type="button"
                                                         onClick={() => {
-                                                            const newBanks = formData.bankDetails.filter((_, i) => i !== index);
+                                                            const newBanks = formData.bankDetails.map((b, i) => ({ ...b, isDefault: i === index }));
                                                             setFormData(prev => ({ ...prev, bankDetails: newBanks }));
                                                         }}
-                                                        className="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded"
+                                                        className={`px-2 py-0.5 text-[10px] font-bold rounded uppercase ${bank.isDefault
+                                                            ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                                                            : "bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-700"}`}
                                                     >
-                                                        <FaTrash size={12} />
+                                                        {bank.isDefault ? "Default" : "Set Default"}
                                                     </button>
-                                                )}
-                                            </div>
+                                                    {formData.bankDetails.length > 1 && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                const newBanks = formData.bankDetails.filter((_, i) => i !== index);
+                                                                setFormData(prev => ({ ...prev, bankDetails: newBanks }));
+                                                            }}
+                                                            className="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded"
+                                                        >
+                                                            <FaTrash size={12} />
+                                                        </button>
+                                                    )}
+                                                </div>
 
-                                            <div className="space-y-3">
-                                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                                <div className="space-y-3">
+                                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                                        <FormField
+                                                            label="Account Type"
+                                                            name={`accountName-${index}`}
+                                                            type="select"
+                                                            value={bank.accountName}
+                                                            options={[
+                                                                { value: "Current Account", label: "Current Account" },
+                                                                { value: "Savings Account", label: "Savings Account" },
+                                                            ]}
+                                                            onChange={(e) => {
+                                                                const newBanks = [...formData.bankDetails];
+                                                                newBanks[index].accountName = e.target.value;
+                                                                setFormData(prev => ({ ...prev, bankDetails: newBanks }));
+                                                            }}
+                                                        />
+                                                        <FormField
+                                                            label="A/c No."
+                                                            name={`accountNo-${index}`}
+                                                            value={bank.accountNo}
+                                                            onChange={(e) => {
+                                                                const newBanks = [...formData.bankDetails];
+                                                                newBanks[index].accountNo = e.target.value;
+                                                                setFormData(prev => ({ ...prev, bankDetails: newBanks }));
+                                                            }}
+                                                        />
+                                                        <FormField
+                                                            label="IFSC"
+                                                            name={`ifsc-${index}`}
+                                                            value={bank.ifsc}
+                                                            error={ifscError}
+                                                            onChange={(e) => {
+                                                                const newBanks = [...formData.bankDetails];
+                                                                newBanks[index].ifsc = e.target.value.toUpperCase();
+                                                                setFormData(prev => ({ ...prev, bankDetails: newBanks }));
+                                                            }}
+                                                        />
+                                                    </div>
+                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                                        <FormField
+                                                            label="Beneficiary"
+                                                            name={`beneficiary-${index}`}
+                                                            value={bank.beneficiary}
+                                                            onChange={(e) => {
+                                                                const newBanks = [...formData.bankDetails];
+                                                                newBanks[index].beneficiary = e.target.value;
+                                                                setFormData(prev => ({ ...prev, bankDetails: newBanks }));
+                                                            }}
+                                                        />
+                                                        <SearchableSelect
+                                                            label="Bank Name"
+                                                            value={bank.bankName}
+                                                            options={INDIAN_BANKS}
+                                                            placeholder="Select or search bank..."
+                                                            onChange={(val) => {
+                                                                const newBanks = [...formData.bankDetails];
+                                                                newBanks[index].bankName = val;
+                                                                setFormData(prev => ({ ...prev, bankDetails: newBanks }));
+                                                            }}
+                                                            allowCustom={true}
+                                                        />
+                                                    </div>
                                                     <FormField
-                                                        label="Account Type"
-                                                        name={`accountName-${index}`}
-                                                        type="select"
-                                                        value={bank.accountName}
-                                                        options={[
-                                                            { value: "Current Account", label: "Current Account" },
-                                                            { value: "Savings Account", label: "Savings Account" },
-                                                        ]}
+                                                        label="Branch/Address"
+                                                        name={`branch-${index}`}
+                                                        value={bank.branch}
                                                         onChange={(e) => {
                                                             const newBanks = [...formData.bankDetails];
-                                                            newBanks[index].accountName = e.target.value;
-                                                            setFormData(prev => ({ ...prev, bankDetails: newBanks }));
-                                                        }}
-                                                    />
-                                                    <FormField
-                                                        label="A/c No."
-                                                        name={`accountNo-${index}`}
-                                                        value={bank.accountNo}
-                                                        onChange={(e) => {
-                                                            const newBanks = [...formData.bankDetails];
-                                                            newBanks[index].accountNo = e.target.value;
-                                                            setFormData(prev => ({ ...prev, bankDetails: newBanks }));
-                                                        }}
-                                                    />
-                                                    <FormField
-                                                        label="IFSC"
-                                                        name={`ifsc-${index}`}
-                                                        value={bank.ifsc}
-                                                        onChange={(e) => {
-                                                            const newBanks = [...formData.bankDetails];
-                                                            newBanks[index].ifsc = e.target.value;
+                                                            newBanks[index].branch = e.target.value;
                                                             setFormData(prev => ({ ...prev, bankDetails: newBanks }));
                                                         }}
                                                     />
                                                 </div>
-                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                                    <FormField
-                                                        label="Beneficiary"
-                                                        name={`beneficiary-${index}`}
-                                                        value={bank.beneficiary}
-                                                        onChange={(e) => {
-                                                            const newBanks = [...formData.bankDetails];
-                                                            newBanks[index].beneficiary = e.target.value;
-                                                            setFormData(prev => ({ ...prev, bankDetails: newBanks }));
-                                                        }}
-                                                    />
-                                                    <FormField
-                                                        label="Bank Name"
-                                                        name={`bankName-${index}`}
-                                                        value={bank.bankName}
-                                                        onChange={(e) => {
-                                                            const newBanks = [...formData.bankDetails];
-                                                            newBanks[index].bankName = e.target.value;
-                                                            setFormData(prev => ({ ...prev, bankDetails: newBanks }));
-                                                        }}
-                                                    />
-                                                </div>
-                                                <FormField
-                                                    label="Branch/Address"
-                                                    name={`branch-${index}`}
-                                                    value={bank.branch}
-                                                    onChange={(e) => {
-                                                        const newBanks = [...formData.bankDetails];
-                                                        newBanks[index].branch = e.target.value;
-                                                        setFormData(prev => ({ ...prev, bankDetails: newBanks }));
-                                                    }}
-                                                />
                                             </div>
-                                        </div>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
                             </div>
                         </div>
@@ -485,7 +535,12 @@ export default function WarehouseList() {
                             </button>
                             <button
                                 type="submit"
-                                className="px-4 py-1.5 text-sm font-medium bg-blue-600 text-white rounded-md hover:bg-blue-700 shadow-sm hover:shadow transition-all"
+                                disabled={isFormInvalid}
+                                className={`px-4 py-1.5 text-sm font-medium rounded-md shadow-sm transition-all ${
+                                    isFormInvalid
+                                        ? "bg-slate-300 dark:bg-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed opacity-60"
+                                        : "bg-blue-600 text-white hover:bg-blue-700 hover:shadow"
+                                }`}
                             >
                                 {editingId ? "Update" : "Create"}
                             </button>

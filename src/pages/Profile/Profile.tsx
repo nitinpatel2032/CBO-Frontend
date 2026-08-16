@@ -1,4 +1,4 @@
-﻿import { STORAGE_KEYS } from "@/constants";
+import { STORAGE_KEYS } from "@/constants";
 import { useState, useEffect } from "react";
 import Cookies from "js-cookie";
 import axiosInstance from '../../helper/axiosInstance';
@@ -73,7 +73,7 @@ export default function Profile() {
         if (!userId) return;
         try {
             setLoading(true);
-            const response = await axiosInstance.get(`${BACKEND_URL}/users/${userId}`, );
+            const response = await axiosInstance.get(`${BACKEND_URL}/users/${userId}`);
             if (response.data && response.data.data) {
                 const user = response.data.data;
                 const roleName = typeof user.role === 'string' ? user.role : user.role?.name || '';
@@ -114,7 +114,7 @@ export default function Profile() {
             await axiosInstance.put(`${BACKEND_URL}/users/${userId}`, {
                 name: userData.name,
                 mobileNo: userData.mobileNo
-            }, );
+            });
             showToast("Profile updated successfully", "success");
         } catch (error) {
             showToast("Failed to update profile", "error");
@@ -134,7 +134,7 @@ export default function Profile() {
             setLoading(true);
             await axiosInstance.put(`${BACKEND_URL}/users/${userId}`, {
                 password: passwords.newPassword
-            }, );
+            });
             showToast("Password updated successfully", "success");
             setPasswords({ currentPassword: "", newPassword: "", confirmPassword: "" });
         } catch (error) {
@@ -157,6 +157,13 @@ export default function Profile() {
             }
         });
     };
+
+    const isMobileValid = !userData.mobileNo || /^[6-9]\d{9}$/.test(userData.mobileNo);
+    const isProfileInvalid = !userData.name.trim() || !userData.mobileNo.trim() || !isMobileValid;
+
+    const isNewPasswordValid = Boolean(passwords.newPassword) && passwords.newPassword.length >= 6;
+    const isPasswordMatch = passwords.newPassword === passwords.confirmPassword;
+    const isPasswordFormInvalid = !isNewPasswordValid || !passwords.confirmPassword || !isPasswordMatch;
 
     return (
         <>
@@ -224,9 +231,13 @@ export default function Profile() {
                                         label="Mobile Number"
                                         name="mobileNo"
                                         value={userData.mobileNo}
-                                        onChange={(e) => setUserData({ ...userData, mobileNo: e.target.value })}
+                                        onChange={(e) => {
+                                            const numeric = e.target.value.replace(/\D/g, "").slice(0, 10);
+                                            setUserData({ ...userData, mobileNo: numeric });
+                                        }}
                                         required
                                         maxLength={10}
+                                        error={userData.mobileNo && !isMobileValid ? "Must be 10 digits starting with 6-9" : undefined}
                                     />
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -248,8 +259,8 @@ export default function Profile() {
                                 <div className="flex justify-end pt-2">
                                     <button
                                         type="submit"
-                                        disabled={loading}
-                                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50"
+                                        disabled={loading || isProfileInvalid}
+                                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         <FaSave />
                                         {loading ? "Saving..." : "Save Changes"}
@@ -277,7 +288,11 @@ export default function Profile() {
                                                 value={passwords.newPassword}
                                                 onChange={(e) => setPasswords({ ...passwords, newPassword: e.target.value })}
                                                 placeholder="Min 6 characters"
-                                                className="w-full px-3 py-1.5 text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors pr-10"
+                                                className={`w-full px-3 py-1.5 text-sm border rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors pr-10 ${
+                                                    passwords.newPassword && passwords.newPassword.length < 6
+                                                        ? "border-red-500 focus:ring-red-500"
+                                                        : "border-slate-300 dark:border-slate-600 focus:ring-blue-500"
+                                                }`}
                                             />
                                             <button
                                                 type="button"
@@ -287,6 +302,11 @@ export default function Profile() {
                                                 {showNewPassword ? <FaEyeSlash /> : <FaEye />}
                                             </button>
                                         </div>
+                                        {passwords.newPassword && passwords.newPassword.length < 6 && (
+                                            <p className="text-xs text-red-500 mt-1">
+                                                Password must be at least 6 characters
+                                            </p>
+                                        )}
                                     </div>
 
                                     {/* Confirm Password Field with Toggle and Instant Validation */}
@@ -301,10 +321,11 @@ export default function Profile() {
                                                 value={passwords.confirmPassword}
                                                 onChange={(e) => setPasswords({ ...passwords, confirmPassword: e.target.value })}
                                                 placeholder="Re-enter new password"
-                                                className={`w-full px-3 py-1.5 text-sm border rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors pr-10 ${passwords.confirmPassword && passwords.newPassword !== passwords.confirmPassword
-                                                    ? "border-red-500 focus:ring-red-500"
-                                                    : "border-slate-300 dark:border-slate-600 focus:ring-blue-500"
-                                                    }`}
+                                                className={`w-full px-3 py-1.5 text-sm border rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors pr-10 ${
+                                                    passwords.confirmPassword && passwords.newPassword !== passwords.confirmPassword
+                                                        ? "border-red-500 focus:ring-red-500"
+                                                        : "border-slate-300 dark:border-slate-600 focus:ring-blue-500"
+                                                }`}
                                             />
                                             <button
                                                 type="button"
@@ -315,7 +336,7 @@ export default function Profile() {
                                             </button>
                                         </div>
                                         {passwords.confirmPassword && passwords.newPassword !== passwords.confirmPassword && (
-                                            <p className="text-xs text-red-500 mt-1 absolute -bottom-5 left-0">
+                                            <p className="text-xs text-red-500 mt-1">
                                                 Passwords do not match
                                             </p>
                                         )}
@@ -324,8 +345,8 @@ export default function Profile() {
                                 <div className="flex justify-end pt-2">
                                     <button
                                         type="submit"
-                                        disabled={loading || !passwords.newPassword}
-                                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-slate-800 text-white rounded-md hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 transition-colors disabled:opacity-50"
+                                        disabled={loading || isPasswordFormInvalid}
+                                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-slate-800 text-white rounded-md hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         <FaSave />
                                         Update Password

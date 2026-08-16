@@ -13,6 +13,7 @@ interface FormFieldProps {
     className?: string;
     maxLength?: number;
     disabled?: boolean;
+    error?: string;
 }
 
 export default function FormField({
@@ -27,9 +28,14 @@ export default function FormField({
     rows = 2,
     className = "",
     maxLength,
-    disabled = false
+    disabled = false,
+    error
 }: FormFieldProps) {
-    const baseInputClass = "w-full px-3 py-2 text-xs font-normal border border-slate-300 dark:border-slate-700/80 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all shadow-2xs";
+    const inputBorderClass = error
+        ? "border-rose-500 dark:border-rose-500 focus:border-rose-500 focus:ring-rose-500/20"
+        : "border-slate-300 dark:border-slate-700/80 focus:ring-brand-500/20 focus:border-brand-500";
+
+    const baseInputClass = `w-full px-3 py-2 text-xs font-normal border rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-all shadow-2xs ${inputBorderClass}`;
 
     if (type === "checkbox") {
         return (
@@ -96,6 +102,7 @@ export default function FormField({
                     className={`${baseInputClass} ${disabled ? "opacity-50 cursor-not-allowed bg-slate-100 dark:bg-slate-800" : ""}`}
                 />
             )}
+            {error && <p className="mt-1 text-[11px] text-rose-500 font-medium">{error}</p>}
         </div>
     );
 }

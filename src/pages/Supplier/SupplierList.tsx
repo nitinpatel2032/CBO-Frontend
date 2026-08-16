@@ -28,7 +28,7 @@ interface Supplier {
     drugLicenseNo?: string;
     address: string;
     pincode: string;
-    contactPersons: ContactPerson[];
+    contactPersons?: ContactPerson[];
 
     isActive: boolean;
 }
@@ -106,20 +106,22 @@ export default function SupplierList() {
 
     const handleEdit = (supplier: Supplier) => {
         setEditingId(supplier._id);
+        const contacts = supplier.contactPersons && supplier.contactPersons.length > 0
+            ? supplier.contactPersons.map(cp => ({
+                name: cp.name || "",
+                phone: cp.phone || "",
+                email: cp.email || ""
+            }))
+            : [{ name: "", phone: "", email: "" }];
+
         setFormData({
-            name: supplier.name,
+            name: supplier.name || "",
             gstin: supplier.gstin || "",
             cin: supplier.cin || "",
             drugLicenseNo: supplier.drugLicenseNo || "",
-            address: supplier.address,
-            pincode: supplier.pincode,
-            contactPersons: supplier.contactPersons.length > 0
-                ? supplier.contactPersons.map(cp => ({
-                    name: cp.name,
-                    phone: cp.phone || "",
-                    email: cp.email || ""
-                }))
-                : [{ name: "", phone: "", email: "" }],
+            address: supplier.address || "",
+            pincode: supplier.pincode || "",
+            contactPersons: contacts,
             isActive: supplier.isActive
         });
         setShowForm(true);
@@ -179,6 +181,11 @@ export default function SupplierList() {
             return;
         }
 
+        if (name === "gstin" || name === "cin") {
+            setFormData(prev => ({ ...prev, [name]: value.toUpperCase() }));
+            return;
+        }
+
         setFormData(prev => ({
             ...prev,
             [name]: type === "checkbox" ? (e.target as HTMLInputElement).checked : value
@@ -193,6 +200,8 @@ export default function SupplierList() {
 
     const columns = [
         { key: "name", header: "Name", className: "font-medium text-slate-900 dark:text-white" },
+        { key: "gstin", header: "GSTIN", render: (s: Supplier) => s.gstin || "-" },
+        { key: "cin", header: "CIN", render: (s: Supplier) => s.cin || "-" },
         { key: "drugLicenseNo", header: "License No" },
         {
             key: "contactPersons",
@@ -209,6 +218,28 @@ export default function SupplierList() {
             )
         }
     ];
+
+    const isGstinValid = !formData.gstin || /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(formData.gstin);
+    const isPincodeValid = !formData.pincode || formData.pincode.length === 6;
+
+    const hasContactErrors = (formData.contactPersons || []).some(
+        cp => !cp.name.trim() ||
+            (cp.phone && !/^[6-9]\d{9}$/.test(cp.phone)) ||
+            (cp.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cp.email))
+    );
+
+    const isFormInvalid = Boolean(
+        !formData.name.trim() ||
+        !formData.drugLicenseNo.trim() ||
+        !formData.address.trim() ||
+        !formData.pincode.trim() ||
+        !isPincodeValid ||
+        !formData.gstin.trim() ||
+        !isGstinValid ||
+        !formData.contactPersons ||
+        formData.contactPersons.length === 0 ||
+        hasContactErrors
+    );
 
     return (
         <>
@@ -252,17 +283,17 @@ export default function SupplierList() {
                                 label="GSTIN"
                                 name="gstin"
                                 value={formData.gstin}
-                                onChange={(e) => setFormData(prev => ({ ...prev, gstin: e.target.value.toUpperCase() }))}
+                                onChange={handleChange}
                                 placeholder="Enter GSTIN"
                                 required
+                                error={formData.gstin && !isGstinValid ? "Invalid GSTIN format (15 characters, e.g. 27ABCDE1234F1Z5)" : undefined}
                             />
                             <FormField
                                 label="CIN"
                                 name="cin"
                                 value={formData.cin}
-                                onChange={(e) => setFormData(prev => ({ ...prev, cin: e.target.value.toUpperCase() }))}
+                                onChange={handleChange}
                                 placeholder="Enter CIN"
-                                required
                             />
                             <FormField
                                 label="Drug License No"
@@ -285,7 +316,7 @@ export default function SupplierList() {
                             rows={2}
                         />
 
-                         <FormField
+                        <FormField
                             label="Pincode"
                             name="pincode"
                             type="text"
@@ -294,6 +325,7 @@ export default function SupplierList() {
                             onChange={handleChange}
                             placeholder="Enter pincode"
                             maxLength={6}
+                            error={formData.pincode && !isPincodeValid ? "Pincode must be 6 digits" : undefined}
                         />
 
                         <div className="border-t pt-4">
@@ -304,74 +336,117 @@ export default function SupplierList() {
                                 <table className="w-full text-sm text-left">
                                     <thead className="bg-slate-50 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium">
                                         <tr>
-                                            <th className="px-3 py-2 border-b dark:border-slate-600">Name</th>
+                                            <th className="px-3 py-2 border-b dark:border-slate-600">Name *</th>
                                             <th className="px-3 py-2 border-b dark:border-slate-600">Phone</th>
                                             <th className="px-3 py-2 border-b dark:border-slate-600">Email</th>
                                             <th className="px-3 py-2 border-b dark:border-slate-600 w-24 text-center">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-200 dark:divide-slate-600 bg-white dark:bg-slate-800">
-                                        {(formData.contactPersons || []).map((contact, index) => (
-                                            <tr key={index}>
-                                                <td className="p-2">
-                                                    <input
-                                                        type="text"
-                                                        placeholder="Name"
-                                                        value={contact.name}
-                                                        onChange={(e) => handleContactChange(index, "name", e.target.value)}
-                                                        className="w-full px-2 py-1 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-700 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                                    />
-                                                </td>
-                                                <td className="p-2">
-                                                    <input
-                                                        type="text"
-                                                        placeholder="Phone"
-                                                        value={contact.phone}
-                                                        onChange={(e) => handleContactChange(index, "phone", e.target.value)}
-                                                        className="w-full px-2 py-1 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-700 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                                    />
-                                                </td>
-                                                <td className="p-2">
-                                                    <input
-                                                        type="text"
-                                                        placeholder="Email"
-                                                        value={contact.email}
-                                                        onChange={(e) => handleContactChange(index, "email", e.target.value)}
-                                                        className="w-full px-2 py-1 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-700 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                                    />
-                                                </td>
-                                                <td className="p-2 text-center">
-                                                    <div className="flex items-center justify-center gap-2">
-                                                        {index === (formData.contactPersons?.length || 0) - 1 && (
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => setFormData(prev => ({
-                                                                    ...prev,
-                                                                    contactPersons: [...(prev.contactPersons || []), { name: "", phone: "", email: "" }]
-                                                                }))}
-                                                                className="p-1.5 text-green-600 hover:text-green-800 hover:bg-green-50 dark:hover:bg-green-900/20 rounded transition-colors"
-                                                                title="Add Contact"
-                                                            >
-                                                                <FaPlus size={14} />
-                                                            </button>
+                                        {(formData.contactPersons || []).map((contact, index) => {
+                                            const phoneError = contact.phone && !/^[6-9]\d{9}$/.test(contact.phone)
+                                                ? "Must be 10 digits starting with 6-9"
+                                                : "";
+                                            const emailError = contact.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email)
+                                                ? "Invalid email address format"
+                                                : "";
+                                            const nameError = !contact.name.trim()
+                                                ? "Name is required"
+                                                : "";
+
+                                            return (
+                                                <tr key={index} className="align-top">
+                                                    <td className="p-2">
+                                                        <input
+                                                            type="text"
+                                                            placeholder="Contact Name"
+                                                            value={contact.name}
+                                                            onChange={(e) => handleContactChange(index, "name", e.target.value)}
+                                                            className={`w-full px-2 py-1.5 border rounded bg-white dark:bg-slate-700 dark:text-white text-xs focus:outline-none focus:ring-2 ${
+                                                                nameError
+                                                                    ? "border-rose-500 dark:border-rose-500 focus:ring-rose-500/20"
+                                                                    : "border-slate-300 dark:border-slate-600 focus:ring-blue-500"
+                                                            }`}
+                                                        />
+                                                        {nameError && (
+                                                            <p className="mt-1 text-[11px] text-rose-500 font-medium">
+                                                                {nameError}
+                                                            </p>
                                                         )}
-                                                        {(formData.contactPersons?.length || 0) > 1 && (
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => {
-                                                                    const newContacts = formData.contactPersons.filter((_, i) => i !== index);
-                                                                    setFormData(prev => ({ ...prev, contactPersons: newContacts }));
-                                                                }}
-                                                                className="p-1.5 text-red-600 hover:text-red-800 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors"
-                                                                title="Remove"
-                                                            >
-                                                                <FaTrash size={14} />
-                                                            </button>
+                                                    </td>
+                                                    <td className="p-2">
+                                                        <input
+                                                            type="text"
+                                                            placeholder="10-digit Phone"
+                                                            maxLength={10}
+                                                            value={contact.phone || ""}
+                                                            onChange={(e) => {
+                                                                const numeric = e.target.value.replace(/\D/g, "").slice(0, 10);
+                                                                handleContactChange(index, "phone", numeric);
+                                                            }}
+                                                            className={`w-full px-2 py-1.5 border rounded bg-white dark:bg-slate-700 dark:text-white text-xs focus:outline-none focus:ring-2 ${
+                                                                phoneError
+                                                                    ? "border-rose-500 dark:border-rose-500 focus:ring-rose-500/20"
+                                                                    : "border-slate-300 dark:border-slate-600 focus:ring-blue-500"
+                                                            }`}
+                                                        />
+                                                        {phoneError && (
+                                                            <p className="mt-1 text-[11px] text-rose-500 font-medium">
+                                                                {phoneError}
+                                                            </p>
                                                         )}
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        ))}
+                                                    </td>
+                                                    <td className="p-2">
+                                                        <input
+                                                            type="email"
+                                                            placeholder="email@example.com"
+                                                            value={contact.email || ""}
+                                                            onChange={(e) => handleContactChange(index, "email", e.target.value)}
+                                                            className={`w-full px-2 py-1.5 border rounded bg-white dark:bg-slate-700 dark:text-white text-xs focus:outline-none focus:ring-2 ${
+                                                                emailError
+                                                                    ? "border-rose-500 dark:border-rose-500 focus:ring-rose-500/20"
+                                                                    : "border-slate-300 dark:border-slate-600 focus:ring-blue-500"
+                                                            }`}
+                                                        />
+                                                        {emailError && (
+                                                            <p className="mt-1 text-[11px] text-rose-500 font-medium">
+                                                                {emailError}
+                                                            </p>
+                                                        )}
+                                                    </td>
+                                                    <td className="p-2 text-center">
+                                                        <div className="flex items-center justify-center gap-2 pt-1">
+                                                            {index === (formData.contactPersons?.length || 0) - 1 && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => setFormData(prev => ({
+                                                                        ...prev,
+                                                                        contactPersons: [...(prev.contactPersons || []), { name: "", phone: "", email: "" }]
+                                                                    }))}
+                                                                    className="p-1.5 text-green-600 hover:text-green-800 hover:bg-green-50 dark:hover:bg-green-900/20 rounded transition-colors"
+                                                                    title="Add Contact"
+                                                                >
+                                                                    <FaPlus size={14} />
+                                                                </button>
+                                                            )}
+                                                            {(formData.contactPersons?.length || 0) > 1 && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        const newContacts = formData.contactPersons.filter((_, i) => i !== index);
+                                                                        setFormData(prev => ({ ...prev, contactPersons: newContacts }));
+                                                                    }}
+                                                                    className="p-1.5 text-red-600 hover:text-red-800 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors"
+                                                                    title="Remove"
+                                                                >
+                                                                    <FaTrash size={14} />
+                                                                </button>
+                                                            )}
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
                                     </tbody>
                                 </table>
                             </div>
@@ -390,7 +465,12 @@ export default function SupplierList() {
                             </button>
                             <button
                                 type="submit"
-                                className="px-4 py-1.5 text-sm font-medium bg-blue-600 text-white rounded-md hover:bg-blue-700 shadow-sm hover:shadow transition-all"
+                                disabled={isFormInvalid}
+                                className={`px-4 py-1.5 text-sm font-medium rounded-md shadow-sm transition-all ${
+                                    isFormInvalid
+                                        ? "bg-slate-300 dark:bg-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed opacity-60"
+                                        : "bg-blue-600 text-white hover:bg-blue-700 hover:shadow"
+                                }`}
                             >
                                 {editingId ? "Update" : "Create"}
                             </button>

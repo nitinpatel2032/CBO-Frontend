@@ -430,6 +430,7 @@ export default function LedgerDetail() {
                                 onChange={(e) => setFormData(prev => ({ ...prev, amount: e.target.value }))}
                                 placeholder="Enter amount"
                                 required
+                                error={formData.amount !== "" && !isAmountValid ? "Amount must be greater than 0" : undefined}
                             />
                         </div>
                         <FormField
@@ -452,7 +453,12 @@ export default function LedgerDetail() {
                             </button>
                             <button
                                 type="submit"
-                                className="px-4 py-2 text-sm font-medium bg-blue-600 text-white rounded-md hover:bg-blue-700 shadow-md transition-all"
+                                disabled={isFormInvalid}
+                                className={`px-4 py-2 text-sm font-medium rounded-md shadow-md transition-all ${
+                                    isFormInvalid
+                                        ? "bg-slate-300 dark:bg-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed opacity-60"
+                                        : "bg-blue-600 text-white hover:bg-blue-700"
+                                }`}
                             >
                                 Save Entry
                             </button>

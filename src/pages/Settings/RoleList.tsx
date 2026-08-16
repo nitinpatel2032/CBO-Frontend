@@ -185,12 +185,14 @@ export default function RoleList() {
         }
     ];
 
+    const isFormInvalid = !formData.name.trim() || formData.permissions.length === 0;
+
     return (
         <>
-            <PageMeta title="Roles & Permissions | CBO - MANMED" description="Manage Roles" />
+            <PageMeta title="Roles & Permissions | CBO - MANMED" description="Manage Roles and Permissions" />
             <PageBreadcrumb
                 pageTitle="Roles & Permissions"
-                subTitle="Manage access control levels"
+                subTitle="Define user access control, feature permissions, and system roles"
                 rightAction={
                     hasPermission("role.create") && (
                         <Button
@@ -217,7 +219,7 @@ export default function RoleList() {
                                 label="Role Name"
                                 name="name"
                                 value={formData.name}
-                                onChange={(e: any) => setFormData({ ...formData, name: e.target.value })}
+                                onChange={(e: any) => setFormData({ ...formData, name: e.target.value.toUpperCase() })}
                                 required
                                 disabled={!!editingId}
                                 placeholder="ADMIN"
@@ -314,7 +316,12 @@ export default function RoleList() {
                             </button>
                             <button
                                 type="submit"
-                                className="px-4 py-1.5 text-sm font-medium bg-blue-600 text-white rounded-md hover:bg-blue-700 shadow-sm hover:shadow transition-all"
+                                disabled={isFormInvalid}
+                                className={`px-4 py-1.5 text-sm font-medium rounded-md shadow-sm transition-all ${
+                                    isFormInvalid
+                                        ? "bg-slate-300 dark:bg-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed opacity-60"
+                                        : "bg-blue-600 text-white hover:bg-blue-700 hover:shadow"
+                                }`}
                             >
                                 Save Role
                             </button>

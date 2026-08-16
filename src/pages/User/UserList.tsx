@@ -252,11 +252,38 @@ export default function UserList() {
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const { name, value, type } = e.target;
+
+        if (name === "mobileNo") {
+            const numeric = value.replace(/\D/g, "").slice(0, 10);
+            setFormData(prev => ({ ...prev, mobileNo: numeric }));
+            return;
+        }
+
         setFormData(prev => ({
             ...prev,
             [name]: type === "checkbox" ? (e.target as HTMLInputElement).checked : value
         }));
     };
+
+    const isEmailValid = !formData.email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email);
+    const isMobileValid = !formData.mobileNo || /^[6-9]\d{9}$/.test(formData.mobileNo);
+    const isPasswordValid = editingId
+        ? (!formData.password || formData.password.length >= 6)
+        : (Boolean(formData.password) && formData.password.length >= 6);
+
+    const isWarehouseRequired = currentUserRole === "SUPER_ADMIN" && formData.role !== "SUPER_ADMIN";
+    const isWarehouseValid = !isWarehouseRequired || Boolean(formData.assignedWarehouse);
+
+    const isFormInvalid = Boolean(
+        !formData.name.trim() ||
+        !formData.email.trim() ||
+        !isEmailValid ||
+        !formData.mobileNo.trim() ||
+        !isMobileValid ||
+        !formData.role ||
+        !isWarehouseValid ||
+        !isPasswordValid
+    );
 
     const columns = [
         { key: "name", header: "Name", className: "font-medium text-slate-900 dark:text-white" },
@@ -379,6 +406,7 @@ export default function UserList() {
                                 onChange={handleChange}
                                 required
                                 placeholder="john@example.com"
+                                error={formData.email && !isEmailValid ? "Please enter a valid email address" : undefined}
                             />
                         </div>
 
@@ -391,6 +419,7 @@ export default function UserList() {
                                 required
                                 placeholder="9876543210"
                                 maxLength={10}
+                                error={formData.mobileNo && !isMobileValid ? "Must be 10 digits starting with 6-9" : undefined}
                             />
                             <FormField
                                 label="Role"
@@ -430,6 +459,7 @@ export default function UserList() {
                                 onChange={handleChange}
                                 required={!editingId}
                                 placeholder="Enter strong password"
+                                error={formData.password && formData.password.length < 6 ? "Password must be at least 6 characters" : undefined}
                             />
                             <button
                                 type="button"
@@ -456,7 +486,12 @@ export default function UserList() {
                             </button>
                             <button
                                 type="submit"
-                                className="px-4 py-1.5 text-sm font-medium bg-blue-600 text-white rounded-md hover:bg-blue-700 shadow-sm hover:shadow transition-all"
+                                disabled={isFormInvalid}
+                                className={`px-4 py-1.5 text-sm font-medium rounded-md shadow-sm transition-all ${
+                                    isFormInvalid
+                                        ? "bg-slate-300 dark:bg-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed opacity-60"
+                                        : "bg-blue-600 text-white hover:bg-blue-700 hover:shadow"
+                                }`}
                             >
                                 {editingId ? "Update User" : "Create User"}
                             </button>

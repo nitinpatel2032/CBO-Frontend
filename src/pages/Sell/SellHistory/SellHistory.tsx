@@ -224,28 +224,35 @@ const SellHistory = () => {
 
     /* ---------- Handle Download ---------- */
     const handleDownload = async (sell: Sell) => {
-        const cacheKey = `sell_detail_${sell._id}`;
-        let fullSell = getCachedList(cacheKey);
-        if (!fullSell) {
-            try {
-                setLoading(true);
-                const res = await axiosInstance.get(`${BACKEND_URL}/sells/${sell._id}`, {
+        try {
+            setLoading(true);
+            const res = await axiosInstance.get(`${BACKEND_URL}/sells/${sell._id}`);
+            if (res.data.success) {
+                const fullSell = res.data.data;
 
-                });
-                if (res.data.success) {
-                    fullSell = res.data.data;
-                    setCachedList(cacheKey, fullSell);
+                // Ensure warehouse with bankDetails is available
+                const whObj = fullSell.warehouseId;
+                const whId = typeof whObj === "object" ? whObj?._id : whObj;
+
+                if (whId && (!whObj?.bankDetails || whObj.bankDetails.length === 0)) {
+                    try {
+                        const whRes = await axiosInstance.get(`${BACKEND_URL}/warehouses/${whId}`);
+                        if (whRes.data.success && whRes.data.data) {
+                            fullSell.warehouseId = whRes.data.data;
+                        }
+                    } catch (whErr) {
+                        console.error("Error fetching warehouse bank details for PDF", whErr);
+                    }
                 }
-            } catch (err) {
-                Swal.fire("Error", "Failed to fetch sale details", "error");
-                return;
-            } finally {
-                setLoading(false);
+
+                setSellForPDF(fullSell);
+                setShowPDFModal(true);
             }
-        }
-        if (fullSell) {
-            setSellForPDF(fullSell);
-            setShowPDFModal(true);
+        } catch (err) {
+            Swal.fire("Error", "Failed to fetch sale details", "error");
+            return;
+        } finally {
+            setLoading(false);
         }
     };
 

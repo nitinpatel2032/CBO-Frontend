@@ -7,6 +7,8 @@ export interface SearchableSelectOption {
 }
 
 interface SearchableSelectProps {
+  label?: string;
+  required?: boolean;
   options?: SearchableSelectOption[];
   value?: string;
   onChange: (value: string) => void;
@@ -14,9 +16,14 @@ interface SearchableSelectProps {
   placeholder?: string;
   className?: string;
   isLoading?: boolean;
+  disabled?: boolean;
+  error?: string;
+  allowCustom?: boolean;
 }
 
 const SearchableSelect: React.FC<SearchableSelectProps> = ({
+  label,
+  required = false,
   options = [],
   value,
   onChange,
@@ -24,6 +31,9 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
   placeholder = "Select...",
   className = "",
   isLoading = false,
+  disabled = false,
+  error,
+  allowCustom = true,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -41,11 +51,14 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Update internal search query when value changes externally (optional, mainly for display)
-  // But for this type of "Combobox", we mainly show the SELECTED label when closed, 
-  // and the INPUT when open.
-  
-  const selectedOption = options.find((opt) => opt.value === value);
+  const selectedOption = options.find((opt) => opt.value === value || opt.label === value);
+
+  const filteredOptions = onSearch
+    ? options
+    : options.filter((opt) =>
+        opt.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        opt.value.toLowerCase().includes(searchQuery.toLowerCase())
+      );
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const query = e.target.value;
@@ -58,7 +71,7 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
   const handleSelect = (optionValue: string) => {
     onChange(optionValue);
     setIsOpen(false);
-    setSearchQuery(""); // clear search on select? or keep it? usually clear.
+    setSearchQuery("");
   };
 
   const handleClear = (e: React.MouseEvent) => {
@@ -67,88 +80,147 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
     setSearchQuery("");
   };
 
+  const handleCustomSelect = () => {
+    if (searchQuery.trim()) {
+      onChange(searchQuery.trim());
+      setIsOpen(false);
+      setSearchQuery("");
+    }
+  };
+
+  const borderClass = error
+    ? "border-rose-500 dark:border-rose-500 focus:border-rose-500 focus:ring-rose-500/20"
+    : isOpen
+    ? "border-brand-500 dark:border-brand-500 ring-2 ring-brand-500/20"
+    : "border-slate-300 dark:border-slate-700/80 hover:border-slate-400 dark:hover:border-slate-600";
+
   return (
     <div ref={wrapperRef} className={`relative ${className}`}>
-        
+      {label && (
+        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+          {label} {required && <span className="text-rose-500">*</span>}
+        </label>
+      )}
+
       {/* Trigger Area */}
       <div
         onClick={() => {
-            setIsOpen(!isOpen);
-            if (!isOpen && inputRef.current) {
-                setTimeout(() => inputRef.current?.focus(), 10);
-            }
+          if (disabled) return;
+          setIsOpen(!isOpen);
+          if (!isOpen && inputRef.current) {
+            setTimeout(() => inputRef.current?.focus(), 50);
+          }
         }}
         className={`
-          flex items-center justify-between w-full px-3 py-1.5 
-          bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 
-          rounded-md cursor-pointer hover:border-gray-400 dark:hover:border-gray-600 
-          transition-colors select-none
-          ${isOpen ? "ring-2 ring-green-500/20 border-green-500 dark:border-green-500" : ""}
+          flex items-center justify-between w-full px-3 py-2 
+          text-xs font-normal rounded-lg bg-white dark:bg-slate-800 
+          border transition-all shadow-2xs select-none
+          ${disabled ? "opacity-50 cursor-not-allowed bg-slate-100 dark:bg-slate-800" : "cursor-pointer"}
+          ${borderClass}
         `}
       >
-        <div className="flex-1 truncate text-sm text-gray-700 dark:text-gray-200">
-             {selectedOption ? selectedOption.label : <span className="text-gray-400">{placeholder}</span>}
+        <div className="flex-1 truncate text-slate-900 dark:text-slate-100">
+          {selectedOption ? (
+            selectedOption.label
+          ) : value ? (
+            value
+          ) : (
+            <span className="text-slate-400">{placeholder}</span>
+          )}
         </div>
-        
-        <div className="flex items-center gap-2 text-gray-400">
-            {value && (
-                <div 
-                    role="button" 
-                    onClick={handleClear} 
-                    className="hover:text-gray-600 dark:hover:text-gray-300 p-0.5"
-                >
-                    <FiX size={14} />
-                </div>
-            )}
-           <FiChevronDown size={16} className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
+
+        <div className="flex items-center gap-1.5 text-slate-400">
+          {value && !disabled && (
+            <div
+              role="button"
+              onClick={handleClear}
+              className="hover:text-slate-600 dark:hover:text-slate-200 p-0.5"
+              title="Clear selection"
+            >
+              <FiX size={13} />
+            </div>
+          )}
+          <FiChevronDown
+            size={14}
+            className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+          />
         </div>
       </div>
 
-      {/* Dropdown Menu */}
-      {isOpen && (
-        <div className="absolute z-50 w-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg overflow-hidden animate-in fade-in zoom-in-95 duration-100">
-            {/* Search Input inside Dropdown */}
-            <div className="p-2 border-b border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
-                <div className="relative">
-                    <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} />
-                    <input
-                        ref={inputRef}
-                        type="text"
-                        value={searchQuery}
-                        onChange={handleInputChange}
-                        placeholder="Search..."
-                        className="w-full pl-9 pr-3 py-1.5 text-sm bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-md focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500"
-                        onClick={(e) => e.stopPropagation()}
-                    />
-                </div>
-            </div>
+      {error && <p className="mt-1 text-[11px] text-rose-500 font-medium">{error}</p>}
 
-            {/* Options List */}
-            <div className="max-h-60 overflow-y-auto overflow-x-hidden">
-                {isLoading ? (
-                     <div className="p-4 text-center text-sm text-gray-500">Loading...</div>
-                ) : options.length === 0 ? (
-                    <div className="p-4 text-center text-sm text-gray-500">No results found</div>
-                ) : (
-                    <ul className="py-1">
-                        {options.map((option) => (
-                            <li
-                                key={option.value}
-                                onClick={() => handleSelect(option.value)}
-                                className={`
-                                    px-3 py-2 text-sm cursor-pointer truncate
-                                    ${value === option.value 
-                                        ? "bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 font-medium" 
-                                        : "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700/50"
-                                    }
-                                `}
-                            >
-                                {option.label}
-                            </li>
-                        ))}
-                    </ul>
-                )}
+      {/* Dropdown Menu */}
+      {isOpen && !disabled && (
+        <div className="absolute z-50 w-full mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-100">
+          {/* Search Input inside Dropdown */}
+          <div className="p-2 border-b border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80">
+            <div className="relative">
+              <FiSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" size={13} />
+              <input
+                ref={inputRef}
+                type="text"
+                value={searchQuery}
+                onChange={handleInputChange}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    if (filteredOptions.length > 0) {
+                      handleSelect(filteredOptions[0].value);
+                    } else if (allowCustom && searchQuery.trim()) {
+                      handleCustomSelect();
+                    }
+                  }
+                }}
+                placeholder="Search or enter bank name..."
+                className="w-full pl-8 pr-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500"
+                onClick={(e) => e.stopPropagation()}
+              />
             </div>
+          </div>
+
+          {/* Options List */}
+          <div className="max-h-56 overflow-y-auto overflow-x-hidden">
+            {isLoading ? (
+              <div className="p-3 text-center text-xs text-slate-500 dark:text-slate-400">Loading...</div>
+            ) : filteredOptions.length === 0 ? (
+              <div className="p-2">
+                <div className="p-2 text-center text-xs text-slate-500 dark:text-slate-400">
+                  No predefined bank matching &ldquo;{searchQuery}&rdquo;
+                </div>
+                {allowCustom && searchQuery.trim() && (
+                  <button
+                    type="button"
+                    onClick={handleCustomSelect}
+                    className="w-full mt-1 px-3 py-1.5 text-xs text-left bg-brand-50 hover:bg-brand-100 dark:bg-brand-900/30 dark:hover:bg-brand-900/50 text-brand-700 dark:text-brand-300 rounded font-medium transition-colors"
+                  >
+                    Use &ldquo;<span className="font-bold">{searchQuery.trim()}</span>&rdquo;
+                  </button>
+                )}
+              </div>
+            ) : (
+              <ul className="py-1">
+                {filteredOptions.map((option) => {
+                  const isSelected = value === option.value || value === option.label;
+                  return (
+                    <li
+                      key={option.value}
+                      onClick={() => handleSelect(option.value)}
+                      className={`
+                        px-3 py-2 text-xs cursor-pointer truncate transition-colors
+                        ${
+                          isSelected
+                            ? "bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300 font-semibold"
+                            : "text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60"
+                        }
+                      `}
+                    >
+                      {option.label}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
         </div>
       )}
     </div>

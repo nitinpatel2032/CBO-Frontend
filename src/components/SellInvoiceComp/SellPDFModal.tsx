@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Label from "../form/Label";
 import Input from "../form/input/InputField";
 import Textarea from "../form/input/TextArea";
@@ -64,8 +64,17 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
     customerName,
     readOnly = false
 }) => {
+    const getDefaultSelectedBanks = () => {
+        if (initialExtraData?.selectedBanks && initialExtraData.selectedBanks.length > 0) {
+            return initialExtraData.selectedBanks;
+        }
+        const defaultBanks = availableBanks.filter(b => b.isDefault);
+        if (defaultBanks.length > 0) return defaultBanks;
+        if (availableBanks.length > 0) return [availableBanks[0]];
+        return [];
+    };
+
     const [extraData, setExtraData] = useState<PDFExtraData>({
-        // ... (state init)
         eWayBillNo: initialExtraData?.eWayBillNo || "",
         eWayBillDate: initialExtraData?.eWayBillDate ? new Date(initialExtraData.eWayBillDate).toISOString().split('T')[0] : "",
         note: initialExtraData?.note || "STORE IN A COOL, DRY AND DARK PLACE. WE ARE NOT LIABLE FOR ANY\nDETERIORATION OR DAMAGE OCCURRING AFTER DISPATCH DUE TO IMPROPER\nSTORAGE.",
@@ -75,8 +84,25 @@ const SellPDFModal: React.FC<PDFModalProps> = ({
         lrDate: initialExtraData?.lrDate ? new Date(initialExtraData.lrDate).toISOString().split('T')[0] : "",
         transportation: initialExtraData?.transportation || "",
         deliveryInfo: { ...initialDeliveryInfo },
-        selectedBanks: initialExtraData?.selectedBanks || availableBanks.filter(b => b.isDefault) || [availableBanks[0]],
+        selectedBanks: getDefaultSelectedBanks(),
     });
+
+    useEffect(() => {
+        if (isOpen) {
+            setExtraData({
+                eWayBillNo: initialExtraData?.eWayBillNo || "",
+                eWayBillDate: initialExtraData?.eWayBillDate ? new Date(initialExtraData.eWayBillDate).toISOString().split('T')[0] : "",
+                note: initialExtraData?.note || "STORE IN A COOL, DRY AND DARK PLACE. WE ARE NOT LIABLE FOR ANY\nDETERIORATION OR DAMAGE OCCURRING AFTER DISPATCH DUE TO IMPROPER\nSTORAGE.",
+                noOfCases: initialExtraData?.noOfCases || "",
+                weight: initialExtraData?.weight || "",
+                lrNo: initialExtraData?.lrNo || "",
+                lrDate: initialExtraData?.lrDate ? new Date(initialExtraData.lrDate).toISOString().split('T')[0] : "",
+                transportation: initialExtraData?.transportation || "",
+                deliveryInfo: { ...initialDeliveryInfo },
+                selectedBanks: getDefaultSelectedBanks(),
+            });
+        }
+    }, [isOpen, initialExtraData, initialDeliveryInfo, availableBanks]);
 
     if (!isOpen) return null;
 

@@ -104,3 +104,5 @@ export const STATUS_COLORS = {
   PENDING: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
   CANCELLED: "bg-rose-100 text-rose-800 dark:bg-rose-900/30 dark:text-rose-400",
 } as const;
+
+export * from "./banks";
