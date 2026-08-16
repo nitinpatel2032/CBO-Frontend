@@ -17,6 +17,8 @@ import Cookies from "js-cookie";
 import Button from "@/components/common/Button";
 import Badge from "@/components/common/Badge";
 
+import TableFilterBar from "../../components/common/TableFilterBar";
+
 interface Warehouse {
     _id: string;
     name: string;
@@ -46,6 +48,11 @@ export default function UserList() {
     const [showPassword, setShowPassword] = useState(false);
     const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
     const [availableRoles, setAvailableRoles] = useState<Array<{ value: string; label: string }>>([]);
+
+    // Search and Filter States
+    const [searchTerm, setSearchTerm] = useState("");
+    const [roleFilter, setRoleFilter] = useState("all");
+    const [statusFilter, setStatusFilter] = useState("all");
 
     // Role Visibility State
     const [currentUserRole, setCurrentUserRole] = useState<string>("");
@@ -271,16 +278,16 @@ export default function UserList() {
         ? (!formData.password || formData.password.length >= 6)
         : (Boolean(formData.password) && formData.password.length >= 6);
 
-    const isWarehouseRequired = currentUserRole === "SUPER_ADMIN" && formData.role !== "SUPER_ADMIN";
-    const isWarehouseValid = !isWarehouseRequired || Boolean(formData.assignedWarehouse);
+    const isWarehouseRequired = currentUserRole === "SUPER_ADMIN" && formData?.role !== "SUPER_ADMIN";
+    const isWarehouseValid = !isWarehouseRequired || Boolean(formData?.assignedWarehouse);
 
     const isFormInvalid = Boolean(
-        !formData.name.trim() ||
-        !formData.email.trim() ||
+        !formData?.name?.trim() ||
+        !formData?.email?.trim() ||
         !isEmailValid ||
-        !formData.mobileNo.trim() ||
+        !formData?.mobileNo?.trim() ||
         !isMobileValid ||
-        !formData.role ||
+        !formData?.role ||
         !isWarehouseValid ||
         !isPasswordValid
     );
@@ -362,6 +369,31 @@ export default function UserList() {
         return opt.value !== "SUPER_ADMIN" && opt.value !== "ADMIN";
     });
 
+    // Search and Filter Logic
+    const searchFilteredUsers = filteredData.filter((user) => {
+        const query = searchTerm.toLowerCase().trim();
+        const roleName = typeof user.role === 'string' ? user.role : user.role.name;
+        const whName = user.assignedWarehouse ? user.assignedWarehouse.name : "";
+
+        const matchesSearch =
+            !query ||
+            user.name?.toLowerCase().includes(query) ||
+            user.email?.toLowerCase().includes(query) ||
+            user.mobileNo?.includes(query) ||
+            roleName?.toLowerCase().includes(query) ||
+            whName?.toLowerCase().includes(query);
+
+        const matchesRole = roleFilter === "all" || roleName === roleFilter;
+        const matchesStatus =
+            statusFilter === "all" ||
+            (statusFilter === "active" && user.isActive) ||
+            (statusFilter === "inactive" && !user.isActive);
+
+        return matchesSearch && matchesRole && matchesStatus;
+    });
+
+    const uniqueRoles = Array.from(new Set(filteredData.map(u => typeof u.role === 'string' ? u.role : u.role.name)));
+
     return (
         <>
             <PageMeta title="Users | CBO - MANMED" description="Manage User Accounts" />
@@ -381,6 +413,37 @@ export default function UserList() {
                             </Button>
                         )
                     }
+                />
+
+                {/* Search and Filters Bar */}
+                <TableFilterBar
+                    searchValue={searchTerm}
+                    onSearchChange={setSearchTerm}
+                    searchPlaceholder="Search name, email, mobile, role, warehouse..."
+                    filteredCount={searchFilteredUsers.length}
+                    totalCount={filteredData.length}
+                    itemName="Users"
+                    filters={[
+                        {
+                            id: "role",
+                            value: roleFilter,
+                            onChange: setRoleFilter,
+                            options: [
+                                { label: "All Roles", value: "all" },
+                                ...uniqueRoles.map(r => ({ label: r.replace(/_/g, " "), value: r }))
+                            ]
+                        },
+                        {
+                            id: "status",
+                            value: statusFilter,
+                            onChange: setStatusFilter,
+                            options: [
+                                { label: "All Status", value: "all" },
+                                { label: "Active", value: "active" },
+                                { label: "Inactive", value: "inactive" }
+                            ]
+                        }
+                    ]}
                 />
 
                 <CollapsibleForm
@@ -501,7 +564,7 @@ export default function UserList() {
 
                 <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md border border-slate-200 dark:border-slate-700">
                     <DataTable
-                        data={filteredData}
+                        data={searchFilteredUsers}
                         columns={columns}
                         loading={loading}
                         onEdit={hasPermission("user.update") ? handleEdit : undefined}

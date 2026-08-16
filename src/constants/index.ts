@@ -4,11 +4,11 @@
  */
 
 export const STORAGE_KEYS = {
-  TOKEN: "CBO-Token",
-  USER_ID: "CBO-UserID",
-  ROLE: "CBO-Role",
-  PERMISSIONS: "CBO-Permissions",
-  ASSIGNED_WAREHOUSE: "CBO-AssignedWarehouse",
+  TOKEN: "cbo_token",
+  USER_ID: "cbo_userId",
+  ROLE: "cbo_role",
+  PERMISSIONS: "cbo_permissions",
+  ASSIGNED_WAREHOUSE: "cbo_assignedWarehouse",
 } as const;
 
 export const APP_ROUTES = {

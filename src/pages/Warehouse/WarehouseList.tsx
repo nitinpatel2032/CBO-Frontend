@@ -17,6 +17,8 @@ import Badge from "@/components/common/Badge";
 import SearchableSelect from "@/components/common/SearchableSelect";
 import { INDIAN_BANKS } from "@/constants/banks";
 
+import TableFilterBar from "../../components/common/TableFilterBar";
+
 interface Warehouse {
     _id: string;
     name: string;
@@ -46,6 +48,10 @@ export default function WarehouseList() {
     const [editingId, setEditingId] = useState<string | null>(null);
     const [currentUserRole, setCurrentUserRole] = useState<string>("");
     const [currentUserWarehouseId, setCurrentUserWarehouseId] = useState<string>("");
+
+    // Search and Filter States
+    const [searchTerm, setSearchTerm] = useState("");
+    const [statusFilter, setStatusFilter] = useState("all");
 
     const [formData, setFormData] = useState({
         name: "",
@@ -242,20 +248,20 @@ export default function WarehouseList() {
     const isPincodeValid = !formData.pincode || formData.pincode.length === 6;
     const isEmailValid = !formData.email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email);
 
-    const hasBankErrors = (formData.bankDetails || []).some(
-        b => (b.ifsc && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(b.ifsc.toUpperCase()))
+    const hasBankErrors = (formData?.bankDetails || []).some(
+        b => (b?.ifsc && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(b.ifsc.toUpperCase()))
     );
 
     const isFormInvalid = Boolean(
-        !formData.name.trim() ||
-        !formData.address.trim() ||
-        !formData.pincode.trim() ||
+        !formData?.name?.trim() ||
+        !formData?.address?.trim() ||
+        !formData?.pincode?.trim() ||
         !isPincodeValid ||
-        !formData.gstin.trim() ||
+        !formData?.gstin?.trim() ||
         !isGstinValid ||
-        !formData.cin.trim() ||
-        !formData.dlNo1.trim() ||
-        !formData.dlNo2.trim() ||
+        !formData?.cin?.trim() ||
+        !formData?.dlNo1?.trim() ||
+        !formData?.dlNo2?.trim() ||
         !isEmailValid ||
         hasBankErrors
     );
@@ -273,6 +279,29 @@ export default function WarehouseList() {
             )
         }
     ];
+
+    const baseWarehouses = currentUserRole === "SUPER_ADMIN" ? data : data.filter(w => w._id === currentUserWarehouseId);
+    const filteredWarehouses = (baseWarehouses || []).filter((w) => {
+        const query = searchTerm.toLowerCase().trim();
+        const matchesSearch =
+            !query ||
+            w.name?.toLowerCase().includes(query) ||
+            w.address?.toLowerCase().includes(query) ||
+            w.pincode?.includes(query) ||
+            w.phone?.includes(query) ||
+            w.email?.toLowerCase().includes(query) ||
+            w.gstin?.toLowerCase().includes(query) ||
+            w.cin?.toLowerCase().includes(query) ||
+            w.dlNo1?.toLowerCase().includes(query) ||
+            w.dlNo2?.toLowerCase().includes(query);
+
+        const matchesStatus =
+            statusFilter === "all" ||
+            (statusFilter === "active" && w.isActive) ||
+            (statusFilter === "inactive" && !w.isActive);
+
+        return matchesSearch && matchesStatus;
+    });
 
     return (
         <>
@@ -293,6 +322,28 @@ export default function WarehouseList() {
                             </Button>
                         )
                     }
+                />
+
+                {/* Search and Filters Bar */}
+                <TableFilterBar
+                    searchValue={searchTerm}
+                    onSearchChange={setSearchTerm}
+                    searchPlaceholder="Search warehouse name, address, GSTIN, CIN, phone..."
+                    filteredCount={filteredWarehouses.length}
+                    totalCount={baseWarehouses.length}
+                    itemName="Warehouses"
+                    filters={[
+                        {
+                            id: "status",
+                            value: statusFilter,
+                            onChange: setStatusFilter,
+                            options: [
+                                { label: "All Status", value: "all" },
+                                { label: "Active", value: "active" },
+                                { label: "Inactive", value: "inactive" }
+                            ]
+                        }
+                    ]}
                 />
 
                 {/* Collapsible Form */}
@@ -551,7 +602,7 @@ export default function WarehouseList() {
                 {/* Data Table */}
                 <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md border border-slate-200 dark:border-slate-700">
                     <DataTable
-                        data={currentUserRole === "SUPER_ADMIN" ? data : data.filter(w => w._id === currentUserWarehouseId)}
+                        data={filteredWarehouses}
                         columns={columns}
                         loading={loading}
                         onEdit={hasPermission("warehouse.update") ? handleEdit : undefined}

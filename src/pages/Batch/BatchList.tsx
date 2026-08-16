@@ -14,6 +14,7 @@ import BatchEditModal from "./BatchEditModal";
 import { formatMonthYear } from "@/utils/dateUtils";
 import Badge from "@/components/common/Badge";
 import DataTable from "../../components/common/DataTable";
+import TableFilterBar from "../../components/common/TableFilterBar";
 
 
 interface Batch {
@@ -287,49 +288,37 @@ const BatchList = () => {
             <PageBreadcrumb pageTitle="Batch Management" />
 
             <div className="space-y-3.5">
-                {/* Filters */}
-                <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border border-gray-200 dark:border-gray-700">
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        {role === "SUPER_ADMIN" && (
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Warehouse</label>
-                                <select
-                                    className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:text-white"
-                                    value={filter.warehouseId}
-                                    onChange={(e) => setFilter({ ...filter, warehouseId: e.target.value })}
-                                >
-                                    <option value="all">All Warehouses</option>
-                                    {warehouses.map(w => (
-                                        <option key={w._id} value={w._id}>{w.name}</option>
-                                    ))}
-                                </select>
-                            </div>
-                        )}
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">View Type</label>
-                            <select
-                                className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:text-white"
-                                value={filter.type}
-                                onChange={(e) => setFilter({ ...filter, type: e.target.value })}
-                            >
-                                <option value="all">All Batches</option>
-                                <option value="expiring">Expiring Soon (30 days)</option>
-                                <option value="lowStock">Low Stock</option>
-                                <option value="expired">Expired</option>
-                            </select>
-                        </div>
-                        <div className="md:col-span-2">
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Search Product</label>
-                            <input
-                                type="text"
-                                placeholder="Search by product name..."
-                                className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:text-white"
-                                value={filter.search}
-                                onChange={(e) => setFilter({ ...filter, search: e.target.value })}
-                            />
-                        </div>
-                    </div>
-                </div>
+                {/* Unified Filters Bar */}
+                <TableFilterBar
+                    searchValue={filter.search}
+                    onSearchChange={(val) => setFilter(prev => ({ ...prev, search: val }))}
+                    searchPlaceholder="Search product name, batch number..."
+                    filteredCount={batches.length}
+                    totalCount={pagination.totalItems || batches.length}
+                    itemName="Batches"
+                    filters={[
+                        ...(role === "SUPER_ADMIN" ? [{
+                            id: "warehouseId",
+                            value: filter.warehouseId,
+                            onChange: (val: string) => setFilter(prev => ({ ...prev, warehouseId: val })),
+                            options: [
+                                { label: "All Warehouses", value: "all" },
+                                ...warehouses.map(w => ({ label: w.name, value: w._id }))
+                            ]
+                        }] : []),
+                        {
+                            id: "type",
+                            value: filter.type,
+                            onChange: (val: string) => setFilter(prev => ({ ...prev, type: val })),
+                            options: [
+                                { label: "All Batches", value: "all" },
+                                { label: "Expiring Soon (30d)", value: "expiring" },
+                                { label: "Low Stock", value: "lowStock" },
+                                { label: "Expired", value: "expired" }
+                            ]
+                        }
+                    ]}
+                />
 
                 {/* Shared DataTable Primitive */}
                 <DataTable data={batches} columns={columns} loading={loading} actions={false} />

@@ -33,14 +33,14 @@ export const authService = {
 
     const { token, userId, role, permissions, assignedWarehouse } = response.data;
 
-    // Set cookies with 7-day client-side max age (matching 7-day refresh token)
-    Cookies.set(STORAGE_KEYS.TOKEN, token, { expires: 7 });
-    Cookies.set(STORAGE_KEYS.USER_ID, userId, { expires: 7 });
-    Cookies.set(STORAGE_KEYS.ROLE, role, { expires: 7 });
+    // Set cookies with 30-day client-side max age (matching 30-day refresh token)
+    Cookies.set(STORAGE_KEYS.TOKEN, token, { expires: 30 });
+    Cookies.set(STORAGE_KEYS.USER_ID, userId, { expires: 30 });
+    Cookies.set(STORAGE_KEYS.ROLE, role, { expires: 30 });
 
     if (permissions) {
       Cookies.set(STORAGE_KEYS.PERMISSIONS, JSON.stringify(permissions), {
-        expires: 7,
+        expires: 30,
       });
     }
 
@@ -48,7 +48,7 @@ export const authService = {
       Cookies.set(
         STORAGE_KEYS.ASSIGNED_WAREHOUSE,
         JSON.stringify(assignedWarehouse),
-        { expires: 7 }
+        { expires: 30 }
       );
     }
 

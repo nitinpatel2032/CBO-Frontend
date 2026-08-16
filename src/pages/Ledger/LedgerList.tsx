@@ -10,6 +10,8 @@ import Badge from "../../components/common/Badge";
 import { BACKEND_URL } from "@/utils/baseUrl";
 import axiosInstance from "@/utils/axiosInstance";
 
+import TableFilterBar from "../../components/common/TableFilterBar";
+
 interface Party {
     _id: string;
     name: string;
@@ -42,7 +44,7 @@ export default function LedgerList() {
     const fetchParties = async () => {
         setLoading(true);
         try {
-            const response = await axiosInstance.get(`${BACKEND_URL}/ledger/parties`, );
+            const response = await axiosInstance.get(`${BACKEND_URL}/ledger/parties`);
             if (response.data.success) {
                 setParties(response.data.data);
             }
@@ -58,8 +60,10 @@ export default function LedgerList() {
     }, []);
 
     const filteredParties = parties.filter(party => {
-        const matchesSearch = party.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                             party.gstin?.toLowerCase().includes(searchTerm.toLowerCase());
+        const query = searchTerm.toLowerCase().trim();
+        const matchesSearch = !query || party.name.toLowerCase().includes(query) || 
+                             party.gstin?.toLowerCase().includes(query) ||
+                             party.phone?.includes(query);
         const matchesType = partyTypeFilter === "All" || party.partyType === partyTypeFilter;
         return matchesSearch && matchesType;
     });
@@ -75,18 +79,16 @@ export default function LedgerList() {
                 </Badge>
             )
         },
-        { key: "gstin", header: "GSTIN" },
+        { key: "gstin", header: "GSTIN", render: (p: Party) => p.gstin || "-" },
         { 
             key: "balance", 
             header: "Balance", 
             className: "text-right font-semibold",
             render: (p: Party) => {
-                let colorClass = "text-green-600"; // Default: Balanced
+                let colorClass = "text-green-600";
                 if (p.balance > 0) {
-                    // Debit balance
                     colorClass = p.partyType === "Customer" ? "text-red-600" : "text-yellow-600";
                 } else if (p.balance < 0) {
-                    // Credit balance
                     colorClass = p.partyType === "Supplier" ? "text-red-600" : "text-yellow-600";
                 }
 
@@ -105,9 +107,9 @@ export default function LedgerList() {
             render: (p: Party) => (
                 <Link 
                     to={`/ledger/${p._id}`}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/20 dark:text-blue-400 rounded transition-all font-medium text-xs border border-blue-100 dark:border-blue-900/30"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/20 dark:text-blue-400 rounded-lg transition-all font-semibold text-xs border border-blue-100 dark:border-blue-900/30"
                 >
-                    <FiEye size={16} />
+                    <FiEye size={14} />
                     View Ledger
                 </Link>
             )
@@ -118,38 +120,30 @@ export default function LedgerList() {
         <>
             <PageMeta title="Account Ledger | CBO - MANMED" description="Manage Customer and Supplier Ledgers" />
 
-            <PageBreadcrumb pageTitle="Account Ledger" />
+            <PageBreadcrumb pageTitle="Account Ledger" subTitle="Track customer and vendor debit/credit ledgers" />
 
             <div className="space-y-3.5">
-
-                <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-white dark:bg-slate-800 p-4 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm">
-                    <div className="relative w-full md:w-96">
-                        <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                        <input
-                            type="text"
-                            placeholder="Search by name or GSTIN..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 rounded-md bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-                        />
-                    </div>
-                    
-                    <div className="flex gap-2 w-full md:w-auto">
-                        {["All", "Customer", "Supplier"].map(type => (
-                            <button
-                                key={type}
-                                onClick={() => setPartyTypeFilter(type)}
-                                className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
-                                    partyTypeFilter === type 
-                                    ? "bg-blue-600 text-white shadow-md" 
-                                    : "bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 hover:bg-slate-50"
-                                }`}
-                            >
-                                {type}s
-                            </button>
-                        ))}
-                    </div>
-                </div>
+                {/* Search and Filters Bar */}
+                <TableFilterBar
+                    searchValue={searchTerm}
+                    onSearchChange={setSearchTerm}
+                    searchPlaceholder="Search party name, GSTIN, phone..."
+                    filteredCount={filteredParties.length}
+                    totalCount={parties.length}
+                    itemName="Parties"
+                    filters={[
+                        {
+                            id: "partyType",
+                            value: partyTypeFilter,
+                            onChange: setPartyTypeFilter,
+                            options: [
+                                { label: "All Parties", value: "All" },
+                                { label: "Customers", value: "Customer" },
+                                { label: "Suppliers", value: "Supplier" }
+                            ]
+                        }
+                    ]}
+                />
 
                 <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md border border-slate-200 dark:border-slate-700 overflow-hidden">
                     <DataTable

@@ -1,6 +1,6 @@
 import { STORAGE_KEYS } from "@/constants";
 import { useState, useEffect } from "react";
-import { FaPlus } from "react-icons/fa";
+import { FaPlus, FaSearch, FaTimes } from "react-icons/fa";
 import PageMeta from "../../components/common/PageMeta";
 import PageBreadcrumb from "../../components/common/PageBreadCrumb";
 import DataTable from "../../components/common/DataTable";
@@ -17,6 +17,7 @@ import { BACKEND_URL } from "@/utils/baseUrl";
 import { getCachedList, setCachedList, invalidateListCache } from "@/utils/sessionCache";
 import Button from "@/components/common/Button";
 import Badge from "@/components/common/Badge";
+import TableFilterBar from "../../components/common/TableFilterBar";
 
 // Composition is now a single string field
 
@@ -36,6 +37,11 @@ interface Product {
 export default function ProductList() {
     const [showForm, setShowForm] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
+
+    // Search and Filter States
+    const [searchTerm, setSearchTerm] = useState("");
+    const [categoryFilter, setCategoryFilter] = useState("all");
+    const [statusFilter, setStatusFilter] = useState("all");
 
     // Warehouse Filter State
     const [warehouseFilter, setWarehouseFilter] = useState(() => {
@@ -178,8 +184,6 @@ export default function ProductList() {
         });
     };
 
-
-
     const handleCloseForm = () => {
         setShowForm(false);
         setEditingId(null);
@@ -203,8 +207,6 @@ export default function ProductList() {
         }));
     };
 
-    // handleCompositionChange removed as it's now a single field handled by handleChange
-
     const columns = [
         { key: "brandName", header: "Brand Name", className: "font-medium text-slate-900 dark:text-white" },
         { key: "category", header: "Category" },
@@ -219,6 +221,7 @@ export default function ProductList() {
                 </div>
             )
         },
+        { key: "packSize", header: "Pack Size", render: (p: Product) => p.packSize || "-" },
         { key: "gstPercent", header: "GST%", render: (p: Product) => `${p.gstPercent}%` },
         {
             key: "isActive",
@@ -231,15 +234,36 @@ export default function ProductList() {
         }
     ];
 
-    const isGstValid = formData.gstPercent !== "" && !isNaN(Number(formData.gstPercent)) && Number(formData.gstPercent) >= 0 && Number(formData.gstPercent) <= 28;
+    const isGstValid = formData?.gstPercent !== "" && !isNaN(Number(formData?.gstPercent)) && Number(formData?.gstPercent) >= 0 && Number(formData?.gstPercent) <= 28;
 
     const isFormInvalid = Boolean(
-        !formData.brandName.trim() ||
-        !formData.category ||
-        !formData.packSize.trim() ||
-        !formData.composition.trim() ||
+        !formData?.brandName?.trim() ||
+        !formData?.category ||
+        !formData?.packSize?.trim() ||
+        !formData?.composition?.trim() ||
         !isGstValid
     );
+
+    // Search and Filter Logic
+    const filteredProducts = (data || []).filter((product) => {
+        const query = searchTerm.toLowerCase().trim();
+        const matchesSearch =
+            !query ||
+            product.brandName?.toLowerCase().includes(query) ||
+            product.composition?.toLowerCase().includes(query) ||
+            product.category?.toLowerCase().includes(query) ||
+            product.specification?.toLowerCase().includes(query) ||
+            product.packSize?.toLowerCase().includes(query) ||
+            product.packingType?.toLowerCase().includes(query);
+
+        const matchesCategory = categoryFilter === "all" || product.category === categoryFilter;
+        const matchesStatus =
+            statusFilter === "all" ||
+            (statusFilter === "active" && product.isActive) ||
+            (statusFilter === "inactive" && !product.isActive);
+
+        return matchesSearch && matchesCategory && matchesStatus;
+    });
 
     return (
         <>
@@ -275,6 +299,43 @@ export default function ProductList() {
                             )}
                         </div>
                     }
+                />
+
+                {/* Search and Filters Bar */}
+                <TableFilterBar
+                    searchValue={searchTerm}
+                    onSearchChange={setSearchTerm}
+                    searchPlaceholder="Search brand name, composition, pack size..."
+                    filteredCount={filteredProducts.length}
+                    totalCount={data.length}
+                    itemName="Products"
+                    filters={[
+                        {
+                            id: "category",
+                            value: categoryFilter,
+                            onChange: setCategoryFilter,
+                            options: [
+                                { label: "All Categories", value: "all" },
+                                { label: "Tablet", value: "Tablet" },
+                                { label: "Capsule", value: "Capsule" },
+                                { label: "Syrup", value: "Syrup" },
+                                { label: "Injection", value: "Injection" },
+                                { label: "Cream", value: "Cream" },
+                                { label: "Drop", value: "Drop" },
+                                { label: "Ointment", value: "Ointment" }
+                            ]
+                        },
+                        {
+                            id: "status",
+                            value: statusFilter,
+                            onChange: setStatusFilter,
+                            options: [
+                                { label: "All Status", value: "all" },
+                                { label: "Active", value: "active" },
+                                { label: "Inactive", value: "inactive" }
+                            ]
+                        }
+                    ]}
                 />
 
                 {/* Collapsible Form */}
@@ -395,7 +456,7 @@ export default function ProductList() {
                 {/* Data Table */}
                 <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md border border-slate-200 dark:border-slate-700">
                     <DataTable
-                        data={data}
+                        data={filteredProducts}
                         columns={columns}
                         loading={loading}
                         onEdit={hasPermission("product.update") ? handleEdit : undefined}

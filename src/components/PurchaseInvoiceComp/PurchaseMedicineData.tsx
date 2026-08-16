@@ -1640,11 +1640,17 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                       )}
 
                       {/* Calculated Outer Cases Indicator */}
-                      {Number(med.caseLot) > 1 && Number(med.quantity) > 0 && (
-                        <p className="text-xs font-medium text-blue-600 dark:text-blue-400 mt-1 text-right">
-                          📦 {(Number(med.quantity) / Number(med.caseLot)).toFixed(1).replace(/\.0$/, "")} Cases ({med.quantity} Units @ {med.caseLot}/case)
-                        </p>
-                      )}
+                      {Number(med.caseLot) > 1 && Number(med.quantity) > 0 && (() => {
+                        const totalUnits = Number(med.quantity);
+                        const caseLot = Number(med.caseLot);
+                        const totalCases = Math.ceil(totalUnits / caseLot);
+
+                        return (
+                          <p className="text-xs font-medium text-blue-600 dark:text-blue-400 mt-1 text-right">
+                            📦 {totalCases} {totalCases === 1 ? "Case" : "Cases"} ({totalUnits} Units @ {caseLot}/case)
+                          </p>
+                        );
+                      })()}
                     </div>
 
                     {/* GST Breakdown - View Only */}

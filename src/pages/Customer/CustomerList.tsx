@@ -17,6 +17,8 @@ import { invalidateListCache } from "@/utils/sessionCache";
 import Button from "@/components/common/Button";
 import Badge from "@/components/common/Badge";
 
+import TableFilterBar from "../../components/common/TableFilterBar";
+
 interface Customer {
     _id: string;
     name: string;
@@ -40,6 +42,10 @@ export default function CustomerList() {
     const [editingId, setEditingId] = useState<string | null>(null);
     const [currentUserRole, setCurrentUserRole] = useState<string>("");
     const [currentUserWarehouseId, setCurrentUserWarehouseId] = useState<string>("");
+
+    // Search and Filter States
+    const [searchTerm, setSearchTerm] = useState("");
+    const [statusFilter, setStatusFilter] = useState("all");
 
     const [formData, setFormData] = useState({
         name: "",
@@ -253,26 +259,49 @@ export default function CustomerList() {
         }
     ];
 
-    const isGstinValid = !formData.gstin || /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(formData.gstin);
-    const isPincodeValid = !formData.pincode || formData.pincode.length === 6;
+    const isGstinValid = !formData?.gstin || /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(formData.gstin);
+    const isPincodeValid = !formData?.pincode || formData.pincode.length === 6;
 
-    const hasContactErrors = (formData.contactPersons || []).some(
-        cp => !cp.name.trim() ||
+    const hasContactErrors = (formData?.contactPersons || []).some(
+        cp => !cp?.name?.trim() ||
             (cp.phone && !/^[6-9]\d{9}$/.test(cp.phone)) ||
             (cp.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cp.email))
     );
 
     const isFormInvalid = Boolean(
-        !formData.name.trim() ||
-        !formData.address.trim() ||
-        !formData.pincode.trim() ||
+        !formData?.name?.trim() ||
+        !formData?.address?.trim() ||
+        !formData?.pincode?.trim() ||
         !isPincodeValid ||
-        (formData.gstin && !isGstinValid) ||
-        (currentUserRole === "SUPER_ADMIN" && !formData.warehouseId) ||
-        !formData.contactPersons ||
+        (formData?.gstin && !isGstinValid) ||
+        (currentUserRole === "SUPER_ADMIN" && !formData?.warehouseId) ||
+        !formData?.contactPersons ||
         formData.contactPersons.length === 0 ||
         hasContactErrors
     );
+
+    // Search and Filter Logic
+    const filteredCustomers = (data || []).filter((customer) => {
+        const query = searchTerm.toLowerCase().trim();
+        const matchesSearch =
+            !query ||
+            customer.name?.toLowerCase().includes(query) ||
+            customer.gstin?.toLowerCase().includes(query) ||
+            customer.panNo?.toLowerCase().includes(query) ||
+            customer.drugLicenseNo?.toLowerCase().includes(query) ||
+            customer.address?.toLowerCase().includes(query) ||
+            customer.pincode?.includes(query) ||
+            (customer.contactPersons || []).some(
+                cp => cp.name?.toLowerCase().includes(query) || cp.phone?.includes(query) || cp.email?.toLowerCase().includes(query)
+            );
+
+        const matchesStatus =
+            statusFilter === "all" ||
+            (statusFilter === "active" && customer.isActive) ||
+            (statusFilter === "inactive" && !customer.isActive);
+
+        return matchesSearch && matchesStatus;
+    });
 
     return (
         <>
@@ -293,6 +322,28 @@ export default function CustomerList() {
                             </Button>
                         )
                     }
+                />
+
+                {/* Search and Filters Bar */}
+                <TableFilterBar
+                    searchValue={searchTerm}
+                    onSearchChange={setSearchTerm}
+                    searchPlaceholder="Search customer name, GSTIN, phone, email, address..."
+                    filteredCount={filteredCustomers.length}
+                    totalCount={data.length}
+                    itemName="Customers"
+                    filters={[
+                        {
+                            id: "status",
+                            value: statusFilter,
+                            onChange: setStatusFilter,
+                            options: [
+                                { label: "All Status", value: "all" },
+                                { label: "Active", value: "active" },
+                                { label: "Inactive", value: "inactive" }
+                            ]
+                        }
+                    ]}
                 />
 
                 {/* Collapsible Form */}
@@ -399,7 +450,7 @@ export default function CustomerList() {
                                             const emailError = contact.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email)
                                                 ? "Invalid email address format"
                                                 : "";
-                                            const nameError = !contact.name.trim()
+                                            const nameError = (contact.phone || contact.email) && !contact?.name?.trim()
                                                 ? "Name is required"
                                                 : "";
 
@@ -527,7 +578,7 @@ export default function CustomerList() {
                 {/* Data Table */}
                 <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md border border-slate-200 dark:border-slate-700">
                     <DataTable
-                        data={data}
+                        data={filteredCustomers}
                         columns={columns}
                         loading={loading}
                         onEdit={hasPermission("customer.update") ? handleEdit : undefined}

@@ -3,8 +3,12 @@ import PageMeta from "@/components/common/PageMeta";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import Button from "@/components/common/Button";
 import DataTable from "@/components/common/DataTable";
+import TableFilterBar from "@/components/common/TableFilterBar";
 import axiosInstance from "@/helper/axiosInstance";
-import { FaSyncAlt } from "react-icons/fa";
+import { FaSyncAlt, FaTrash } from "react-icons/fa";
+import ConfirmModal from "@/components/common/ConfirmModal";
+import Toast from "@/components/common/Toast";
+import { usePermission } from "@/context/PermissionContext";
 
 interface AuditLogItem {
   _id: string;
@@ -20,12 +24,63 @@ interface AuditLogItem {
 }
 
 export const AuditLogList: React.FC = () => {
+  const { hasPermission } = usePermission();
   const [logs, setLogs] = useState<AuditLogItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [clearing, setClearing] = useState<boolean>(false);
   const [search, setSearch] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [page, setPage] = useState<number>(1);
   const [totalPages, setTotalPages] = useState<number>(1);
+
+  // Modal and Toast state
+  const [confirmModal, setConfirmModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => void;
+  }>({
+    isOpen: false,
+    title: "",
+    message: "",
+    onConfirm: () => {},
+  });
+
+  const [toast, setToast] = useState<{
+    isOpen: boolean;
+    message: string;
+    type: "success" | "error";
+  }>({
+    isOpen: false,
+    message: "",
+    type: "success",
+  });
+
+  const showToast = (message: string, type: "success" | "error" = "success") => {
+    setToast({ isOpen: true, message, type });
+  };
+
+  const handleClearLogs = () => {
+    setConfirmModal({
+      isOpen: true,
+      title: "Clear All Audit Logs",
+      message: "Are you sure you want to permanently delete all security and audit logs? This action cannot be undone.",
+      onConfirm: async () => {
+        setClearing(true);
+        try {
+          const res = await axiosInstance.delete("/audit-logs/clear");
+          showToast(res.data?.message || "Audit logs cleared successfully", "success");
+          setPage(1);
+          fetchAuditLogs();
+        } catch (err: any) {
+          showToast(err.response?.data?.message || "Failed to clear audit logs", "error");
+        } finally {
+          setClearing(false);
+          setConfirmModal((prev) => ({ ...prev, isOpen: false }));
+        }
+      },
+    });
+  };
 
   const fetchAuditLogs = async () => {
     setLoading(true);
@@ -141,42 +196,68 @@ export const AuditLogList: React.FC = () => {
         pageTitle="Security & Audit Logs"
         subTitle="Real-time enterprise event tracking and security monitoring"
         rightAction={
-          <Button
-            variant="primary"
-            icon={<FaSyncAlt className={loading ? "animate-spin" : ""} />}
-            onClick={fetchAuditLogs}
-          >
-            Refresh Logs
-          </Button>
+          <div className="flex items-center gap-2">
+            {hasPermission("user.delete") && (
+              <Button
+                variant="danger"
+                icon={<FaTrash />}
+                onClick={handleClearLogs}
+                disabled={clearing || logs.length === 0}
+              >
+                Clear Logs
+              </Button>
+            )}
+            <Button
+              variant="primary"
+              icon={<FaSyncAlt className={loading ? "animate-spin" : ""} />}
+              onClick={fetchAuditLogs}
+            >
+              Refresh Logs
+            </Button>
+          </div>
         }
       />
 
-      {/* Filters */}
-      <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200/90 dark:border-slate-700/80 shadow-2xs">
-        <input
-          type="text"
-          placeholder="Search by IP, Email, Action..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="flex-1 min-w-[200px] px-3.5 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all"
-        />
-        <select
-          value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value);
-            setPage(1);
-          }}
-          className="px-3 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-lg font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-slate-700 dark:text-slate-200"
-        >
-          <option value="">All Statuses</option>
-          <option value="SUCCESS">SUCCESS</option>
-          <option value="WARNING">WARNING</option>
-          <option value="FAILED">FAILED</option>
-        </select>
-        <Button type="submit" variant="primary">
-          Search
-        </Button>
-      </form>
+      {/* Unified Filters Bar */}
+      <TableFilterBar
+        searchValue={search}
+        onSearchChange={(val) => {
+          setSearch(val);
+          setPage(1);
+        }}
+        searchPlaceholder="Search by IP, Email, Action, Resource..."
+        filteredCount={logs.length}
+        totalCount={logs.length}
+        itemName="Logs"
+        filters={[
+          {
+            id: "status",
+            value: statusFilter,
+            onChange: (val) => {
+              setStatusFilter(val);
+              setPage(1);
+            },
+            options: [
+              { label: "All Statuses", value: "" },
+              { label: "SUCCESS", value: "SUCCESS" },
+              { label: "WARNING", value: "WARNING" },
+              { label: "FAILED", value: "FAILED" }
+            ]
+          }
+        ]}
+        customFilters={
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              setPage(1);
+              fetchAuditLogs();
+            }}
+          >
+            Filter
+          </Button>
+        }
+      />
 
       {/* Audit Log Table */}
       <div className="w-full">
@@ -205,6 +286,25 @@ export const AuditLogList: React.FC = () => {
           </button>
         </div>
       )}
+
+      {/* Confirm Modal */}
+      <ConfirmModal
+        isOpen={confirmModal.isOpen}
+        onClose={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
+        onConfirm={confirmModal.onConfirm}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        type="danger"
+        confirmText="Clear All"
+      />
+
+      {/* Toast Notification */}
+      <Toast
+        isOpen={toast.isOpen}
+        onClose={() => setToast((prev) => ({ ...prev, isOpen: false }))}
+        message={toast.message}
+        type={toast.type}
+      />
     </div>
   );
 };

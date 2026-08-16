@@ -11,4 +11,5 @@ export { default as PageMeta } from "./PageMeta";
 export { default as Pagination } from "./Pagination";
 export { default as GridShape } from "./GridShape";
 export { default as ThemeToggleButton } from "./ThemeToggleButton";
-export { default as ThemeTogglerTwo } from "./ThemeTogglerTwo";
+export { default as TableFilterBar } from "./TableFilterBar";
+export * from "./TableFilterBar";

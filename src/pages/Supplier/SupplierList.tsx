@@ -14,6 +14,8 @@ import { invalidateListCache } from "@/utils/sessionCache";
 import Button from "@/components/common/Button";
 import Badge from "@/components/common/Badge";
 
+import TableFilterBar from "../../components/common/TableFilterBar";
+
 interface ContactPerson {
     name: string;
     phone?: string;
@@ -37,6 +39,10 @@ export default function SupplierList() {
     const { hasPermission } = usePermission();
     const [showForm, setShowForm] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
+
+    // Search and Filter States
+    const [searchTerm, setSearchTerm] = useState("");
+    const [statusFilter, setStatusFilter] = useState("all");
     const [formData, setFormData] = useState({
         name: "",
         gstin: "",
@@ -222,24 +228,47 @@ export default function SupplierList() {
     const isGstinValid = !formData.gstin || /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(formData.gstin);
     const isPincodeValid = !formData.pincode || formData.pincode.length === 6;
 
-    const hasContactErrors = (formData.contactPersons || []).some(
-        cp => !cp.name.trim() ||
+    const hasContactErrors = (formData?.contactPersons || []).some(
+        cp => !cp?.name?.trim() ||
             (cp.phone && !/^[6-9]\d{9}$/.test(cp.phone)) ||
             (cp.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cp.email))
     );
 
     const isFormInvalid = Boolean(
-        !formData.name.trim() ||
-        !formData.drugLicenseNo.trim() ||
-        !formData.address.trim() ||
-        !formData.pincode.trim() ||
+        !formData?.name?.trim() ||
+        !formData?.drugLicenseNo?.trim() ||
+        !formData?.address?.trim() ||
+        !formData?.pincode?.trim() ||
         !isPincodeValid ||
-        !formData.gstin.trim() ||
+        !formData?.gstin?.trim() ||
         !isGstinValid ||
-        !formData.contactPersons ||
+        !formData?.contactPersons ||
         formData.contactPersons.length === 0 ||
         hasContactErrors
     );
+
+    // Search and Filter Logic
+    const filteredSuppliers = (data || []).filter((supplier) => {
+        const query = searchTerm.toLowerCase().trim();
+        const matchesSearch =
+            !query ||
+            supplier.name?.toLowerCase().includes(query) ||
+            supplier.gstin?.toLowerCase().includes(query) ||
+            supplier.cin?.toLowerCase().includes(query) ||
+            supplier.drugLicenseNo?.toLowerCase().includes(query) ||
+            supplier.address?.toLowerCase().includes(query) ||
+            supplier.pincode?.includes(query) ||
+            (supplier.contactPersons || []).some(
+                cp => cp.name?.toLowerCase().includes(query) || cp.phone?.includes(query) || cp.email?.toLowerCase().includes(query)
+            );
+
+        const matchesStatus =
+            statusFilter === "all" ||
+            (statusFilter === "active" && supplier.isActive) ||
+            (statusFilter === "inactive" && !supplier.isActive);
+
+        return matchesSearch && matchesStatus;
+    });
 
     return (
         <>
@@ -260,6 +289,28 @@ export default function SupplierList() {
                             </Button>
                         )
                     }
+                />
+
+                {/* Search and Filters Bar */}
+                <TableFilterBar
+                    searchValue={searchTerm}
+                    onSearchChange={setSearchTerm}
+                    searchPlaceholder="Search supplier name, GSTIN, CIN, phone, email, address..."
+                    filteredCount={filteredSuppliers.length}
+                    totalCount={data.length}
+                    itemName="Suppliers"
+                    filters={[
+                        {
+                            id: "status",
+                            value: statusFilter,
+                            onChange: setStatusFilter,
+                            options: [
+                                { label: "All Status", value: "all" },
+                                { label: "Active", value: "active" },
+                                { label: "Inactive", value: "inactive" }
+                            ]
+                        }
+                    ]}
                 />
 
 
@@ -350,7 +401,7 @@ export default function SupplierList() {
                                             const emailError = contact.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email)
                                                 ? "Invalid email address format"
                                                 : "";
-                                            const nameError = !contact.name.trim()
+                                            const nameError = (contact.phone || contact.email) && !contact?.name?.trim()
                                                 ? "Name is required"
                                                 : "";
 
@@ -481,7 +532,7 @@ export default function SupplierList() {
                 {/* Data Table */}
                 <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md border border-slate-200 dark:border-slate-700">
                     <DataTable
-                        data={data}
+                        data={filteredSuppliers}
                         columns={columns}
                         loading={loading}
                         onEdit={hasPermission("supplier.update") ? handleEdit : undefined}

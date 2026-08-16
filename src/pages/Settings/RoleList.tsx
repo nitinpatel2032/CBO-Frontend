@@ -14,6 +14,7 @@ import { usePermission } from "../../context/PermissionContext";
 import { useToastContext } from "../../context/ToastContext/ToastContext";
 import Button from "@/components/common/Button";
 import Badge from "@/components/common/Badge";
+import TableFilterBar from "@/components/common/TableFilterBar";
 
 interface Role {
     _id: string;
@@ -29,6 +30,10 @@ export default function RoleList() {
     const [roles, setRoles] = useState<Role[]>([]);
     const [allPermissions, setAllPermissions] = useState<string[]>([]);
     const [loading, setLoading] = useState(false);
+
+    // Search and Filter States
+    const [searchTerm, setSearchTerm] = useState("");
+    const [systemFilter, setSystemFilter] = useState("all");
 
     // Form State
     const [showForm, setShowForm] = useState(false);
@@ -185,7 +190,23 @@ export default function RoleList() {
         }
     ];
 
-    const isFormInvalid = !formData.name.trim() || formData.permissions.length === 0;
+    const isFormInvalid = !formData?.name?.trim() || (formData?.permissions || []).length === 0;
+
+    // Search and Filter Logic
+    const filteredRoles = roles.filter(role => {
+        const query = searchTerm.toLowerCase().trim();
+        const matchesSearch =
+            !query ||
+            role.name.toLowerCase().includes(query) ||
+            role.description?.toLowerCase().includes(query);
+
+        const matchesSystem =
+            systemFilter === "all" ||
+            (systemFilter === "system" && role.isSystem) ||
+            (systemFilter === "custom" && !role.isSystem);
+
+        return matchesSearch && matchesSystem;
+    });
 
     return (
         <>
@@ -207,6 +228,27 @@ export default function RoleList() {
             />
 
             <div className="space-y-3.5">
+                {/* Search and Filters Bar */}
+                <TableFilterBar
+                    searchValue={searchTerm}
+                    onSearchChange={setSearchTerm}
+                    searchPlaceholder="Search role name, description..."
+                    filteredCount={filteredRoles.length}
+                    totalCount={roles.length}
+                    itemName="Roles"
+                    filters={[
+                        {
+                            id: "system",
+                            value: systemFilter,
+                            onChange: setSystemFilter,
+                            options: [
+                                { label: "All Roles", value: "all" },
+                                { label: "System Roles", value: "system" },
+                                { label: "Custom Roles", value: "custom" }
+                            ]
+                        }
+                    ]}
+                />
 
                 <CollapsibleForm
                     isOpen={showForm}
@@ -331,7 +373,7 @@ export default function RoleList() {
 
                 <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md border border-slate-200 dark:border-slate-700">
                     <DataTable
-                        data={roles}
+                        data={filteredRoles}
                         columns={columns}
                         loading={loading}
                         onEdit={hasPermission("role.update") ? handleEdit : undefined}

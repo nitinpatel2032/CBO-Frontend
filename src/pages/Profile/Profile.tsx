@@ -158,8 +158,8 @@ export default function Profile() {
         });
     };
 
-    const isMobileValid = !userData.mobileNo || /^[6-9]\d{9}$/.test(userData.mobileNo);
-    const isProfileInvalid = !userData.name.trim() || !userData.mobileNo.trim() || !isMobileValid;
+    const isMobileValid = !userData?.mobileNo || /^[6-9]\d{9}$/.test(userData.mobileNo);
+    const isProfileInvalid = !userData?.name?.trim() || !userData?.mobileNo?.trim() || !isMobileValid;
 
     const isNewPasswordValid = Boolean(passwords.newPassword) && passwords.newPassword.length >= 6;
     const isPasswordMatch = passwords.newPassword === passwords.confirmPassword;

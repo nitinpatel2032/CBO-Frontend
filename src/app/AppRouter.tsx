@@ -38,8 +38,10 @@ const PageLoader = () => (
 );
 
 const AppRouter = () => {
+  const getToken = () => Cookies.get(STORAGE_KEYS.TOKEN) || Cookies.get("CBO-Token") || Cookies.get("token");
+
   const PublicRoute = ({ children }: { children: React.ReactNode }) => {
-    return Cookies.get(STORAGE_KEYS.TOKEN) ? (
+    return getToken() ? (
       <Navigate to={APP_ROUTES.DASHBOARD} replace />
     ) : (
       <>{children}</>
@@ -50,11 +52,11 @@ const AppRouter = () => {
   const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     const [checkingAuth, setCheckingAuth] = useState(true);
     const [isAuthenticated, setIsAuthenticated] = useState<boolean>(
-      !!Cookies.get(STORAGE_KEYS.TOKEN)
+      !!getToken()
     );
 
     useEffect(() => {
-      const token = Cookies.get(STORAGE_KEYS.TOKEN);
+      const token = getToken();
       if (token) {
         setIsAuthenticated(true);
         setCheckingAuth(false);
@@ -70,22 +72,22 @@ const AppRouter = () => {
         )
         .then((res) => {
           if (res.data && res.data.token) {
-            Cookies.set(STORAGE_KEYS.TOKEN, res.data.token, { expires: 7 });
+            Cookies.set(STORAGE_KEYS.TOKEN, res.data.token, { expires: 30 });
             if (res.data.userId)
-              Cookies.set(STORAGE_KEYS.USER_ID, res.data.userId, { expires: 7 });
+              Cookies.set(STORAGE_KEYS.USER_ID, res.data.userId, { expires: 30 });
             if (res.data.role)
-              Cookies.set(STORAGE_KEYS.ROLE, res.data.role, { expires: 7 });
+              Cookies.set(STORAGE_KEYS.ROLE, res.data.role, { expires: 30 });
             if (res.data.permissions)
               Cookies.set(
                 STORAGE_KEYS.PERMISSIONS,
                 JSON.stringify(res.data.permissions),
-                { expires: 7 }
+                { expires: 30 }
               );
             if (res.data.assignedWarehouse)
               Cookies.set(
                 STORAGE_KEYS.ASSIGNED_WAREHOUSE,
                 JSON.stringify(res.data.assignedWarehouse),
-                { expires: 7 }
+                { expires: 30 }
               );
             setIsAuthenticated(true);
           } else {

@@ -36,7 +36,7 @@ const clearAuthAndRedirect = () => {
 
 axiosInstance.interceptors.request.use(
   (config) => {
-    const token = Cookies.get(STORAGE_KEYS.TOKEN);
+    const token = Cookies.get(STORAGE_KEYS.TOKEN) || Cookies.get("CBO-Token") || Cookies.get("token");
     if (token && config.headers) {
       config.headers["Authorization"] = `Bearer ${token}`;
     }
@@ -49,10 +49,16 @@ axiosInstance.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+    const isAuthEndpoint = originalRequest?.url?.includes("/login") ||
+                           originalRequest?.url?.includes("/register") ||
+                           originalRequest?.url?.includes("/refresh-token");
 
     const isTokenExpired =
       error.response?.status === 401 &&
-      error.response?.data?.tokenExpired === true;
+      !isAuthEndpoint &&
+      (error.response?.data?.tokenExpired === true ||
+       error.response?.data?.message === "Access token has expired." ||
+       String(error.response?.data?.message).toLowerCase().includes("expired"));
 
     if (!isTokenExpired || originalRequest._retry) {
       return Promise.reject(error);
@@ -81,17 +87,17 @@ axiosInstance.interceptors.response.use(
       );
 
       const newAccessToken: string = data.token;
-      Cookies.set(STORAGE_KEYS.TOKEN, newAccessToken, { expires: 7 });
+      Cookies.set(STORAGE_KEYS.TOKEN, newAccessToken, { expires: 30 });
 
-      if (data.userId) Cookies.set(STORAGE_KEYS.USER_ID, data.userId, { expires: 7 });
-      if (data.role) Cookies.set(STORAGE_KEYS.ROLE, data.role, { expires: 7 });
+      if (data.userId) Cookies.set(STORAGE_KEYS.USER_ID, data.userId, { expires: 30 });
+      if (data.role) Cookies.set(STORAGE_KEYS.ROLE, data.role, { expires: 30 });
       if (data.permissions)
-        Cookies.set(STORAGE_KEYS.PERMISSIONS, JSON.stringify(data.permissions), { expires: 7 });
+        Cookies.set(STORAGE_KEYS.PERMISSIONS, JSON.stringify(data.permissions), { expires: 30 });
       if (data.assignedWarehouse)
         Cookies.set(
           STORAGE_KEYS.ASSIGNED_WAREHOUSE,
           JSON.stringify(data.assignedWarehouse),
-          { expires: 7 }
+          { expires: 30 }
         );
 
       processQueue(null, newAccessToken);

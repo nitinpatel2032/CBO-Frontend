@@ -13,6 +13,7 @@ import axiosInstance from "@/utils/axiosInstance";
 import Cookies from "js-cookie";
 import moment from "moment";
 import SearchableSelect, { SearchableSelectOption } from "../../components/common/SearchableSelect";
+import TableFilterBar from "../../components/common/TableFilterBar";
 
 interface LedgerEntry {
     _id: string;
@@ -28,19 +29,23 @@ interface LedgerEntry {
 interface PartyInfo {
     _id: string;
     name: string;
-    partyType: string;
+    partyType: "Customer" | "Supplier";
     gstin?: string;
     phone?: string;
     address?: string;
 }
 
 export default function LedgerDetail() {
-    const { id } = useParams();
+    const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const [entries, setEntries] = useState<LedgerEntry[]>([]);
     const [party, setParty] = useState<PartyInfo | null>(null);
     const [loading, setLoading] = useState(false);
     const [showForm, setShowForm] = useState(false);
+
+    // Search & Filter States
+    const [searchTerm, setSearchTerm] = useState("");
+    const [typeFilter, setTypeFilter] = useState("all");
 
     const [formData, setFormData] = useState({
         date: moment().format("YYYY-MM-DD"),
@@ -267,25 +272,49 @@ export default function LedgerDetail() {
     const totalDebit = safeEntries.reduce((sum, e) => sum + (e.debit || 0), 0);
     const totalCredit = safeEntries.reduce((sum, e) => sum + (e.credit || 0), 0);
 
+    // Search and Filter Logic
+    const filteredEntries = safeEntries.filter((entry) => {
+        const query = searchTerm.toLowerCase().trim();
+        const matchesSearch =
+            !query ||
+            entry.referenceNo?.toLowerCase().includes(query) ||
+            entry.transactionType?.toLowerCase().includes(query) ||
+            entry.note?.toLowerCase().includes(query) ||
+            entry.date?.includes(query);
+
+        const matchesType =
+            typeFilter === "all" || entry.transactionType.toUpperCase() === typeFilter.toUpperCase();
+
+        return matchesSearch && matchesType;
+    });
+
+    const isAmountValid = formData?.amount !== "" && !isNaN(Number(formData?.amount)) && Number(formData?.amount) > 0;
+    const isFormInvalid = !formData?.date || !formData?.transactionType || !formData?.referenceNo?.trim() || !isAmountValid;
+
     return (
         <>
             <PageMeta title="Ledger Details | CBO - MANMED" description="View Party Ledger History" />
 
-            <div className="space-y-6">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
+            <div className="space-y-3">
+                {/* Header Row */}
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white dark:bg-slate-800 px-4 py-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xs">
+                    <div className="flex items-center gap-2.5">
                         <button 
                             onClick={() => navigate("/ledger")}
-                            className="p-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition-all"
+                            className="p-1.5 bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition-all cursor-pointer"
+                            title="Back to Ledgers"
                         >
-                            <FaArrowLeft size={16} />
+                            <FaArrowLeft size={13} />
                         </button>
                         <div>
-                            <h1 className="text-xl font-semibold text-slate-800 dark:text-slate-200">
+                            <h1 className="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                                 {party?.name || "Loading..."}
+                                <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-cyan-300 border border-blue-200/70 dark:border-blue-800/40">
+                                    {party?.partyType}
+                                </span>
                             </h1>
-                            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                                {party?.partyType} • {party?.gstin || "No GSTIN"}
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                GSTIN: {party?.gstin || "No GSTIN"}
                             </p>
                         </div>
                     </div>
@@ -294,65 +323,86 @@ export default function LedgerDetail() {
                         icon={<FaPlus />}
                         onClick={() => setShowForm(true)}
                     >
-                        Add Payment/Receipt
+                        Add Entry
                     </Button>
                 </div>
 
-                {/* Summary Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="bg-white dark:bg-slate-800 p-5 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Current Balance</p>
-                                <h3 className={`text-2xl font-bold mt-1 ${
-                                    currentBalance === 0 
-                                    ? "text-green-600" 
-                                    : currentBalance > 0 
-                                        ? (party?.partyType === "Customer" ? "text-red-600" : "text-yellow-600")
-                                        : (party?.partyType === "Supplier" ? "text-red-600" : "text-yellow-600")
-                                }`}>
-                                    ₹{Math.abs(currentBalance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                    <span className="text-sm ml-1">{currentBalance >= 0 ? "Dr" : "Cr"}</span>
-                                </h3>
-                            </div>
-                            <div className="p-3 bg-blue-50 dark:bg-blue-900/20 text-blue-600 rounded-lg">
-                                <FaMoneyBillWave size={24} />
-                            </div>
+                {/* Compact Summary Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div className="bg-white dark:bg-slate-800 px-4 py-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xs flex items-center justify-between">
+                        <div>
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Current Balance</p>
+                            <h3 className={`text-lg font-bold mt-0.5 ${
+                                currentBalance === 0 
+                                ? "text-emerald-600 dark:text-emerald-400" 
+                                : currentBalance > 0 
+                                    ? (party?.partyType === "Customer" ? "text-rose-600 dark:text-rose-400" : "text-amber-600 dark:text-amber-400")
+                                    : (party?.partyType === "Supplier" ? "text-rose-600 dark:text-rose-400" : "text-amber-600 dark:text-amber-400")
+                            }`}>
+                                ₹{Math.abs(currentBalance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                <span className="text-xs ml-1 font-semibold">{currentBalance >= 0 ? "Dr" : "Cr"}</span>
+                            </h3>
+                        </div>
+                        <div className="p-2 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-cyan-400 rounded-lg">
+                            <FaMoneyBillWave size={16} />
                         </div>
                     </div>
 
-                    <div className="bg-white dark:bg-slate-800 p-5 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Debits (Sales/Pmts)</p>
-                                <h3 className="text-2xl font-bold mt-1 text-slate-800 dark:text-slate-200">
-                                    ₹{totalDebit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                </h3>
-                            </div>
-                            <div className="p-3 bg-green-50 dark:bg-green-900/20 text-green-600 rounded-lg">
-                                <FaFileInvoice size={24} />
-                            </div>
+                    <div className="bg-white dark:bg-slate-800 px-4 py-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xs flex items-center justify-between">
+                        <div>
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Debits</p>
+                            <h3 className="text-lg font-bold mt-0.5 text-slate-800 dark:text-slate-100">
+                                ₹{totalDebit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                            </h3>
+                        </div>
+                        <div className="p-2 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-lg">
+                            <FaFileInvoice size={16} />
                         </div>
                     </div>
 
-                    <div className="bg-white dark:bg-slate-800 p-5 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Credits (Purch/Rects)</p>
-                                <h3 className="text-2xl font-bold mt-1 text-slate-800 dark:text-slate-200">
-                                    ₹{totalCredit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                </h3>
-                            </div>
-                            <div className="p-3 bg-purple-50 dark:bg-purple-900/20 text-purple-600 rounded-lg">
-                                <FaMoneyBillWave size={24} />
-                            </div>
+                    <div className="bg-white dark:bg-slate-800 px-4 py-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xs flex items-center justify-between">
+                        <div>
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Credits</p>
+                            <h3 className="text-lg font-bold mt-0.5 text-slate-800 dark:text-slate-100">
+                                ₹{totalCredit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                            </h3>
+                        </div>
+                        <div className="p-2 bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-lg">
+                            <FaMoneyBillWave size={16} />
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md border border-slate-200 dark:border-slate-700 overflow-hidden">
+                {/* Search & Filter Bar */}
+                <TableFilterBar
+                    searchValue={searchTerm}
+                    onSearchChange={setSearchTerm}
+                    searchPlaceholder="Search reference number, note, date..."
+                    filteredCount={filteredEntries.length}
+                    totalCount={safeEntries.length}
+                    itemName="Entries"
+                    filters={[
+                        {
+                            id: "transactionType",
+                            value: typeFilter,
+                            onChange: setTypeFilter,
+                            options: [
+                                { label: "All Types", value: "all" },
+                                { label: "Sale", value: "SALE" },
+                                { label: "Purchase", value: "PURCHASE" },
+                                { label: "Payment", value: "PAYMENT" },
+                                { label: "Receipt", value: "RECEIPT" },
+                                { label: "Opening", value: "OPENING" },
+                                { label: "Journal", value: "JOURNAL" }
+                            ]
+                        }
+                    ]}
+                />
+
+                {/* Table */}
+                <div className="bg-white dark:bg-slate-800 rounded-xl shadow-2xs border border-slate-200/80 dark:border-slate-700/80 overflow-hidden">
                     <DataTable
-                        data={safeEntries}
+                        data={filteredEntries}
                         columns={columns}
                         loading={loading}
                         onEdit={handleEdit}
@@ -361,13 +411,14 @@ export default function LedgerDetail() {
                     />
                 </div>
 
+                {/* Collapsible Form */}
                 <CollapsibleForm
                     isOpen={showForm}
                     onClose={handleCloseForm}
                     title={isEditMode ? "Edit Ledger Entry" : "Add Ledger Entry"}
                 >
-                    <form onSubmit={handleSubmit} className="space-y-4">
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <form onSubmit={handleSubmit} className="space-y-3">
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                             <FormField
                                 label="Date"
                                 name="date"
@@ -377,13 +428,13 @@ export default function LedgerDetail() {
                                 required
                             />
                             <div>
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                    Transaction Type <span className="text-red-500">*</span>
+                                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                                    Transaction Type <span className="text-rose-500">*</span>
                                 </label>
                                 <select
                                     value={formData.transactionType}
                                     onChange={(e) => setFormData(prev => ({ ...prev, transactionType: e.target.value }))}
-                                    className="w-full px-3 py-1.5 text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    className="w-full px-3 py-2 text-xs border border-slate-300 dark:border-slate-700/80 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                     required
                                 >
                                     <option value="RECEIPT">Receipt (Money Received)</option>
@@ -392,8 +443,8 @@ export default function LedgerDetail() {
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                    Reference No. <span className="text-red-500">*</span>
+                                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                                    Reference No. <span className="text-rose-500">*</span>
                                 </label>
                                 <SearchableSelect
                                     placeholder={fetchingInvoices ? "Fetching..." : "Select Invoice"}
@@ -414,7 +465,7 @@ export default function LedgerDetail() {
                                 {isManual && (
                                     <input
                                         type="text"
-                                        className="mt-2 w-full px-3 py-1.5 text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                        className="mt-2 w-full px-3 py-1.5 text-xs border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                         placeholder="Enter Manual Reference No."
                                         value={formData.referenceNo}
                                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData(prev => ({ ...prev, referenceNo: e.target.value }))}
@@ -440,21 +491,21 @@ export default function LedgerDetail() {
                             value={formData.note}
                             onChange={(e) => setFormData(prev => ({ ...prev, note: e.target.value }))}
                             placeholder="Add internal remarks"
-                            rows={3}
+                            rows={2}
                         />
 
-                        <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-700 mt-6">
+                        <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-700 mt-3">
                             <button
                                 type="button"
                                 onClick={handleCloseForm}
-                                className="px-4 py-2 text-sm font-medium bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 rounded-md hover:bg-slate-50 transition-colors"
+                                className="px-4 py-1.5 text-xs font-medium bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 rounded-lg hover:bg-slate-50 transition-colors"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={isFormInvalid}
-                                className={`px-4 py-2 text-sm font-medium rounded-md shadow-md transition-all ${
+                                className={`px-4 py-1.5 text-xs font-semibold rounded-lg shadow-2xs transition-all ${
                                     isFormInvalid
                                         ? "bg-slate-300 dark:bg-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed opacity-60"
                                         : "bg-blue-600 text-white hover:bg-blue-700"
