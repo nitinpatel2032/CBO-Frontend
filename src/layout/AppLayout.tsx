@@ -4,6 +4,8 @@ import AppHeader from "./AppHeader";
 import Backdrop from "./Backdrop";
 import AppSidebar from "./AppSidebar";
 import useServerEvents from "../hooks/useServerEvents";
+import ChatbotWidget from "../components/Chatbot/ChatbotWidget";
+import PWAInstallBanner from "../components/common/PWAInstallBanner";
 
 const LayoutContent: React.FC = () => {
   const { isExpanded, isMobileOpen } = useSidebar();
@@ -18,14 +20,21 @@ const LayoutContent: React.FC = () => {
         <Backdrop />
       </div>
       <div
-        className={`flex-1 transition-all duration-300 ease-in-out ${isExpanded ? "lg:ml-[260px]" : "lg:ml-[68px]"
-          } ${isMobileOpen ? "ml-0" : ""}`}
+        className={`flex-1 min-w-0 transition-all duration-300 ease-in-out ${
+          isExpanded ? "lg:ml-[260px]" : "lg:ml-[68px]"
+        } ${isMobileOpen ? "ml-0" : ""}`}
       >
         <AppHeader />
-        <main className="w-full max-w-[1600px] mx-auto px-3 py-3 sm:px-5 sm:py-4 lg:px-6 bg-white dark:bg-slate-900 transition-all">
+        <main className="w-full min-w-0 max-w-[1600px] mx-auto px-3 py-3 sm:px-5 sm:py-4 lg:px-6 bg-white dark:bg-slate-900 transition-all pb-24 sm:pb-8">
           <Outlet />
         </main>
       </div>
+
+      {/* Global AI Enterprise Search Assistant */}
+      <ChatbotWidget />
+
+      {/* PWA Offline Indicator & Dynamic Install Prompt */}
+      <PWAInstallBanner />
     </div>
   );
 };

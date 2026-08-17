@@ -13,7 +13,6 @@ import { BACKEND_URL } from "@/utils/baseUrl";
 import { usePermission } from "../../context/PermissionContext";
 import { useToastContext } from "../../context/ToastContext/ToastContext";
 import Button from "@/components/common/Button";
-import Badge from "@/components/common/Badge";
 import TableFilterBar from "@/components/common/TableFilterBar";
 
 interface Role {
@@ -33,7 +32,6 @@ export default function RoleList() {
 
     // Search and Filter States
     const [searchTerm, setSearchTerm] = useState("");
-    const [systemFilter, setSystemFilter] = useState("all");
 
     // Form State
     const [showForm, setShowForm] = useState(false);
@@ -66,12 +64,10 @@ export default function RoleList() {
         "VIEWER": 10
     };
 
-    //    //
     // Fetch Data
     const fetchData = async () => {
         setLoading(true);
         try {
-
             const [rolesRes, permsRes] = await Promise.all([
                 axiosInstance.get(`${BACKEND_URL}/roles`),
                 axiosInstance.get(`${BACKEND_URL}/roles/permissions`)
@@ -105,7 +101,6 @@ export default function RoleList() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
-
             if (editingId) {
                 await axiosInstance.put(`${BACKEND_URL}/roles/${editingId}`, formData);
                 notifySuccess("Role updated successfully");
@@ -163,8 +158,6 @@ export default function RoleList() {
         });
     };
 
-
-
     const handleCloseForm = () => {
         setShowForm(false);
         setEditingId(null);
@@ -172,40 +165,38 @@ export default function RoleList() {
     };
 
     const columns = [
-        { key: "name", header: "Role Name", className: "font-bold" },
-        { key: "description", header: "Description" },
+        {
+            key: "name",
+            header: "Role Name",
+            className: "font-bold text-slate-900 dark:text-white w-1/4 min-w-[160px]"
+        },
+        {
+            key: "description",
+            header: "Description",
+            className: "text-slate-600 dark:text-slate-300 w-1/2 min-w-[240px]"
+        },
         {
             key: "permissions",
             header: "Permissions Count",
-            render: (r: Role) => <span>{r.permissions.length} actions</span>
-        },
-        {
-            key: "isSystem",
-            header: "System",
+            className: "w-1/4 min-w-[160px]",
             render: (r: Role) => (
-                <Badge variant={r.isSystem ? "amber" as any : "green"} dot>
-                    {r.isSystem ? "System" : "Custom"}
-                </Badge>
+                <span className="px-2.5 py-1 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-semibold text-xs inline-flex items-center gap-1.5">
+                    🛡️ {r.permissions.length} actions allowed
+                </span>
             )
         }
     ];
 
     const isFormInvalid = !formData?.name?.trim() || (formData?.permissions || []).length === 0;
 
-    // Search and Filter Logic
+    // Search Logic
     const filteredRoles = roles.filter(role => {
         const query = searchTerm.toLowerCase().trim();
-        const matchesSearch =
+        return (
             !query ||
             role.name.toLowerCase().includes(query) ||
-            role.description?.toLowerCase().includes(query);
-
-        const matchesSystem =
-            systemFilter === "all" ||
-            (systemFilter === "system" && role.isSystem) ||
-            (systemFilter === "custom" && !role.isSystem);
-
-        return matchesSearch && matchesSystem;
+            role.description?.toLowerCase().includes(query)
+        );
     });
 
     return (
@@ -213,7 +204,7 @@ export default function RoleList() {
             <PageMeta title="Roles & Permissions | CBO - MANMED" description="Manage Roles and Permissions" />
             <PageBreadcrumb
                 pageTitle="Roles & Permissions"
-                subTitle="Define user access control, feature permissions, and system roles"
+                subTitle="Define user access control and feature permissions"
                 rightAction={
                     hasPermission("role.create") && (
                         <Button
@@ -228,7 +219,7 @@ export default function RoleList() {
             />
 
             <div className="space-y-3.5">
-                {/* Search and Filters Bar */}
+                {/* Search Bar */}
                 <TableFilterBar
                     searchValue={searchTerm}
                     onSearchChange={setSearchTerm}
@@ -236,18 +227,6 @@ export default function RoleList() {
                     filteredCount={filteredRoles.length}
                     totalCount={roles.length}
                     itemName="Roles"
-                    filters={[
-                        {
-                            id: "system",
-                            value: systemFilter,
-                            onChange: setSystemFilter,
-                            options: [
-                                { label: "All Roles", value: "all" },
-                                { label: "System Roles", value: "system" },
-                                { label: "Custom Roles", value: "custom" }
-                            ]
-                        }
-                    ]}
                 />
 
                 <CollapsibleForm
@@ -275,78 +254,78 @@ export default function RoleList() {
                             />
                         </div>
 
-                            <div className="border rounded-md overflow-hidden">
-                                <table className="w-full text-sm text-left">
-                                    <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                                        <tr>
-                                            <th className="px-4 py-3">Module</th>
-                                            <th className="px-4 py-3 text-center">Read</th>
-                                            <th className="px-4 py-3 text-center">Create</th>
-                                            <th className="px-4 py-3 text-center">Update</th>
-                                            <th className="px-4 py-3 text-center">Delete</th>
-                                            <th className="px-4 py-3 text-center">All</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-                                        {(() => {
-                                            // Group permissions by resource
-                                            const groups: Record<string, Record<string, string>> = {};
-                                            allPermissions.forEach(perm => {
-                                                const [resource, action] = perm.split(".");
-                                                if (!groups[resource]) groups[resource] = {};
-                                                groups[resource][action] = perm;
-                                            });
+                        <div className="border rounded-md overflow-hidden">
+                            <table className="w-full text-sm text-left">
+                                <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                    <tr>
+                                        <th className="px-4 py-3">Module</th>
+                                        <th className="px-4 py-3 text-center">Read</th>
+                                        <th className="px-4 py-3 text-center">Create</th>
+                                        <th className="px-4 py-3 text-center">Update</th>
+                                        <th className="px-4 py-3 text-center">Delete</th>
+                                        <th className="px-4 py-3 text-center">All</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                                    {(() => {
+                                        // Group permissions by resource
+                                        const groups: Record<string, Record<string, string>> = {};
+                                        allPermissions.forEach(perm => {
+                                            const [resource, action] = perm.split(".");
+                                            if (!groups[resource]) groups[resource] = {};
+                                            groups[resource][action] = perm;
+                                        });
 
-                                            return Object.entries(groups).map(([resource, actions]) => {
-                                                const rowPerms = Object.values(actions);
-                                                const isRowSelected = rowPerms.every(p => formData.permissions.includes(p));
+                                        return Object.entries(groups).map(([resource, actions]) => {
+                                            const rowPerms = Object.values(actions);
+                                            const isRowSelected = rowPerms.every(p => formData.permissions.includes(p));
 
-                                                const toggleRow = () => {
-                                                    setFormData(prev => {
-                                                        const newPerms = new Set(prev.permissions);
-                                                        if (isRowSelected) {
-                                                            rowPerms.forEach(p => newPerms.delete(p));
-                                                        } else {
-                                                            rowPerms.forEach(p => newPerms.add(p));
-                                                        }
-                                                        return { ...prev, permissions: Array.from(newPerms) };
-                                                    });
-                                                };
+                                            const toggleRow = () => {
+                                                setFormData(prev => {
+                                                    const newPerms = new Set(prev.permissions);
+                                                    if (isRowSelected) {
+                                                        rowPerms.forEach(p => newPerms.delete(p));
+                                                    } else {
+                                                        rowPerms.forEach(p => newPerms.add(p));
+                                                    }
+                                                    return { ...prev, permissions: Array.from(newPerms) };
+                                                });
+                                            };
 
-                                                return (
-                                                    <tr key={resource} className="bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700">
-                                                        <td className="px-4 py-3 font-medium text-gray-900 dark:text-white capitalize">
-                                                            {resource}
+                                            return (
+                                                <tr key={resource} className="bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700">
+                                                    <td className="px-4 py-3 font-medium text-gray-900 dark:text-white capitalize">
+                                                        {resource}
+                                                    </td>
+                                                    {["read", "create", "update", "delete"].map(actionType => (
+                                                        <td key={actionType} className="px-4 py-3 text-center">
+                                                            {actions[actionType] ? (
+                                                                <input
+                                                                    type="checkbox"
+                                                                    checked={formData.permissions.includes(actions[actionType])}
+                                                                    onChange={() => togglePermission(actions[actionType])}
+                                                                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                                                />
+                                                            ) : (
+                                                                <span className="text-gray-300">-</span>
+                                                            )}
                                                         </td>
-                                                        {["read", "create", "update", "delete"].map(actionType => (
-                                                            <td key={actionType} className="px-4 py-3 text-center">
-                                                                {actions[actionType] ? (
-                                                                    <input
-                                                                        type="checkbox"
-                                                                        checked={formData.permissions.includes(actions[actionType])}
-                                                                        onChange={() => togglePermission(actions[actionType])}
-                                                                        className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                                                                    />
-                                                                ) : (
-                                                                    <span className="text-gray-300">-</span>
-                                                                )}
-                                                            </td>
-                                                        ))}
-                                                        <td className="px-4 py-3 text-center">
-                                                            <input
-                                                                type="checkbox"
-                                                                checked={isRowSelected}
-                                                                onChange={toggleRow}
-                                                                className="w-4 h-4 text-purple-600 bg-gray-100 border-gray-300 rounded focus:ring-purple-500 dark:focus:ring-purple-600 focus:ring-2"
-                                                            />
-                                                        </td>
-                                                    </tr>
-                                                );
-                                            });
-                                        })()}
-                                    </tbody>
-                                </table>
-                            </div>
+                                                    ))}
+                                                    <td className="px-4 py-3 text-center">
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={isRowSelected}
+                                                            onChange={toggleRow}
+                                                            className="w-4 h-4 text-purple-600 bg-gray-100 border-gray-300 rounded focus:ring-purple-500 dark:focus:ring-purple-600 focus:ring-2"
+                                                        />
+                                                    </td>
+                                                </tr>
+                                            );
+                                        });
+                                    })()}
+                                </tbody>
+                            </table>
+                        </div>
 
                         <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-700 mt-4">
                             <button
@@ -359,11 +338,10 @@ export default function RoleList() {
                             <button
                                 type="submit"
                                 disabled={isFormInvalid}
-                                className={`px-4 py-1.5 text-sm font-medium rounded-md shadow-sm transition-all ${
-                                    isFormInvalid
+                                className={`px-4 py-1.5 text-sm font-medium rounded-md shadow-sm transition-all ${isFormInvalid
                                         ? "bg-slate-300 dark:bg-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed opacity-60"
                                         : "bg-blue-600 text-white hover:bg-blue-700 hover:shadow"
-                                }`}
+                                    }`}
                             >
                                 Save Role
                             </button>
@@ -371,15 +349,14 @@ export default function RoleList() {
                     </form>
                 </CollapsibleForm>
 
-                <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md border border-slate-200 dark:border-slate-700">
-                    <DataTable
-                        data={filteredRoles}
-                        columns={columns}
-                        loading={loading}
-                        onEdit={hasPermission("role.update") ? handleEdit : undefined}
-                        onDelete={hasPermission("role.delete") ? handleDelete : undefined}
-                    />
-                </div>
+                <DataTable
+                    data={filteredRoles}
+                    columns={columns}
+                    loading={loading}
+                    onEdit={hasPermission("role.update") ? handleEdit : undefined}
+                    onDelete={hasPermission("role.delete") ? handleDelete : undefined}
+                    minWidth="w-full min-w-[650px]"
+                />
             </div>
 
             <ConfirmModal

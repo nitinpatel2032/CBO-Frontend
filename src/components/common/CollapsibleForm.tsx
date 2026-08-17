@@ -21,9 +21,9 @@ export default function CollapsibleForm({
     if (!isOpen) return null;
 
     return (
-        <div className="bg-white dark:bg-slate-800/95 rounded-xl shadow-2xs border border-slate-200/90 dark:border-slate-700/80 mb-6 overflow-hidden transition-all duration-200">
+        <div className={`bg-white dark:bg-slate-800/95 rounded-xl shadow-2xs border border-slate-200/90 dark:border-slate-700/80 mb-6 transition-all duration-200 ${isCollapsed ? "overflow-hidden" : "overflow-visible"}`}>
             {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 bg-slate-50/90 dark:bg-slate-800/90 border-b border-slate-200/80 dark:border-slate-700/80">
+            <div className={`flex items-center justify-between px-4 py-3 bg-slate-50/90 dark:bg-slate-800/90 ${!isCollapsed ? "border-b border-slate-200/80 dark:border-slate-700/80 rounded-t-xl" : "rounded-xl"}`}>
                 <div className="flex items-center gap-2.5">
                     <button
                         type="button"
@@ -47,7 +47,7 @@ export default function CollapsibleForm({
 
             {/* Content */}
             {!isCollapsed && (
-                <div className="p-4 bg-white dark:bg-slate-800/95">
+                <div className="p-4 bg-white dark:bg-slate-800/95 rounded-b-xl overflow-visible">
                     {children}
                 </div>
             )}

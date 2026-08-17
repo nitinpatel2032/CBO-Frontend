@@ -15,7 +15,6 @@ import { usePermission } from "../../context/PermissionContext";
 import Cookies from "js-cookie";
 import { invalidateListCache } from "@/utils/sessionCache";
 import Button from "@/components/common/Button";
-import Badge from "@/components/common/Badge";
 
 import TableFilterBar from "../../components/common/TableFilterBar";
 
@@ -235,28 +234,53 @@ export default function CustomerList() {
     };
 
     const columns = [
-        { key: "name", header: "Name", className: "font-medium text-slate-900 dark:text-white" },
+        {
+            key: "name",
+            header: "Name",
+            render: (c: Customer) => (
+                <span title={c.name} className="font-semibold text-slate-900 dark:text-white cursor-help">
+                    {c.name && c.name.length > 25 ? `${c.name.slice(0, 25)}...` : (c.name || "-")}
+                </span>
+            )
+        },
         {
             key: "contactPersons",
-            header: "Contact",
-            render: (c: Customer) => c.contactPersons?.[0]?.name || "-"
+            header: "Contact Person",
+            render: (c: Customer) => {
+                const contactName = c.contactPersons?.[0]?.name || "-";
+                return (
+                    <div>
+                        <span title={contactName} className="font-medium block cursor-help">
+                            {contactName.length > 25 ? `${contactName.slice(0, 25)}...` : contactName}
+                        </span>
+                        {c.contactPersons?.[0]?.phone && (
+                            <span className="text-[11px] text-slate-400 font-mono">📞 {c.contactPersons[0].phone}</span>
+                        )}
+                    </div>
+                );
+            }
         },
-        { key: "address", header: "Address" },
-
+        {
+            key: "address",
+            header: "Address",
+            render: (c: Customer) => (
+                <span title={c.address} className="text-slate-700 dark:text-slate-300 cursor-help">
+                    {c.address && c.address.length > 25 ? `${c.address.slice(0, 25)}...` : (c.address || "-")}
+                </span>
+            )
+        },
         ...(currentUserRole === "SUPER_ADMIN" ? [{
             key: "warehouse",
             header: "Warehouse",
-            render: (c: Customer) => typeof c.warehouseId === 'object' ? c.warehouseId?.name : "-"
-        }] : []),
-        {
-            key: "isActive",
-            header: "Status",
-            render: (c: Customer) => (
-                <Badge variant={c.isActive ? "green" : "red"} dot>
-                    {c.isActive ? "Active" : "Inactive"}
-                </Badge>
-            )
-        }
+            render: (c: Customer) => {
+                const whName = typeof c.warehouseId === 'object' ? c.warehouseId?.name : "-";
+                return (
+                    <span title={whName} className={whName && whName.length > 25 ? "cursor-help" : ""}>
+                        {whName && whName.length > 25 ? `${whName.slice(0, 25)}...` : whName}
+                    </span>
+                );
+            }
+        }] : [])
     ];
 
     const isGstinValid = !formData?.gstin || /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(formData.gstin);
@@ -576,16 +600,14 @@ export default function CustomerList() {
                 </CollapsibleForm>
 
                 {/* Data Table */}
-                <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md border border-slate-200 dark:border-slate-700">
-                    <DataTable
-                        data={filteredCustomers}
-                        columns={columns}
-                        loading={loading}
-                        onEdit={hasPermission("customer.update") ? handleEdit : undefined}
-                        onDelete={hasPermission("customer.delete") ? handleDelete : undefined}
-                        onToggleStatus={hasPermission("customer.update") ? handleToggleStatus : undefined}
-                    />
-                </div>
+                <DataTable
+                    data={filteredCustomers}
+                    columns={columns}
+                    loading={loading}
+                    onEdit={hasPermission("customer.update") ? handleEdit : undefined}
+                    onDelete={hasPermission("customer.delete") ? handleDelete : undefined}
+                    onToggleStatus={hasPermission("customer.update") ? handleToggleStatus : undefined}
+                />
             </div>
 
             {/* Confirm Modal */}

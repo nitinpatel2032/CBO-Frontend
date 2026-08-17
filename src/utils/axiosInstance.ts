@@ -40,6 +40,15 @@ axiosInstance.interceptors.request.use(
     if (token && config.headers) {
       config.headers["Authorization"] = `Bearer ${token}`;
     }
+    const storedWh = Cookies.get(STORAGE_KEYS.ASSIGNED_WAREHOUSE);
+    if (storedWh && config.headers) {
+      try {
+        const parsed = JSON.parse(storedWh);
+        if (parsed._id) {
+          config.headers["x-warehouse-id"] = parsed._id;
+        }
+      } catch {}
+    }
     return config;
   },
   (error) => Promise.reject(error)

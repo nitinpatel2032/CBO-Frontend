@@ -12,8 +12,14 @@ import SellMedicineData from "../../../components/SellInvoiceComp/SellMedicineDa
 import { BACKEND_URL } from "../../../helper/BaseUrl";
 import axiosInstance from '../../../helper/axiosInstance';
 
-/* ---------- Storage ---------- */
+/* ---------- Storage & Cookies ---------- */
+import Cookies from "js-cookie";
+import { STORAGE_KEYS } from "@/constants";
 import { setCachedWarehouse, invalidateListCache } from "../../../helper/sessionCache";
+
+/* ---------- Icons ---------- */
+import { FaMicrophone, FaMicrophoneSlash, FaRobot, FaTimes } from "react-icons/fa";
+import { HiSparkles } from "react-icons/hi2";
 
 /* ---------- Alert ---------- */
 import Swal from "sweetalert2";
@@ -124,14 +130,11 @@ const SellInvoice = () => {
   }>(null);
   const medicineRef = useRef<{ validate: () => boolean }>(null);
 
-  /* ---------- States ---------- */
-  const [payload, setPayload] = useState<SellPayload>({
-    sellOrderNumber: "",
-    warehouseId: "",
-    type: "",
-    sellDate: formatDateYYYYMMDD(null),
-    deliveryDate: formatDateYYYYMMDD(null),
-    customerInfo: {
+  /* ---------- Synchronous Draft & Active Warehouse Initializer ---------- */
+  const getInitialState = (): SellPayload => {
+    let draftWh = "";
+    let draftScenario: "A" | "B" | "" = "";
+    let draftCustomer = {
       name: "",
       contactPerson: "",
       email: "",
@@ -139,32 +142,182 @@ const SellInvoice = () => {
       address: "",
       pincode: "",
       gstin: "",
-    },
-    items: [],
-    subtotal: 0,
-    taxRate: 0,
-    taxAmount: 0,
-    discountRate: 0,
-    discountAmount: 0,
-    finalAmount: 0,
-    paidAmount: 0,
-    dueAmount: 0,
-    paymentTerms: "",
-    status: "",
-    scenario: "",
-  });
+    };
+    let draftItems: any[] = [];
+    let draftSubtotal = 0;
+    let draftTax = 0;
+    let draftFinal = 0;
+
+    const savedDraft = sessionStorage.getItem("cbo_draft_invoice");
+    if (savedDraft) {
+      try {
+        const draft = JSON.parse(savedDraft);
+        sessionStorage.removeItem("cbo_draft_invoice");
+        draftScenario = draft.scenario || (draft.customerInfo?.gstin ? "A" : "B");
+        draftCustomer = { ...draftCustomer, ...draft.customerInfo };
+        draftItems = Array.isArray(draft.items) ? draft.items : [];
+        draftSubtotal = draft.subtotal || 0;
+        draftTax = draft.taxAmount || 0;
+        draftFinal = draft.finalAmount || 0;
+        draftWh = draft.warehouseId || draft.customerInfo?.warehouseId || "";
+      } catch (e) {}
+    }
+
+    let activeWh = draftWh;
+    if (!activeWh) {
+      try {
+        const rawWh = Cookies.get("cbo_assignedWarehouse") || Cookies.get(STORAGE_KEYS.ASSIGNED_WAREHOUSE);
+        if (rawWh) activeWh = JSON.parse(rawWh)._id;
+      } catch {}
+    }
+
+    return {
+      sellOrderNumber: "",
+      warehouseId: activeWh,
+      type: "Invoice",
+      sellDate: formatDateYYYYMMDD(null),
+      deliveryDate: formatDateYYYYMMDD(null),
+      customerInfo: draftCustomer,
+      items: draftItems,
+      subtotal: draftSubtotal,
+      taxRate: 0,
+      taxAmount: draftTax,
+      discountRate: 0,
+      discountAmount: 0,
+      finalAmount: draftFinal,
+      paidAmount: 0,
+      dueAmount: 0,
+      paymentTerms: "",
+      status: "completed",
+      scenario: draftScenario,
+    };
+  };
+
+  /* ---------- States ---------- */
+  const [payload, setPayload] = useState<SellPayload>(getInitialState);
   const [loading, setLoading] = useState(false);
   // Start in loading state if in edit mode so the form never renders before data is fetched
   const [fetchingData, setFetchingData] = useState(editMode && !!sellId);
-  // Separate state for initial data to prevent re-render loops
-  const [initialPayload, setInitialPayload] = useState<SellPayload | null>(
-    null,
-  );
+
+  /* ---------- Voice-to-Invoice Copilot States ---------- */
+  const [voiceModalOpen, setVoiceModalOpen] = useState(false);
+  const [voiceInput, setVoiceInput] = useState("");
+  const [voiceLoading, setVoiceLoading] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const recognitionRef = useRef<any>(null);
 
   /* ---------- Clear Product Search Cache on Mount ---------- */
   useEffect(() => {
     invalidateListCache("products_search");
   }, []);
+
+  /* ---------- Setup Web Speech Recognition for In-Page Voice Copilot ---------- */
+  useEffect(() => {
+    const SpeechRecognition =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = "en-IN";
+
+      recognition.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        setVoiceInput(transcript);
+        handleVoiceSubmit(transcript);
+        setIsListening(false);
+      };
+
+      recognition.onerror = () => setIsListening(false);
+      recognition.onend = () => setIsListening(false);
+
+      recognitionRef.current = recognition;
+    }
+  }, []);
+
+  const toggleVoiceRecording = () => {
+    if (!recognitionRef.current) {
+      Swal.fire({
+        text: "Voice recognition is not supported in this browser. Please use Chrome/Edge.",
+        icon: "warning",
+      });
+      return;
+    }
+    if (isListening) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+    } else {
+      try {
+        recognitionRef.current.start();
+        setIsListening(true);
+      } catch (e) {
+        setIsListening(false);
+      }
+    }
+  };
+
+  const handleVoiceSubmit = async (queryText?: string) => {
+    const query = (queryText || voiceInput).trim();
+    if (!query || voiceLoading) return;
+
+    setVoiceLoading(true);
+    try {
+      const res = await axiosInstance.post("/assistant/chat", {
+        query: query.startsWith("bill") || query.startsWith("create sale") ? query : `Bill ${query}`,
+      });
+
+      const draftCard = (res.data?.cards || []).find((c: any) => c.type === "draft_invoice");
+      if (draftCard?.data) {
+        const draft = draftCard.data;
+        let activeWh = "";
+        try {
+          const rawWh = Cookies.get("cbo_assignedWarehouse") || Cookies.get(STORAGE_KEYS.ASSIGNED_WAREHOUSE);
+          if (rawWh) activeWh = JSON.parse(rawWh)._id;
+        } catch {}
+
+        const draftScenario = draft.scenario || (draft.customerInfo?.gstin ? "A" : "B");
+        const draftWhId = draft.warehouseId || draft.customerInfo?.warehouseId || activeWh;
+
+        setPayload((prev) => ({
+          ...prev,
+          scenario: draftScenario,
+          warehouseId: draftWhId || prev.warehouseId,
+          customerInfo: {
+            ...prev.customerInfo,
+            ...draft.customerInfo,
+          },
+          items: Array.isArray(draft.items) ? draft.items : prev.items,
+          subtotal: draft.subtotal || prev.subtotal,
+          taxAmount: draft.taxAmount || prev.taxAmount,
+          finalAmount: draft.finalAmount || prev.finalAmount,
+        }));
+
+        setVoiceModalOpen(false);
+        setVoiceInput("");
+
+        Swal.fire({
+          title: "Voice Billing Complete! 🎙️",
+          text: `Auto-populated invoice (${draftScenario === "A" ? "With GSTIN" : "Without GSTIN"}) for ${draft.customerInfo?.name || "Customer"} with ${draft.items?.length || 0} in-stock batch items.`,
+          icon: "success",
+          timer: 2500,
+          showConfirmButton: false,
+        });
+      } else {
+        Swal.fire({
+          text: res.data?.reply || "Could not parse medicine items from voice. Please try again.",
+          icon: "info",
+        });
+      }
+    } catch (err) {
+      Swal.fire({
+        text: "Failed to connect to AI Assistant. Please try again.",
+        icon: "error",
+      });
+    } finally {
+      setVoiceLoading(false);
+    }
+  };
 
   /* ---------- Fetch Sell Data for Edit Mode ---------- */
   useEffect(() => {
@@ -241,7 +394,6 @@ const SellInvoice = () => {
             scenario: sellData.scenario || "A",
           };
           setPayload(data);
-          setInitialPayload(data);
         })
         .catch((err) => {
           Swal.fire({
@@ -507,25 +659,29 @@ const SellInvoice = () => {
             <span className="text-base font-bold tracking-tight text-white dark:text-slate-100">
               {editMode ? "Edit Sales Invoice" : "Create Sales Invoice"}
             </span>
+
+            {/* Voice-to-Invoice Quick Copilot Trigger */}
+            <button
+              type="button"
+              onClick={() => setVoiceModalOpen(true)}
+              className="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer backdrop-blur-xs border border-white/30 hover:scale-105 active:scale-95 shadow-sm"
+              title="Speak or type to generate invoice draft"
+            >
+              <FaMicrophone className="text-amber-300 animate-pulse" />
+              <span>Voice-to-Invoice Copilot</span>
+            </button>
           </div>
 
           {/* Sales Invoice Data Form */}
           <SellInvoiceData
             ref={invoiceRef}
-            initialData={
-              initialPayload
-                ? {
-                    sellOrderNumber: initialPayload.sellOrderNumber,
-                    warehouseId: initialPayload.warehouseId,
-                    sellDate: formatDateYYYYMMDD(initialPayload.sellDate),
-                    deliveryDate: formatDateYYYYMMDD(initialPayload.deliveryDate),
-                    scenario: initialPayload.scenario,
-                  }
-                : {
-                    sellOrderNumber: payload.sellOrderNumber, // Pass the fetched SO number in Create Mode
-                    scenario: payload.scenario,
-                  }
-            }
+            initialData={{
+              sellOrderNumber: payload.sellOrderNumber,
+              warehouseId: payload.warehouseId,
+              sellDate: formatDateYYYYMMDD(payload.sellDate),
+              deliveryDate: formatDateYYYYMMDD(payload.deliveryDate),
+              scenario: payload.scenario,
+            }}
             onUpdate={(data) =>
               setPayload((prev) => ({
                 ...prev,
@@ -543,7 +699,7 @@ const SellInvoice = () => {
           <CustomerData
             ref={customerRef}
             initialData={
-              editMode && payload.customerInfo?.name
+              payload.customerInfo?.name
                 ? payload.customerInfo
                 : undefined
             }
@@ -610,6 +766,114 @@ const SellInvoice = () => {
                   ? "Update"
                   : "Save"}
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Voice-to-Invoice Copilot Modal */}
+      {voiceModalOpen && (
+        <div className="fixed inset-0 z-[99999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="px-5 py-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="p-2 bg-white/10 rounded-xl">
+                  <FaRobot size={18} />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm flex items-center gap-1.5">
+                    Voice-to-Invoice Copilot <HiSparkles className="text-amber-300" />
+                  </h3>
+                  <p className="text-[11px] text-blue-100 font-medium">
+                    Speak customer name, medicine items & quantities
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setVoiceModalOpen(false)}
+                className="p-1.5 text-blue-100 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+              >
+                <FaTimes size={16} />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <div className="p-3 bg-blue-50 dark:bg-blue-950/40 rounded-xl border border-blue-200 dark:border-blue-800/60 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                <span className="font-bold text-blue-700 dark:text-cyan-300 block mb-1">
+                  🎙️ Example Voice Commands:
+                </span>
+                <p className="italic">
+                  • "Bill 50 strips of THOREXO to Patel Medical Store"
+                </p>
+                <p className="italic">
+                  • "Draft invoice for Apollo Pharmacy 20 Dolo, 10 Paracetamol"
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={toggleVoiceRecording}
+                    className={`p-3 rounded-xl font-bold flex items-center justify-center transition-all cursor-pointer shadow-md ${
+                      isListening
+                        ? "bg-rose-500 text-white animate-pulse"
+                        : "bg-blue-600 hover:bg-blue-700 text-white"
+                    }`}
+                    title={isListening ? "Listening... Click to stop" : "Start speaking"}
+                  >
+                    {isListening ? <FaMicrophoneSlash size={18} /> : <FaMicrophone size={18} />}
+                  </button>
+
+                  <input
+                    type="text"
+                    value={voiceInput}
+                    onChange={(e) => setVoiceInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleVoiceSubmit();
+                      }
+                    }}
+                    placeholder={
+                      isListening
+                        ? "Listening... Speak customer & items now"
+                        : "Or type: 'Bill 50 Thorexo to Patel Medical'..."
+                    }
+                    className="flex-1 px-4 py-2.5 text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    disabled={voiceLoading}
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setVoiceModalOpen(false)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
+                  disabled={voiceLoading}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleVoiceSubmit()}
+                  disabled={!voiceInput.trim() || voiceLoading}
+                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
+                >
+                  {voiceLoading ? (
+                    <>
+                      <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                      <span>Generating FEFO Draft...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Generate & Apply</span>
+                      <HiSparkles size={14} />
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

@@ -6,6 +6,8 @@ import { Link, useNavigate, useLocation } from "react-router";
 import ThemeToggleButton from "../components/common/ThemeToggleButton";
 import UserDropdown from "../components/header/UserDropdown";
 import WarehouseSelector from "../components/common/WarehouseSelector";
+import { usePWA } from "../hooks/usePWA";
+import { FaDownload } from "react-icons/fa";
 
 // SideBar Context
 import { useSidebar } from "../context/SidebarContext";
@@ -21,6 +23,7 @@ import { STORAGE_KEYS, API_ENDPOINTS } from "../constants";
 
 const AppHeader: React.FC = () => {
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
+  const { isInstallable, isInstalled, promptInstall } = usePWA();
 
   // User Data State
   const [userInfo, setUserInfo] = useState({
@@ -92,6 +95,8 @@ const AppHeader: React.FC = () => {
     if (pathname === "/" || pathname === "/dashboard") return "";
     if (pathname.includes("sales-invoice") || pathname.includes("sell/invoice")) return "Sales Invoice";
     if (pathname.includes("sales-history") || pathname.includes("sell/history")) return "Sales History";
+    if (pathname.includes("mr-tracking") || pathname.includes("field-force")) return "Field Force (MR)";
+    if (pathname.includes("representatives") || pathname.includes("field-reps")) return "Representatives";
     if (pathname.includes("purchase-invoice") || pathname.includes("purchase/invoice")) return "Purchase Invoice";
     if (pathname.includes("purchase-history") || pathname.includes("purchase/history")) return "Purchase History";
     if (pathname.includes("purchase-entry") || pathname.includes("purchase/entry")) return "Purchase Entry";
@@ -213,9 +218,19 @@ const AppHeader: React.FC = () => {
           </button>
         </div>
         <div
-          className={`${isApplicationMenuOpen ? "flex" : "hidden"
-            } items-center justify-between w-full gap-3 sm:gap-4 px-3 sm:px-4 py-1.5 sm:py-2 lg:flex shadow-theme-md lg:justify-end lg:px-0 lg:py-2 lg:shadow-none`}
+          className={`${isApplicationMenuOpen ? "flex flex-wrap" : "hidden"
+            } items-center justify-between w-full gap-2 sm:gap-3 px-3 sm:px-4 py-2 bg-slate-50 dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700 mt-2 lg:mt-0 lg:border-none lg:bg-transparent lg:dark:bg-transparent lg:flex shadow-theme-md lg:justify-end lg:px-0 lg:py-0 lg:shadow-none transition-all`}
         >
+          {isInstallable && !isInstalled && (
+            <button
+              onClick={promptInstall}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold rounded-xl shadow-xs transition-all active:scale-95 cursor-pointer shrink-0"
+              title="Install CBO Progressive Web App"
+            >
+              <FaDownload size={11} />
+              <span className="inline">Install App</span>
+            </button>
+          )}
           <WarehouseSelector />
           <UserDropdown
             name={userInfo.name}

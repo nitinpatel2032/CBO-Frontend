@@ -103,12 +103,6 @@ export const AuditLogList: React.FC = () => {
     fetchAuditLogs();
   }, [page, statusFilter]);
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setPage(1);
-    fetchAuditLogs();
-  };
-
   const truncateString = (str: string, maxLength: number = 20) => {
     if (!str) return "";
     if (str.length <= maxLength) return str;

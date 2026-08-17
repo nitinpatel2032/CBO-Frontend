@@ -1,0 +1,105 @@
+{
+  "id": "cbo-pharma-erp-v2",
+  "name": "CBO ERP | Pharma Enterprise & Field Force",
+  "short_name": "CBO ERP",
+  "description": "Enterprise Pharma Billing, FEFO Stock Inventory, MR Field Force DCR & AI Voice Copilot",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["business", "medical", "productivity", "finance"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Create Sales Invoice",
+      "short_name": "New Sale",
+      "description": "Draft or issue a new pharma sales invoice",
+      "url": "/sales-invoice",
+      "icons": [
+        {
+          "src": "/icons/icon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Field Force (MR)",
+      "short_name": "MR Tracking",
+      "description": "Track Medical Representative live locations, DCR calls & targets",
+      "url": "/mr-tracking",
+      "icons": [
+        {
+          "src": "/icons/icon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "FEFO Batch Stock",
+      "short_name": "Stock & Expiry",
+      "description": "View live warehouse inventory, batch expiry & dead-stock",
+      "url": "/batches",
+      "icons": [
+        {
+          "src": "/icons/icon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Customer Ledgers",
+      "short_name": "Ledgers",
+      "description": "Manage outstanding party credit balances and statements",
+      "url": "/ledger",
+      "icons": [
+        {
+          "src": "/icons/icon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [],
+  "related_applications": []
+}

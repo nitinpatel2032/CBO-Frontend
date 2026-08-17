@@ -124,9 +124,31 @@ const SellMedicine = React.forwardRef(
     }: Props,
     ref,
   ) => {
+    const formatInitialItems = (items: MedicineInfo[]) => {
+      return (items || []).map((item: any) => {
+        const gstRate = Number(item.gstRate) || 0;
+        const sellPrice = Number(item.sellPrice) || 0;
+        const quantity = Number(item.quantity) || 0;
+        const taxableAmount = sellPrice * quantity;
+        const gstAmount = (taxableAmount * gstRate) / 100;
+        const totalPrice = taxableAmount + gstAmount;
+
+        return {
+          ...item,
+          hsn: item.hsn || item.hsnCode || "",
+          itemCode: item.itemCode || "",
+          expiryDate: item.expiryDate
+            ? formatExpiryDate(item.expiryDate)
+            : "",
+          gstAmount: Number(gstAmount.toFixed(2)),
+          totalPrice: Number(totalPrice.toFixed(2)),
+        };
+      });
+    };
+
     /* ---------- States ---------- */
-    const [medicines, setMedicines] = useState<MedicineInfo[]>(
-      initialItems || [],
+    const [medicines, setMedicines] = useState<MedicineInfo[]>(() =>
+      formatInitialItems(initialItems || []),
     );
     const [medicineErrors, setMedicineErrors] = useState<MedicineInfoError[]>(
       [],
@@ -137,35 +159,12 @@ const SellMedicine = React.forwardRef(
       Record<string, HTMLInputElement | HTMLTextAreaElement | null>
     >({});
 
-    const initializedRef = useRef(false);
-
     /* ---------- Update medicines when initialItems changes ---------- */
     useEffect(() => {
-      if (initialItems && initialItems.length > 0 && !initializedRef.current) {
-        // Recalculate GST amounts for each item to fix any incorrect values from DB
-        const recalculatedItems = initialItems.map((item) => {
-          const gstRate = Number(item.gstRate) || 0;
-          const sellPrice = Number(item.sellPrice) || 0;
-          const quantity = Number(item.quantity) || 0;
-          const taxableAmount = sellPrice * quantity;
-          const gstAmount = (taxableAmount * gstRate) / 100;
-          const totalPrice = taxableAmount + gstAmount;
-
-          return {
-            ...item,
-            expiryDate: item.expiryDate
-              ? formatExpiryDate(item.expiryDate)
-              : "",
-
-            gstAmount: Number(gstAmount.toFixed(2)),
-            totalPrice: Number(totalPrice.toFixed(2)),
-          };
-        });
-
-        setMedicines(recalculatedItems);
-        initializedRef.current = true;
+      if (initialItems && initialItems.length > 0) {
+        setMedicines(formatInitialItems(initialItems));
       }
-    }, [initialItems]);
+    }, [JSON.stringify(initialItems)]);
 
     const medicineFields = [
       {
@@ -272,6 +271,57 @@ const SellMedicine = React.forwardRef(
     useEffect(() => {
       onUpdate({ medicine: medicines, checkout });
     }, [medicines, checkout]);
+
+    /* ---------- Auto-Enrich Missing HSN & Item Code from Warehouse Batches ---------- */
+    useEffect(() => {
+      const needsEnrichment = medicines.some((m) => !m.hsn || !m.itemCode);
+      if (!needsEnrichment || !warehouseId) return;
+
+      const enrichMissingCodes = async () => {
+        try {
+          const res = await axiosInstance.get(
+            `${BACKEND_URL}/sells/search-products?query=&warehouseId=${warehouseId}`
+          );
+          const rawProducts = res.data?.data || [];
+          if (!rawProducts.length) return;
+
+          setMedicines((prev) =>
+            prev.map((med) => {
+              if (med.hsn && med.itemCode) return med;
+
+              // Match product
+              const matchedProd = rawProducts.find(
+                (p: any) =>
+                  (med._id && String(p._id) === String(med._id)) ||
+                  (p.brandName && med.name && p.brandName.trim().toLowerCase() === med.name.trim().toLowerCase())
+              );
+
+              if (!matchedProd) return med;
+
+              const matchedBatch = (matchedProd.batches || []).find(
+                (b: any) =>
+                  (med.batchId && String(b._id) === String(med.batchId)) ||
+                  (b.batchNo && med.batchNumber && b.batchNo.trim().toLowerCase() === med.batchNumber.trim().toLowerCase()) ||
+                  (b.batchNumber && med.batchNumber && b.batchNumber.trim().toLowerCase() === med.batchNumber.trim().toLowerCase())
+              ) || (matchedProd.batches && matchedProd.batches[0]);
+
+              const resolvedHsn = med.hsn || matchedBatch?.hsnCode || matchedProd.hsnCode || "";
+              const resolvedItemCode = med.itemCode || matchedBatch?.itemCode || matchedProd.itemCode || "";
+
+              if (resolvedHsn === med.hsn && resolvedItemCode === med.itemCode) return med;
+
+              return {
+                ...med,
+                hsn: resolvedHsn,
+                itemCode: resolvedItemCode,
+              };
+            })
+          );
+        } catch (e) {}
+      };
+
+      enrichMissingCodes();
+    }, [medicines, warehouseId]);
 
     /* ---------- Lazy On-Demand Product Search (Only on focus/click/type) ---------- */
     const ensureProductsLoaded = async () => {

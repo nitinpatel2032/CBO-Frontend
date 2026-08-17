@@ -15,7 +15,7 @@ import { MdShoppingCartCheckout } from "react-icons/md";
 import { MdFormatListBulleted } from "react-icons/md";
 
 // Reports Icon
-import { FaChartLine, FaCog, FaUserShield, FaWarehouse, FaTruck, FaUsers, FaCapsules, FaLayerGroup, FaShieldAlt } from "react-icons/fa";
+import { FaChartLine, FaCog, FaUserShield, FaWarehouse, FaTruck, FaUsers, FaCapsules, FaLayerGroup, FaShieldAlt, FaUserTie } from "react-icons/fa";
 import { FiFileText } from "react-icons/fi";
 
 import { useSidebar } from "../context/SidebarContext";
@@ -85,6 +85,11 @@ const navItems: NavItem[] = [
         name: "Sales History",
         path: "/sales-history",
       },
+      {
+        icon: <FaUsers size={20} />,
+        name: "Field Force (MR)",
+        path: "/mr-tracking",
+      },
     ],
   },
   {
@@ -135,6 +140,11 @@ const adminItems: NavItem[] = [
         name: "Customers",
         path: "/customers",
         permission: "customer.read"
+      },
+      {
+        icon: <FaUserTie size={20} />,
+        name: "Representatives",
+        path: "/representatives",
       }
     ]
   },

@@ -2,16 +2,43 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
 
-    <!-- Favicon -->
+    <!-- PWA Primary Meta Tags -->
+    <title>CBO ERP | Pharma Enterprise & Field Force</title>
+    <meta name="title" content="CBO ERP | Pharma Enterprise & Field Force" />
+    <meta
+      name="description"
+      content="Enterprise Pharma Billing, FEFO Stock Inventory, MR Field Force DCR & AI Voice Assistant"
+    />
+    <meta name="theme-color" content="#2563eb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+
+    <!-- Web App Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- iOS / Safari PWA Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="CBO ERP" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192x192.png" />
+    <link rel="apple-touch-icon" sizes="512x512" href="/icons/icon-512x512.png" />
+
+    <!-- Microsoft Tile & Android Chrome -->
+    <meta name="msapplication-TileColor" content="#2563eb" />
+    <meta name="msapplication-TileImage" content="/icons/icon-192x192.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+
+    <!-- Favicon & Icons -->
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
     <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
-
-    <!-- Title -->
-    <title>CBO | MANMED HEALTH Pvt. Ltd.</title>
   </head>
-  <body>
+  <body class="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

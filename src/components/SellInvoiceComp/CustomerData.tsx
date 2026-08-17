@@ -119,12 +119,10 @@ const CustomerData = React.forwardRef(({ onUpdate, initialData, scenario }: Prop
 
     /* ---------- Update state when initialData changes ---------- */
     useEffect(() => {
-        if (initialData && !initializedRef.current) {
+        if (initialData && initialData.name) {
             setCustomerInfo(initialData);
             onUpdate(initialData);
             initializedRef.current = true;
-        } else if (initialData && initializedRef.current && initialDataString !== JSON.stringify(customerInfo)) {
-            setCustomerInfo(initialData);
         }
     }, [initialDataString]);
 

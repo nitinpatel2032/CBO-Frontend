@@ -199,14 +199,22 @@ const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLo
     // Since Sell Order Number is fetched asynchronously in Create Mode, we need to update it when it arrives.
     useEffect(() => {
         if (initialData?.sellOrderNumber && initialData.sellOrderNumber !== invoice.sellOrderNumber) {
-            setInvoice(prev => ({ ...prev, sellOrderNumber: initialData.sellOrderNumber! }));
+            setInvoice(prev => {
+                const updated = { ...prev, sellOrderNumber: initialData.sellOrderNumber! };
+                onUpdate(updated);
+                return updated;
+            });
         }
     }, [initialData?.sellOrderNumber]);
 
     /* -------- Keep Scenario Synced -------- */
     useEffect(() => {
         if (initialData?.scenario && initialData.scenario !== invoice.scenario) {
-            setInvoice(prev => ({ ...prev, scenario: initialData.scenario! }));
+            setInvoice(prev => {
+                const updated = { ...prev, scenario: initialData.scenario! };
+                onUpdate(updated);
+                return updated;
+            });
         }
     }, [initialData?.scenario]);
 

@@ -12,7 +12,6 @@ import { useCrud } from "../../hooks/useCrud";
 import { usePermission } from "../../context/PermissionContext";
 import { invalidateListCache } from "@/utils/sessionCache";
 import Button from "@/components/common/Button";
-import Badge from "@/components/common/Badge";
 
 import TableFilterBar from "../../components/common/TableFilterBar";
 
@@ -205,23 +204,42 @@ export default function SupplierList() {
     };
 
     const columns = [
-        { key: "name", header: "Name", className: "font-medium text-slate-900 dark:text-white" },
+        {
+            key: "name",
+            header: "Name",
+            render: (s: Supplier) => (
+                <span title={s.name} className="font-semibold text-slate-900 dark:text-white cursor-help">
+                    {s.name && s.name.length > 25 ? `${s.name.slice(0, 25)}...` : (s.name || "-")}
+                </span>
+            )
+        },
         { key: "gstin", header: "GSTIN", render: (s: Supplier) => s.gstin || "-" },
         { key: "cin", header: "CIN", render: (s: Supplier) => s.cin || "-" },
-        { key: "drugLicenseNo", header: "License No" },
+        {
+            key: "drugLicenseNo",
+            header: "License No",
+            render: (s: Supplier) => (
+                <span title={s.drugLicenseNo} className={s.drugLicenseNo && s.drugLicenseNo.length > 25 ? "cursor-help" : ""}>
+                    {s.drugLicenseNo && s.drugLicenseNo.length > 25 ? `${s.drugLicenseNo.slice(0, 25)}...` : (s.drugLicenseNo || "-")}
+                </span>
+            )
+        },
         {
             key: "contactPersons",
             header: "Contact",
-            render: (s: Supplier) => s.contactPersons?.[0]?.name || "-"
-        },
-        {
-            key: "isActive",
-            header: "Status",
-            render: (s: Supplier) => (
-                <Badge variant={s.isActive ? "green" : "red"} dot>
-                    {s.isActive ? "Active" : "Inactive"}
-                </Badge>
-            )
+            render: (s: Supplier) => {
+                const contactName = s.contactPersons?.[0]?.name || "-";
+                return (
+                    <div>
+                        <span title={contactName} className="font-medium block cursor-help">
+                            {contactName.length > 25 ? `${contactName.slice(0, 25)}...` : contactName}
+                        </span>
+                        {s.contactPersons?.[0]?.phone && (
+                            <span className="text-[11px] text-slate-400 font-mono">📞 {s.contactPersons[0].phone}</span>
+                        )}
+                    </div>
+                );
+            }
         }
     ];
 
@@ -530,16 +548,14 @@ export default function SupplierList() {
                 </CollapsibleForm>
 
                 {/* Data Table */}
-                <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md border border-slate-200 dark:border-slate-700">
-                    <DataTable
-                        data={filteredSuppliers}
-                        columns={columns}
-                        loading={loading}
-                        onEdit={hasPermission("supplier.update") ? handleEdit : undefined}
-                        onDelete={hasPermission("supplier.delete") ? handleDelete : undefined}
-                        onToggleStatus={hasPermission("supplier.update") ? handleToggleStatus : undefined}
-                    />
-                </div>
+                <DataTable
+                    data={filteredSuppliers}
+                    columns={columns}
+                    loading={loading}
+                    onEdit={hasPermission("supplier.update") ? handleEdit : undefined}
+                    onDelete={hasPermission("supplier.delete") ? handleDelete : undefined}
+                    onToggleStatus={hasPermission("supplier.update") ? handleToggleStatus : undefined}
+                />
             </div>
 
             {/* Confirm Modal */}

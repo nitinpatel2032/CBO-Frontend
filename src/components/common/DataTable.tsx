@@ -20,6 +20,7 @@ interface DataTableProps<T> {
     actions?: boolean;
     enableExport?: boolean;
     exportFileName?: string;
+    minWidth?: string;
 }
 
 export default function DataTable<T extends { _id: string; isActive?: boolean }>({
@@ -32,7 +33,8 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
     canDelete,
     actions = true,
     enableExport = false,
-    exportFileName = "export"
+    exportFileName = "export",
+    minWidth = "min-w-full"
 }: DataTableProps<T>) {
     const handleExport = () => {
         import("../../utils/exportCsv").then(({ exportToCsv }) => {
@@ -74,9 +76,12 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
                     </button>
                 </div>
             )}
-            {/* Desktop Table View - Hidden on mobile */}
-            <div className="hidden md:block overflow-x-auto custom-scrollbar w-full">
-                <table className="min-w-full w-full table-fixed text-left text-xs text-slate-600 dark:text-slate-300">
+            {/* Table View with Horizontal Scroll */}
+            <div
+                className="hidden md:block overflow-x-auto custom-scrollbar w-full max-w-full"
+                style={{ WebkitOverflowScrolling: "touch" }}
+            >
+                <table className={`w-full text-left text-xs text-slate-600 dark:text-slate-300 ${minWidth}`}>
                     <thead className="bg-slate-50 dark:bg-slate-800/95 text-[11px] uppercase text-slate-500 dark:text-slate-400 font-bold tracking-wider">
                         <tr>
                             {columns.map((column, index) => {
@@ -102,11 +107,17 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200/80 dark:divide-slate-700/70">
-                        {data.map((item) => (
-                            <tr
-                                key={item._id}
-                                className="bg-white dark:bg-slate-800/90 hover:bg-brand-50/30 dark:hover:bg-slate-700/50 transition-colors duration-150"
-                            >
+                        {data.map((item) => {
+                            const isInactive = item.isActive === false;
+                            const rowBgClass = isInactive
+                                ? "bg-rose-50/80 dark:bg-rose-950/35 hover:bg-rose-100/70 dark:hover:bg-rose-900/40 text-slate-800 dark:text-slate-200"
+                                : "bg-white dark:bg-slate-800/90 hover:bg-brand-50/30 dark:hover:bg-slate-700/50";
+
+                            return (
+                                <tr
+                                    key={item._id}
+                                    className={`${rowBgClass} transition-colors duration-150`}
+                                >
                                 {columns.map((column, colIndex) => {
                                     const keyStr = String(column.key || "").toLowerCase();
                                     const headerStr = String(column.header || "").toLowerCase();
@@ -122,8 +133,8 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
                                                 ? column.render(item)
                                                 : (() => {
                                                     const rawVal = String(item[column.key as keyof T] ?? "");
-                                                    const isLong = rawVal.length > 20;
-                                                    const displayVal = isLong ? `${rawVal.slice(0, 20)}...` : (rawVal || "-");
+                                                    const isLong = rawVal.length > 25;
+                                                    const displayVal = isLong ? `${rawVal.slice(0, 25)}...` : (rawVal || "-");
                                                     return (
                                                         <span title={rawVal} className={isLong ? "cursor-help" : ""}>
                                                             {displayVal}
@@ -170,77 +181,90 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
                                     </td>
                                 )}
                             </tr>
-                        ))}
+                            );
+                        })}
                     </tbody>
                 </table>
             </div>
 
             {/* Mobile Card View - Visible only on mobile */}
             <div className="md:hidden divide-y divide-gray-200 dark:divide-gray-700">
-                {data.map((item) => (
-                    <div
-                        key={item._id}
-                        className="p-4 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors duration-150"
-                    >
-                        <div className="space-y-2.5">
-                            {columns.map((column, colIndex) => (
-                                <div key={colIndex} className="flex justify-between items-start gap-3">
-                                    <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase min-w-[100px]">
-                                        {column.header}:
-                                    </span>
-                                    <span className={`text-sm flex-1 text-right ${column.className || "text-gray-700 dark:text-gray-300"}`}>
-                                        {column.render ? (
-                                            column.render(item)
-                                        ) : (
-                                            <span title={String(item[column.key as keyof T] || "")}>
-                                                {String(item[column.key as keyof T] || "-")}
-                                            </span>
-                                        )}
-                                    </span>
-                                </div>
-                            ))}
-                            {actions && (
-                                <div className="flex justify-between items-center gap-3 pt-2 mt-2 border-t border-gray-200 dark:border-gray-700">
-                                    <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">
-                                        Actions:
-                                    </span>
-                                    <div className="flex gap-2">
-                                        {onEdit && (
-                                            <button
-                                                onClick={() => onEdit(item)}
-                                                className="p-2 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/30 rounded transition-colors"
-                                                title="Edit"
-                                            >
-                                                <FiEdit size={18} />
-                                            </button>
-                                        )}
-                                        {onToggleStatus && item.isActive !== undefined && (
-                                            <button
-                                                onClick={() => onToggleStatus(item)}
-                                                className={`p-2 rounded transition-colors ${item.isActive
-                                                    ? "text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
-                                                    : "text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700"
-                                                    }`}
-                                                title={item.isActive ? "Active" : "Inactive"}
-                                            >
-                                                {item.isActive ? <FaToggleOn size={24} /> : <FaToggleOff size={24} />}
-                                            </button>
-                                        )}
-                                        {onDelete && (canDelete ? canDelete(item) : true) && (
-                                            <button
-                                                onClick={() => onDelete(item)}
-                                                className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded transition-colors"
-                                                title="Delete"
-                                            >
-                                                <FiTrash2 size={18} />
-                                            </button>
-                                        )}
+                {data.map((item) => {
+                    const isInactive = item.isActive === false;
+                    const cardBg = isInactive
+                        ? "bg-rose-50/90 dark:bg-rose-950/40"
+                        : "bg-white dark:bg-gray-800";
+
+                    return (
+                        <div
+                            key={item._id}
+                            className={`p-4 ${cardBg} hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors duration-150`}
+                        >
+                            <div className="space-y-2.5">
+                                {columns.map((column, colIndex) => (
+                                    <div key={colIndex} className="flex justify-between items-start gap-3">
+                                        <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase min-w-[100px]">
+                                            {column.header}:
+                                        </span>
+                                        <span className={`text-sm flex-1 text-right ${column.className || "text-gray-700 dark:text-gray-300"}`}>
+                                            {column.render ? (
+                                                column.render(item)
+                                            ) : (() => {
+                                                const rawVal = String(item[column.key as keyof T] ?? "");
+                                                const isLong = rawVal.length > 25;
+                                                const displayVal = isLong ? `${rawVal.slice(0, 25)}...` : (rawVal || "-");
+                                                return (
+                                                    <span title={rawVal} className={isLong ? "cursor-help" : ""}>
+                                                        {displayVal}
+                                                    </span>
+                                                );
+                                            })()}
+                                        </span>
                                     </div>
-                                </div>
-                            )}
+                                ))}
+                                {actions && (
+                                    <div className="flex justify-between items-center gap-3 pt-2 mt-2 border-t border-gray-200 dark:border-gray-700">
+                                        <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">
+                                            Actions:
+                                        </span>
+                                        <div className="flex gap-2">
+                                            {onEdit && (
+                                                <button
+                                                    onClick={() => onEdit(item)}
+                                                    className="p-2 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/30 rounded transition-colors"
+                                                    title="Edit"
+                                                >
+                                                    <FiEdit size={18} />
+                                                </button>
+                                            )}
+                                            {onToggleStatus && item.isActive !== undefined && (
+                                                <button
+                                                    onClick={() => onToggleStatus(item)}
+                                                    className={`p-2 rounded transition-colors ${item.isActive
+                                                        ? "text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
+                                                        : "text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700"
+                                                        }`}
+                                                    title={item.isActive ? "Active" : "Inactive"}
+                                                >
+                                                    {item.isActive ? <FaToggleOn size={24} /> : <FaToggleOff size={24} />}
+                                                </button>
+                                            )}
+                                            {onDelete && (canDelete ? canDelete(item) : true) && (
+                                                <button
+                                                    onClick={() => onDelete(item)}
+                                                    className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded transition-colors"
+                                                    title="Delete"
+                                                >
+                                                    <FiTrash2 size={18} />
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
                         </div>
-                    </div>
-                ))}
+                    );
+                })}
             </div>
         </div>
     );

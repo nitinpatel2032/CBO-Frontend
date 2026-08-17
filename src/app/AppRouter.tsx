@@ -28,6 +28,8 @@ const BatchList = lazy(() => import("../pages/Batch/BatchList"));
 const LedgerList = lazy(() => import("../pages/Ledger/LedgerList"));
 const LedgerDetail = lazy(() => import("../pages/Ledger/LedgerDetail"));
 const AuditLogList = lazy(() => import("../pages/AuditLogs/AuditLogList"));
+const MRTracking = lazy(() => import("../pages/MR/MRTracking"));
+const RepresentativeList = lazy(() => import("../pages/MR/RepresentativeList"));
 const NotFound = lazy(() => import("../pages/OtherPage/NotFound"));
 
 // Smooth Suspense Fallback Spinner Component
@@ -142,6 +144,8 @@ const AppRouter = () => {
           <Route path="/audit-logs" index element={<AuditLogList />} />
           <Route path="/ledger" index element={<LedgerList />} />
           <Route path="/ledger/:id" index element={<LedgerDetail />} />
+          <Route path="/mr-tracking" index element={<MRTracking />} />
+          <Route path="/representatives" index element={<RepresentativeList />} />
           {/* PDF Preview Route */}
           <Route path="/pdf-test" element={<SellInvoicePDFPreview />} />
         </Route>

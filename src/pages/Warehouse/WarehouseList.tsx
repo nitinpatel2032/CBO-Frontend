@@ -13,7 +13,6 @@ import { usePermission } from "../../context/PermissionContext";
 
 import Cookies from "js-cookie";
 import Button from "@/components/common/Button";
-import Badge from "@/components/common/Badge";
 import SearchableSelect from "@/components/common/SearchableSelect";
 import { INDIAN_BANKS } from "@/constants/banks";
 
@@ -267,15 +266,34 @@ export default function WarehouseList() {
     );
 
     const columns = [
-        { key: "name", header: "Name" },
-        { key: "address", header: "Address" },
         {
-            key: "isActive",
-            header: "Status",
+            key: "name",
+            header: "Warehouse Name",
+            className: "w-1/2 min-w-[200px]",
             render: (w: Warehouse) => (
-                <Badge variant={w.isActive ? "green" : "red"} dot>
-                    {w.isActive ? "Active" : "Inactive"}
-                </Badge>
+                <div>
+                    <span title={w.name} className="font-semibold text-slate-900 dark:text-white block cursor-help">
+                        {w.name && w.name.length > 25 ? `${w.name.slice(0, 25)}...` : (w.name || "-")}
+                    </span>
+                    {(w.phone || w.gstin) && (
+                        <span className="text-[11px] text-slate-400 font-mono">
+                            {[w.phone && `📞 ${w.phone}`, w.gstin && `GST: ${w.gstin}`].filter(Boolean).join(" • ")}
+                        </span>
+                    )}
+                </div>
+            )
+        },
+        {
+            key: "address",
+            header: "Address & Location",
+            className: "w-1/2 min-w-[250px]",
+            render: (w: Warehouse) => (
+                <div>
+                    <span title={w.address} className="text-slate-700 dark:text-slate-300 block cursor-help">
+                        {w.address && w.address.length > 25 ? `${w.address.slice(0, 25)}...` : (w.address || "-")}
+                    </span>
+                    {w.pincode && <span className="text-[11px] text-slate-400 font-medium">PIN: {w.pincode}</span>}
+                </div>
             )
         }
     ];
@@ -549,13 +567,13 @@ export default function WarehouseList() {
                                                             label="Bank Name"
                                                             value={bank.bankName}
                                                             options={INDIAN_BANKS}
+                                                            allowCustom={true}
                                                             placeholder="Select or search bank..."
                                                             onChange={(val) => {
                                                                 const newBanks = [...formData.bankDetails];
                                                                 newBanks[index].bankName = val;
                                                                 setFormData(prev => ({ ...prev, bankDetails: newBanks }));
                                                             }}
-                                                            allowCustom={true}
                                                         />
                                                     </div>
                                                     <FormField
@@ -600,16 +618,14 @@ export default function WarehouseList() {
                 </CollapsibleForm>
 
                 {/* Data Table */}
-                <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md border border-slate-200 dark:border-slate-700">
-                    <DataTable
-                        data={filteredWarehouses}
-                        columns={columns}
-                        loading={loading}
-                        onEdit={hasPermission("warehouse.update") ? handleEdit : undefined}
-                        onDelete={hasPermission("warehouse.delete") ? handleDelete : undefined}
-                        onToggleStatus={hasPermission("warehouse.update") ? handleToggleStatus : undefined}
-                    />
-                </div>
+                <DataTable
+                    data={filteredWarehouses}
+                    columns={columns}
+                    loading={loading}
+                    onEdit={hasPermission("warehouse.update") ? handleEdit : undefined}
+                    onDelete={hasPermission("warehouse.delete") ? handleDelete : undefined}
+                    onToggleStatus={hasPermission("warehouse.update") ? handleToggleStatus : undefined}
+                />
             </div>
 
             {/* Confirm Modal */}

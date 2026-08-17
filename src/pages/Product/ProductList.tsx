@@ -1,6 +1,6 @@
 import { STORAGE_KEYS } from "@/constants";
 import { useState, useEffect } from "react";
-import { FaPlus, FaSearch, FaTimes } from "react-icons/fa";
+import { FaPlus } from "react-icons/fa";
 import PageMeta from "../../components/common/PageMeta";
 import PageBreadcrumb from "../../components/common/PageBreadCrumb";
 import DataTable from "../../components/common/DataTable";
@@ -234,7 +234,7 @@ export default function ProductList() {
         }
     ];
 
-    const isGstValid = formData?.gstPercent !== "" && !isNaN(Number(formData?.gstPercent)) && Number(formData?.gstPercent) >= 0 && Number(formData?.gstPercent) <= 28;
+    const isGstValid = formData?.gstPercent !== undefined && formData?.gstPercent !== null && !isNaN(Number(formData?.gstPercent)) && Number(formData?.gstPercent) >= 0 && Number(formData?.gstPercent) <= 28;
 
     const isFormInvalid = Boolean(
         !formData?.brandName?.trim() ||
@@ -403,7 +403,7 @@ export default function ProductList() {
                                 onChange={handleChange}
                                 required
                                 placeholder="5"
-                                error={formData.gstPercent !== "" && !isGstValid ? "GST must be between 0% and 28%" : undefined}
+                                error={formData.gstPercent !== undefined && !isGstValid ? "GST must be between 0% and 28%" : undefined}
                             />
                         </div>
 
