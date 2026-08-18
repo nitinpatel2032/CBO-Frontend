@@ -673,11 +673,11 @@ const CustomerData = React.forwardRef(({ onUpdate, initialData, scenario }: Prop
                 </div>
             </div>
 
-            <div className={`w-full grid grid-cols-1 md:grid-cols-3 gap-3 transition-opacity duration-300 ${!scenario ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
+            <div className={`w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 transition-opacity duration-300 ${!scenario ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
                 {customerFields.map((field) => (
                     <div
                         key={field.name}
-                        className={`${field.name === "address" ? "md:row-span-2" : ""}`}
+                        className={`${field.name === "address" ? "sm:col-span-2 lg:col-span-2 sm:row-span-2" : "w-full min-w-0"}`}
                     >
                         <Label required={field.required ?? false}>
                             {field.icon}
@@ -694,7 +694,7 @@ const CustomerData = React.forwardRef(({ onUpdate, initialData, scenario }: Prop
                                 onBlur={handleBlur}
                                 resize={false}
                                 maxLength={250}
-                                className={`h-28 px-3 py-1.5 text-sm rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 ${customerInfoError[field.name]
+                                className={`h-28 px-3 py-1.5 text-xs sm:text-sm rounded-lg dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 w-full ${customerInfoError[field.name]
                                     ? "border-red-500 focus:ring-red-500"
                                     : "border-slate-200 dark:border-neutral-700 focus:ring-green-500 focus:border-green-500 dark:focus:border-green-500"
                                     }`}
@@ -714,7 +714,7 @@ const CustomerData = React.forwardRef(({ onUpdate, initialData, scenario }: Prop
                                 maxLength={(field as any).maxLength}
                                 pattern={(field as any).pattern}
                                 title={(field as any).title}
-                                className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 ${customerInfoError[field.name]
+                                className={`px-3 py-1.5 text-xs sm:text-sm rounded-lg dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 w-full ${customerInfoError[field.name]
                                     ? "border-red-500 focus:ring-red-500"
                                     : "border-slate-200 dark:border-neutral-700 focus:ring-green-500 focus:border-green-500 dark:focus:border-green-500"
                                     }`}

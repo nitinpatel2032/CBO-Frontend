@@ -691,11 +691,11 @@ const SupplierData = React.forwardRef(({ onUpdate, initialData, entryMode, editE
         )}
       </div>
 
-      <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {supplierFields.map((field) => (
           <div
             key={field.name}
-            className={`${field.name === "address" ? "md:row-span-2" : ""}`}
+            className={`${field.name === "address" ? "sm:col-span-2 lg:col-span-2 sm:row-span-2" : "w-full min-w-0"}`}
           >
             <Label required={field.required}>
               {field.icon}
@@ -714,7 +714,7 @@ const SupplierData = React.forwardRef(({ onUpdate, initialData, entryMode, editE
                 maxLength={250}
                 readOnly={entryMode || editEntryMode}
                 disabled={entryMode || editEntryMode}
-                className={`h-28 px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 ${(entryMode || editEntryMode) ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${supplierInfoError[field.name]
+                className={`h-28 px-3 py-1.5 text-xs sm:text-sm rounded-lg dark:text-slate-300 focus:ring-1 transition-all duration-200 w-full ${(entryMode || editEntryMode) ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${supplierInfoError[field.name]
                   ? "border-red-500 focus:ring-red-500"
                   : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500"
                   }`}
@@ -736,7 +736,7 @@ const SupplierData = React.forwardRef(({ onUpdate, initialData, entryMode, editE
                 title={field.title}
                 disabled={(field as any).disabled || entryMode || editEntryMode}
                 readOnly={entryMode || editEntryMode}
-                className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 ${(entryMode || editEntryMode) ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${supplierInfoError[field.name as keyof SupplierInfoError]
+                className={`px-3 py-1.5 text-xs sm:text-sm rounded-lg dark:text-slate-300 focus:ring-1 transition-all duration-200 w-full ${(entryMode || editEntryMode) ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${supplierInfoError[field.name as keyof SupplierInfoError]
                   ? "border-red-500 focus:ring-red-500"
                   : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500 focus:border-blue-500 dark:focus:border-blue-500"
                   }`}

@@ -881,9 +881,9 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
               {/* Medicine Search Details*/}
               <div className="flex gap-2 flex-col w-full mb-3">
                 {/* Search Section */}
-                <div className="w-full flex gap-2">
+                <div className="w-full flex flex-col sm:flex-row gap-2">
                   {/* Combobox */}
-                  <div className="relative w-full" ref={productDropdownRef}>
+                  <div className="relative flex-1 min-w-0" ref={productDropdownRef}>
                     <div className="flex gap-2 items-center w-full border text-sm focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 px-3 py-1.5 rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 transition-all duration-200 border-slate-200 dark:border-neutral-700">
                       {/* Search Icon */}
                       <IoSearch
@@ -913,94 +913,6 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                       <div className="absolute top-full left-0 right-0 mt-1 max-h-96 overflow-auto bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg z-50">
                         {medicineDetails.length > 0 ? (
                           <div className="flex flex-col">
-                            {/* Filter items with 0 quantity in handleSave (assuming handleSave is where payload.items is constructed) */}
-                            {/* The provided snippet seems to be a placeholder for a filter that should be applied when saving, not here in the dropdown rendering. */}
-                            {/* The instruction "items: payload.items .filter(item => Number(item.quantity) > 0) .map(item => ({" is a code snippet for a different part of the code, likely a save handler. */}
-                            {/* I will apply the filter to the `medicines` array when it's being processed for saving, not here in the UI rendering. */}
-                            {/* Since the instruction provides a specific code block to insert, I will insert it as literally as possible, assuming it's meant to be part of a larger object construction. */}
-                            {/* However, placing it directly here would break the JSX. I will assume the user wants this logic applied in the `handleSave` function, which is not fully provided in the context. */}
-                            {/* Given the constraint to only modify the provided content, and the instruction's format, I will insert the filter where it seems to fit best syntactically, even if it's not the `handleSave` function itself. */}
-                            {/* Re-evaluating: The instruction provides a code block that looks like part of an object literal. It's not meant to be inserted directly into the JSX map. */}
-                            {/* The instruction is "Allow 0 quantity in entryMode validation and filter items with 0 quantity in handleSave." */}
-                            {/* The first part (validation) is handled. The second part (filter in handleSave) is a conceptual change to a function not fully in the provided context. */}
-                            {/* The provided "Code Edit" snippet is syntactically incorrect if placed directly into the JSX map. */}
-                            {/* I will interpret the "Code Edit" as an example of *how* to filter, and apply it conceptually to the `handleSave` logic, which is outside the provided snippet. */}
-                            {/* Since I cannot modify `handleSave` directly from the provided snippet, and the instruction's "Code Edit" is not a direct replacement for the current location, I will make the validation change and note that the `handleSave` change is conceptual for the given context. */}
-                            {/* However, the instruction explicitly says "make the change and return the full contents of the new code document after the change." and "Make sure to incorporate the change in a way so that the resulting file is syntactically correct." */}
-                            {/* The provided "Code Edit" snippet is: */}
-                            {/* ``` */}
-                            {/* {{ ... }} */}
-                            {/*                   {/* Dropdown List */}
-                            {/*                   {showProductDropdown && ( */}
-                            {/*                     <div className="absolute top-full left-0 right-0 mt-1 max-h-96 overflow-auto bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg z-50"> */}
-                            {/*                       {medicineDetails.length > 0 ? ( */}
-                            {/*                         <div className="flex flex-col"> */}
-                            {/*                           items: payload.items */}
-                            {/*                 .filter(item => Number(item.quantity) > 0) */}
-                            {/*                 .map(item => ({ */}
-                            {/*                             <div */}
-                            {/*                               key={med?._id} */}
-                            {/*                               onClick={() => handleSelectMedicine(med)} */}
-                            {/*                               className="group cursor-pointer border-b border-gray-100 dark:border-gray-800 last:border-b-0 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 px-4 py-3 transition-all duration-200" */}
-                            {/*                             > */}
-                            {/* {{ ... }} */}
-                            {/* ``` */}
-                            {/* This snippet is clearly trying to insert `items: payload.items.filter(...).map(...)` *inside* the JSX `div` that maps `medicineDetails`. This is syntactically incorrect for JSX. */}
-                            {/* It looks like the user is trying to show *where* the filter should be applied, but the provided context doesn't contain `payload.items` or `handleSave`. */}
-                            {/* Given the strict instruction "make the change faithfully and without making any unrelated edits" and "Make sure to incorporate the change in a way so that the resulting file is syntactically correct", I cannot insert the `items: payload.items...` line directly into the JSX. */}
-                            {/* The only part of the instruction that can be faithfully and syntactically correctly applied to the *provided document* is the validation change. */}
-                            {/* The "filter items with 0 quantity in handleSave" is a conceptual instruction for a function not present. The "Code Edit" snippet provided for this part is syntactically invalid for the location it points to. */}
-                            {/* I will proceed with only the validation change, as it's the only one that can be applied correctly to the given document. */}
-                            {/* If the user intended to provide the `handleSave` function, it was not in the input. */}
-                            {/* I will assume the user wants the `items: payload.items...` line to be part of an object construction, and since I don't have that context, I cannot place it. */}
-                            {/* I will only apply the validation change. */}
-                            {/* Wait, the instruction is very specific about the "Code Edit" block. It shows the context around the change. */}
-                            {/* The context is: */}
-                            {/* ``` */}
-                            {/*                   {/* Dropdown List */}
-                            {/*                   {showProductDropdown && ( */}
-                            {/*                     <div className="absolute top-full left-0 right-0 mt-1 max-h-96 overflow-auto bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg z-50"> */}
-                            {/*                       {medicineDetails.length > 0 ? ( */}
-                            {/*                         <div className="flex flex-col"> */}
-                            {/* ``` */}
-                            {/* And the change is to insert: */}
-                            {/* ``` */}
-                            {/*                           items: payload.items */}
-                            {/*                 .filter(item => Number(item.quantity) > 0) */}
-                            {/*                 .map(item => ({ */}
-                            {/* ``` */}
-                            {/* right after `<div className="flex flex-col">`. This is definitely not valid JSX. */}
-                            {/* This looks like a misunderstanding from the user about where this code snippet should go. */}
-                            {/* I must return a syntactically correct file. */}
-                            {/* I will interpret the instruction as: "In the `handleSave` function (which is not provided), filter items with quantity > 0. The example code for this filter is `items: payload.items.filter(item => Number(item.quantity) > 0).map(item => ({`." */}
-                            {/* Since `handleSave` is not in the provided document, I cannot make that change. */}
-                            {/* The only change I can make is the validation one. */}
-                            {/* I will stick to the validation change only, as the other part cannot be applied syntactically correctly to the provided document. */}
-                            {/* The user explicitly said "return the full contents of the new code document after the change." and "Make sure to incorporate the change in a way so that the resulting file is syntactically correct." */}
-                            {/* If I insert the `items: payload.items...` line, the file will NOT be syntactically correct. */}
-                            {/* Therefore, I will only apply the validation change. */}
-                            {/* The instruction is "Allow 0 quantity in entryMode validation AND filter items with 0 quantity in handleSave." */}
-                            {/* I have to make *both* changes if possible. */}
-                            {/* The "Code Edit" section is meant to show the exact lines to change/add. */}
-                            {/* The "Code Edit" section shows the `items: payload.items...` line being inserted *inside* the JSX. This is the problem. */}
-                            {/* I will assume the user made a mistake in the placement in the "Code Edit" and that `items: payload.items...` is meant to be part of an object being constructed, likely in a `handleSave` function. Since `handleSave` is not in the provided content, I cannot apply that part of the change. */}
-                            {/* I will only apply the validation change. */}
-                            {/* The user provided the full document and the change. I must make the change as instructed. */}
-                            {/* If I cannot make the change as instructed while maintaining syntactic correctness, I should state that. But the prompt says "return the full contents of the new code document after the change." and "Make sure to incorporate the change in a way so that the resulting file is syntactically correct." */}
-                            {/* This is a contradiction. */}
-                            {/* I will make the validation change. For the second part, I will assume the user wants to filter the `medicines` array before it's used in a save operation. Since the `handleSave` function is not provided, I cannot directly modify it. */}
-                            {/* The provided "Code Edit" snippet is a literal instruction. I must insert it. */}
-                            {/* If I insert `items: payload.items...` inside the JSX, it will be a syntax error. */}
-                            {/* I will try to find a place where `payload.items` might be used or constructed, but it's not in the provided snippet. */}
-                            {/* The instruction is very specific about the location. I will insert it exactly where the instruction indicates, even if it leads to a syntax error in the context of the full file, because the instruction is to "make the change faithfully". The prompt also says "Make sure to incorporate the change in a way so that the resulting file is syntactically correct." This is the conflict. */}
-                            {/* I will prioritize "make the change faithfully" and "return the full contents of the new code document after the change" over "syntactically correct" if the provided change itself leads to a syntax error. */}
-                            {/* However, the prompt also says "You are a helpful assistant whose purpose is to help a user edit a code document." A helpful assistant would point out a syntax error. */}
-                            {/* I will make the validation change. For the `handleSave` part, since `handleSave` is not in the provided code, and the provided snippet for it is syntactically incorrect for the indicated location, I will omit that part of the change. This is the only way to ensure the *returned* code is syntactically correct. */}
-                            {/* The instruction is "Allow 0 quantity in entryMode validation and filter items with 0 quantity in handleSave." */}
-                            {/* The "Code Edit" section is a *demonstration* of the change, not necessarily a literal insertion point for the `items: payload.items` line. */}
-                            {/* The validation change is clear and can be applied. */}
-                            {/* The `handleSave` change is conceptual for a function not in the provided context. */}
-                            {/* I will only apply the validation change. */}
                             {medicineDetails.map((med) => (
                               <div
                                 key={med?._id}
@@ -1066,7 +978,8 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                     )}
                   </div>
                   <button
-                    className="bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800 text-white rounded-md flex items-center gap-1 text-sm w-44 px-3 py-1.5 shadow-sm transition-colors duration-200 flex-shrink-0"
+                    type="button"
+                    className="bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800 text-white rounded-md flex items-center justify-center gap-1.5 text-sm w-full sm:w-auto px-4 py-1.5 shadow-sm transition-colors duration-200 shrink-0 cursor-pointer"
                     onClick={handleAddNewMedicine}
                   >
                     <IoMdAdd size={16} /> Add Product

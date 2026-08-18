@@ -269,11 +269,11 @@ export default function WarehouseList() {
         {
             key: "name",
             header: "Warehouse Name",
-            className: "w-1/2 min-w-[200px]",
+            className: "w-1/2",
             render: (w: Warehouse) => (
                 <div>
                     <span title={w.name} className="font-semibold text-slate-900 dark:text-white block cursor-help">
-                        {w.name && w.name.length > 25 ? `${w.name.slice(0, 25)}...` : (w.name || "-")}
+                        {w.name || "-"}
                     </span>
                     {(w.phone || w.gstin) && (
                         <span className="text-[11px] text-slate-400 font-mono">
@@ -286,11 +286,11 @@ export default function WarehouseList() {
         {
             key: "address",
             header: "Address & Location",
-            className: "w-1/2 min-w-[250px]",
+            className: "w-1/2",
             render: (w: Warehouse) => (
                 <div>
                     <span title={w.address} className="text-slate-700 dark:text-slate-300 block cursor-help">
-                        {w.address && w.address.length > 25 ? `${w.address.slice(0, 25)}...` : (w.address || "-")}
+                        {w.address || "-"}
                     </span>
                     {w.pincode && <span className="text-[11px] text-slate-400 font-medium">PIN: {w.pincode}</span>}
                 </div>

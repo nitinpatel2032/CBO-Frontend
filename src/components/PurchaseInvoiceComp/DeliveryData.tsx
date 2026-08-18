@@ -568,9 +568,9 @@ const DeliveryData = React.forwardRef(({ onUpdate, initialData, entryMode, editE
         )}
       </div>
 
-      <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {deliveryFields.map((field) => (
-          <div key={field.name} className={field.name === "address" ? "md:row-span-2 col-span-2" : ""}>
+          <div key={field.name} className={field.name === "address" ? "sm:col-span-2 lg:col-span-2 sm:row-span-2" : "w-full min-w-0"}>
             <Label required={field.required}>{field.icon} {field.label}</Label>
             {field.name === "address" ? (
               <Textarea
@@ -584,7 +584,7 @@ const DeliveryData = React.forwardRef(({ onUpdate, initialData, entryMode, editE
                 disabled={entryMode || editEntryMode}
                 hint={deliveryInfoError[field.name as keyof DeliveryInfoError]}
                 error={Boolean(deliveryInfoError[field.name as keyof DeliveryInfoError])}
-                className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 w-full ${(entryMode || editEntryMode) ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${deliveryInfoError[field.name as keyof DeliveryInfoError]
+                className={`px-3 py-1.5 text-xs sm:text-sm rounded-lg dark:text-slate-300 focus:ring-1 transition-all duration-200 w-full ${(entryMode || editEntryMode) ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${deliveryInfoError[field.name as keyof DeliveryInfoError]
                   ? "border border-red-500 focus:ring-red-500"
                   : "border border-slate-200 dark:border-neutral-700 focus:ring-brand-500 focus:border-brand-500 dark:focus:border-brand-500"
                   }`}
@@ -601,7 +601,7 @@ const DeliveryData = React.forwardRef(({ onUpdate, initialData, entryMode, editE
                 disabled={entryMode || editEntryMode}
                 hint={deliveryInfoError[field.name as keyof DeliveryInfoError]}
                 error={Boolean(deliveryInfoError[field.name as keyof DeliveryInfoError])}
-                className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 ${(entryMode || editEntryMode) ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${deliveryInfoError[field.name as keyof DeliveryInfoError]
+                className={`px-3 py-1.5 text-xs sm:text-sm rounded-lg dark:text-slate-300 focus:ring-1 transition-all duration-200 w-full ${(entryMode || editEntryMode) ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${deliveryInfoError[field.name as keyof DeliveryInfoError]
                   ? "border border-red-500 focus:ring-red-500"
                   : "border border-slate-200 dark:border-neutral-700 focus:ring-brand-500 focus:border-brand-500 dark:focus:border-brand-500"
                   }`}

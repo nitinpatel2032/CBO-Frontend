@@ -188,50 +188,50 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
             </div>
 
             {/* Mobile Card View - Visible only on mobile */}
-            <div className="md:hidden divide-y divide-gray-200 dark:divide-gray-700">
+            <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-700/80 p-2 space-y-2.5">
                 {data.map((item) => {
                     const isInactive = item.isActive === false;
                     const cardBg = isInactive
-                        ? "bg-rose-50/90 dark:bg-rose-950/40"
-                        : "bg-white dark:bg-gray-800";
+                        ? "bg-rose-50/90 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/50"
+                        : "bg-white dark:bg-slate-800 border-slate-200/90 dark:border-slate-700/80";
 
                     return (
                         <div
                             key={item._id}
-                            className={`p-4 ${cardBg} hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors duration-150`}
+                            className={`p-3.5 sm:p-4 ${cardBg} hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors duration-150 rounded-xl border shadow-2xs`}
                         >
                             <div className="space-y-2.5">
                                 {columns.map((column, colIndex) => (
-                                    <div key={colIndex} className="flex justify-between items-start gap-3">
-                                        <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase min-w-[100px]">
-                                            {column.header}:
+                                    <div key={colIndex} className="flex flex-col gap-0.5">
+                                        <span className="text-[10px] font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider">
+                                            {column.header}
                                         </span>
-                                        <span className={`text-sm flex-1 text-right ${column.className || "text-gray-700 dark:text-gray-300"}`}>
+                                        <div className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium text-left break-words">
                                             {column.render ? (
                                                 column.render(item)
                                             ) : (() => {
                                                 const rawVal = String(item[column.key as keyof T] ?? "");
-                                                const isLong = rawVal.length > 25;
-                                                const displayVal = isLong ? `${rawVal.slice(0, 25)}...` : (rawVal || "-");
+                                                const isLong = rawVal.length > 35;
+                                                const displayVal = isLong ? `${rawVal.slice(0, 35)}...` : (rawVal || "-");
                                                 return (
                                                     <span title={rawVal} className={isLong ? "cursor-help" : ""}>
                                                         {displayVal}
                                                     </span>
                                                 );
                                             })()}
-                                        </span>
+                                        </div>
                                     </div>
                                 ))}
                                 {actions && (
-                                    <div className="flex justify-between items-center gap-3 pt-2 mt-2 border-t border-gray-200 dark:border-gray-700">
-                                        <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">
-                                            Actions:
+                                    <div className="flex justify-between items-center gap-2 pt-2.5 mt-2 border-t border-slate-100 dark:border-slate-700/80">
+                                        <span className="text-[10px] font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider">
+                                            Actions
                                         </span>
-                                        <div className="flex gap-2">
+                                        <div className="flex items-center gap-1.5">
                                             {onEdit && (
                                                 <button
                                                     onClick={() => onEdit(item)}
-                                                    className="p-2 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/30 rounded transition-colors"
+                                                    className="p-1.5 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-lg transition-colors cursor-pointer"
                                                     title="Edit"
                                                 >
                                                     <FiEdit size={18} />
@@ -240,19 +240,19 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
                                             {onToggleStatus && item.isActive !== undefined && (
                                                 <button
                                                     onClick={() => onToggleStatus(item)}
-                                                    className={`p-2 rounded transition-colors ${item.isActive
-                                                        ? "text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
+                                                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${item.isActive
+                                                        ? "text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
                                                         : "text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700"
                                                         }`}
                                                     title={item.isActive ? "Active" : "Inactive"}
                                                 >
-                                                    {item.isActive ? <FaToggleOn size={24} /> : <FaToggleOff size={24} />}
+                                                    {item.isActive ? <FaToggleOn size={22} /> : <FaToggleOff size={22} />}
                                                 </button>
                                             )}
                                             {onDelete && (canDelete ? canDelete(item) : true) && (
                                                 <button
                                                     onClick={() => onDelete(item)}
-                                                    className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded transition-colors"
+                                                    className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors cursor-pointer"
                                                     title="Delete"
                                                 >
                                                     <FiTrash2 size={18} />

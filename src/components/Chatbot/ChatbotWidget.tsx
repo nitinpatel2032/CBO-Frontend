@@ -685,15 +685,15 @@ export const ChatbotWidget: React.FC<ChatbotWidgetProps> = () => {
 
             <button
               onClick={() => setIsOpen(true)}
-              className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-600 text-white shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer flex items-center justify-center border-2 border-white/30 dark:border-white/10"
+              className="w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-600 text-white shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer flex items-center justify-center border-2 border-white/30 dark:border-white/10"
               title="Open CBO Assistant (Ctrl+/)"
               aria-label="Open CBO Assistant"
             >
-              <FaRobot size={24} className="text-white" />
+              <FaRobot size={21} className="text-white" />
               {/* Online pulse indicator */}
-              <span className="absolute top-0 right-0 flex h-3.5 w-3.5">
+              <span className="absolute top-0 right-0 flex h-3 w-3">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-white dark:border-slate-900"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-white dark:border-slate-900"></span>
               </span>
             </button>
           </div>
@@ -710,29 +710,29 @@ export const ChatbotWidget: React.FC<ChatbotWidgetProps> = () => {
           }`}
         >
           {/* Header */}
-          <div className="px-4 py-3 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white flex items-center justify-between shadow-sm shrink-0">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 bg-white/10 rounded-xl backdrop-blur-xs border border-white/20">
-                <FaRobot size={18} className="text-white" />
+          <div className="px-3.5 py-2.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white flex items-center justify-between shadow-sm shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="p-1.5 bg-white/10 rounded-lg backdrop-blur-xs border border-white/20 shrink-0">
+                <FaRobot size={16} className="text-white" />
               </div>
-              <div>
-                <h3 className="text-sm font-bold flex items-center gap-1.5 leading-tight">
-                  CBO Enterprise Assistant
-                  <HiSparkles className="text-amber-300 text-xs" />
+              <div className="min-w-0">
+                <h3 className="text-xs sm:text-sm font-bold flex items-center gap-1 leading-tight truncate">
+                  CBO Assistant
+                  <HiSparkles className="text-amber-300 text-xs shrink-0" />
                 </h3>
-                <p className="text-[11px] text-blue-100/90 flex items-center gap-1 font-medium">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                  AI Search & ERP Copilot
+                <p className="text-[10px] text-blue-100/90 flex items-center gap-1 font-medium truncate">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                  ERP AI Copilot
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1">
-              {/* Language Switcher without any icon */}
+            <div className="flex items-center gap-1 shrink-0">
+              {/* Language Switcher */}
               <button
                 type="button"
                 onClick={() => setLanguage((prev) => (prev === "en" ? "hi" : "en"))}
-                className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold tracking-wider transition-all cursor-pointer border border-white/20"
+                className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold tracking-wider transition-all cursor-pointer border border-white/20 flex items-center justify-center shrink-0"
                 title={language === "en" ? "Switch to Hindi (HI)" : "Switch to English (EN)"}
               >
                 {language === "hi" ? "HI" : "EN"}
@@ -749,41 +749,41 @@ export const ChatbotWidget: React.FC<ChatbotWidgetProps> = () => {
                     return !prev;
                   });
                 }}
-                className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                  isTtsEnabled ? "text-amber-300 bg-white/20" : "text-blue-100 hover:text-white hover:bg-white/10"
+                className={`h-7 w-7 sm:h-8 sm:w-8 rounded-lg transition-colors cursor-pointer flex items-center justify-center shrink-0 ${
+                  isTtsEnabled ? "text-amber-300 bg-white/25" : "text-blue-100 hover:text-white hover:bg-white/10"
                 }`}
                 title={isTtsEnabled ? "Voice Output: ON (Click to Mute)" : "Voice Output: OFF (Click to Speak Answers)"}
               >
-                {isTtsEnabled ? <FaVolumeUp size={13} /> : <FaVolumeMute size={13} />}
+                {isTtsEnabled ? <FaVolumeUp size={12} /> : <FaVolumeMute size={12} />}
               </button>
 
               <button
                 onClick={exportTranscript}
-                className="p-1.5 text-blue-100 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+                className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg text-blue-100 hover:text-white hover:bg-white/10 transition-colors cursor-pointer flex items-center justify-center shrink-0"
                 title="Export / Download Chat Transcript"
               >
-                {copied ? <FaCheckCircle size={13} className="text-emerald-300" /> : <FaDownload size={13} />}
+                {copied ? <FaCheckCircle size={12} className="text-emerald-300" /> : <FaDownload size={12} />}
               </button>
               <button
                 onClick={clearChat}
-                className="p-1.5 text-blue-100 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+                className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg text-blue-100 hover:text-white hover:bg-white/10 transition-colors cursor-pointer flex items-center justify-center shrink-0"
                 title="Clear Chat History"
               >
-                <FaTrashAlt size={13} />
+                <FaTrashAlt size={12} />
               </button>
               <button
                 onClick={() => setIsExpanded((prev) => !prev)}
-                className="hidden sm:inline-flex p-1.5 text-blue-100 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+                className="hidden sm:flex h-8 w-8 rounded-lg text-blue-100 hover:text-white hover:bg-white/10 transition-colors cursor-pointer items-center justify-center shrink-0"
                 title={isExpanded ? "Restore Size" : "Full Screen"}
               >
-                {isExpanded ? <FaCompress size={13} /> : <FaExpand size={13} />}
+                {isExpanded ? <FaCompress size={12} /> : <FaExpand size={12} />}
               </button>
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 text-blue-100 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+                className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg text-blue-100 hover:text-white hover:bg-white/10 transition-colors cursor-pointer flex items-center justify-center shrink-0 ml-0.5"
                 title="Close Assistant"
               >
-                <FaTimes size={15} />
+                <FaTimes size={14} />
               </button>
             </div>
           </div>
