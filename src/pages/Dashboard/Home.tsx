@@ -93,6 +93,7 @@ interface TopMedicine {
 export default function Home() {
   const [greet, setGreet] = useState("");
   const [iconData, setIconData] = useState<React.ReactNode>(null);
+  const [userName, setUserName] = useState("ADMIN");
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [chartData, setChartData] = useState<ChartData[]>([]);
   const [topMedicines, setTopMedicines] = useState<TopMedicine[]>([]);
@@ -115,6 +116,21 @@ export default function Home() {
     }
     setGreet(greeting);
     setIconData(icon);
+
+    // Fetch user name for personalized greeting
+    import("js-cookie").then((Cookies) => {
+      const uid = Cookies.default.get("cbo_userId");
+      if (uid) {
+        axiosInstance
+          .get(`${BACKEND_URL}/users/${uid}`)
+          .then((res) => {
+            if (res.data?.data?.name) {
+              setUserName(res.data.data.name.split(" ")[0].toUpperCase());
+            }
+          })
+          .catch(() => {});
+      }
+    });
   }, []);
 
   const [selectedPeriod, setSelectedPeriod] = useState<string>("this_month");
@@ -215,7 +231,7 @@ export default function Home() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white dark:bg-slate-800 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
           <div>
             <h1 className="text-slate-800 dark:text-slate-200 font-bold text-xl flex items-center gap-x-1.5">
-              Good {greet} {iconData}, ADMIN
+              Good {greet} {iconData}, {userName}
             </h1>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Real-time inventory, GST & sales dashboard</p>
           </div>

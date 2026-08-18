@@ -6,12 +6,14 @@ export default function ThemeToggleButton() {
   return (
     <button
       onClick={toggleTheme}
-      className="relative flex items-center justify-center text-gray-500 transition-colors bg-white border border-gray-200 rounded-full hover:text-dark-900 h-11 w-11 hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+      className="relative flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700/80 rounded-xl hover:text-brand-600 dark:hover:text-white w-8 h-8 sm:w-9 sm:h-9 hover:bg-brand-50 dark:hover:bg-slate-700/80 shadow-2xs cursor-pointer shrink-0"
+      title="Toggle Dark / Light Theme"
+      aria-label="Toggle Theme"
     >
       <svg
         className="hidden dark:block"
-        width="20"
-        height="20"
+        width="18"
+        height="18"
         viewBox="0 0 20 20"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"

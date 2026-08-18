@@ -522,11 +522,11 @@ const PurchaseHistory = () => {
       <PageBreadcrumb pageTitle="Purchase History" />
 
       <div className="space-y-3.5">
-        <div className="flex justify-between items-center bg-slate-700 dark:bg-slate-800 px-4 py-2 rounded-t-xl text-white border-b border-slate-600/50 dark:border-slate-700/80 shadow-2xs min-h-[52px]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-700 dark:bg-slate-800 p-3 sm:px-4 sm:py-2.5 rounded-t-xl text-white border-b border-slate-600/50 dark:border-slate-700/80 shadow-2xs min-h-[52px]">
           <span className="text-base font-bold tracking-tight text-white dark:text-slate-100">Purchase History</span>
           <button
             onClick={() => navigate("/purchase-invoice")}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white text-slate-800 font-semibold text-xs rounded-lg shadow-sm hover:bg-slate-100 transition cursor-pointer shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 bg-white text-slate-800 font-semibold text-xs rounded-lg shadow-sm hover:bg-slate-100 transition cursor-pointer shrink-0 w-full sm:w-auto"
           >
             <FiPlus size={14} /> New Purchase
           </button>

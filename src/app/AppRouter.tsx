@@ -65,16 +65,26 @@ const AppRouter = () => {
         return;
       }
 
-      // Silent refresh via HttpOnly refresh cookie on browser restart / session restore
+      // Silent refresh via HttpOnly refresh cookie or fallback storage on browser restart / session restore
+      const storedRefreshToken =
+        Cookies.get(STORAGE_KEYS.REFRESH_TOKEN) ||
+        (typeof localStorage !== "undefined" ? localStorage.getItem("cbo_refreshToken") : "");
+
       axios
         .post(
           `${BACKEND_URL}${API_ENDPOINTS.AUTH.REFRESH_TOKEN}`,
-          {},
+          { refreshToken: storedRefreshToken || undefined },
           { withCredentials: true }
         )
         .then((res) => {
           if (res.data && res.data.token) {
             Cookies.set(STORAGE_KEYS.TOKEN, res.data.token, { expires: 30 });
+            if (res.data.refreshToken) {
+              Cookies.set(STORAGE_KEYS.REFRESH_TOKEN, res.data.refreshToken, { expires: 30 });
+              try {
+                localStorage.setItem("cbo_refreshToken", res.data.refreshToken);
+              } catch {}
+            }
             if (res.data.userId)
               Cookies.set(STORAGE_KEYS.USER_ID, res.data.userId, { expires: 30 });
             if (res.data.role)

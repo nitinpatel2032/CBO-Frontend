@@ -22,7 +22,6 @@ import Cookies from "js-cookie";
 import { STORAGE_KEYS, API_ENDPOINTS } from "../constants";
 
 const AppHeader: React.FC = () => {
-  const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
   const { isInstallable, isInstalled, promptInstall } = usePWA();
 
   // User Data State
@@ -65,10 +64,6 @@ const AppHeader: React.FC = () => {
     } else {
       toggleMobileSidebar();
     }
-  };
-
-  const toggleApplicationMenu = () => {
-    setApplicationMenuOpen(!isApplicationMenuOpen);
   };
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -125,19 +120,20 @@ const AppHeader: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 flex w-full h-14 items-center bg-slate-50/90 backdrop-blur-md border-b border-slate-200/80 z-999 dark:border-slate-800/80 dark:bg-slate-900/90 shadow-2xs">
-      <div className="flex flex-col lg:flex-row items-center justify-between grow h-full lg:px-6">
-        {/* Toogler Menu Icon */}
-        <div className="flex items-center justify-between w-full h-full gap-2 px-3 sm:gap-4 lg:justify-normal border-b lg:border-b-0 border-slate-200/80 dark:border-slate-800/80 lg:px-0">
+    <header className="sticky top-0 flex w-full h-14 items-center bg-slate-50/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 z-999 shadow-2xs">
+      <div className="flex items-center justify-between w-full h-full px-2.5 sm:px-4 lg:px-6">
+        {/* Left Section: 1. Menu Toggle Button -> 2. Logo -> Breadcrumb */}
+        <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
+          {/* 1. Menu Button */}
           <button
-            className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 text-slate-600 bg-white dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-slate-700/80 hover:text-brand-600 border border-slate-200/90 dark:border-slate-700/80 rounded-xl transition-all z-99999 dark:text-slate-300 lg:h-9 lg:w-9 shadow-2xs cursor-pointer"
+            className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 text-slate-600 bg-white dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-slate-700/80 hover:text-brand-600 border border-slate-200/90 dark:border-slate-700/80 rounded-xl transition-all dark:text-slate-300 shadow-2xs cursor-pointer shrink-0"
             onClick={handleToggle}
             aria-label="Toggle Sidebar"
           >
             {isMobileOpen ? (
               <svg
-                width="24"
-                height="24"
+                width="20"
+                height="20"
                 viewBox="0 0 24 24"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
@@ -167,77 +163,59 @@ const AppHeader: React.FC = () => {
             )}
           </button>
 
+          {/* 2. Logo */}
+          <Link to="/" className="flex items-center gap-1.5 shrink-0" title="Go to Dashboard">
+            <img
+              className="h-7 sm:h-8 w-auto object-contain"
+              src={logo}
+              alt="MANMED Logo"
+              draggable="false"
+            />
+          </Link>
+
           {/* Top Navbar Breadcrumb */}
-          <div className="hidden sm:flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300 ml-2">
+          <div className="hidden md:flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 ml-1 truncate">
             <Link to="/dashboard" className="hover:text-brand-500 transition-colors">
               Dashboard
             </Link>
             {currentPathName && (
               <>
                 <span className="text-slate-400 dark:text-slate-500 font-normal">/</span>
-                <span className="font-bold text-brand-600 dark:text-brand-400">
+                <span className="font-bold text-brand-600 dark:text-brand-400 truncate">
                   {currentPathName}
                 </span>
               </>
             )}
           </div>
-
-          <Link to="/" className="lg:hidden flex-shrink-0">
-            <img
-              className="dark:hidden w-12 sm:w-15"
-              src={logo}
-              alt="Logo"
-              draggable="false"
-            />
-            <img
-              className="hidden dark:inline-block w-12 sm:w-15"
-              src={logo}
-              alt="Logo"
-              draggable="false"
-            />
-          </Link>
-
-          <button
-            onClick={toggleApplicationMenu}
-            className="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 text-gray-700 rounded-lg z-99999 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800 lg:hidden"
-          >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                fillRule="evenodd"
-                clipRule="evenodd"
-                d="M5.99902 10.4951C6.82745 10.4951 7.49902 11.1667 7.49902 11.9951V12.0051C7.49902 12.8335 6.82745 13.5051 5.99902 13.5051C5.1706 13.5051 4.49902 12.8335 4.49902 12.0051V11.9951C4.49902 11.1667 5.1706 10.4951 5.99902 10.4951ZM17.999 10.4951C18.8275 10.4951 19.499 11.1667 19.499 11.9951V12.0051C19.499 12.8335 18.8275 13.5051 17.999 13.5051C17.1706 13.5051 16.499 12.8335 16.499 12.0051V11.9951C16.499 11.1667 17.1706 10.4951 17.999 10.4951ZM13.499 11.9951C13.499 11.1667 12.8275 10.4951 11.999 10.4951C11.1706 10.4951 10.499 11.1667 10.499 11.9951V12.0051C10.499 12.8335 11.1706 13.5051 11.999 13.5051C12.8275 13.5051 13.499 12.8335 13.499 12.0051V11.9951Z"
-                fill="currentColor"
-              />
-            </svg>
-          </button>
         </div>
-        <div
-          className={`${isApplicationMenuOpen ? "flex flex-wrap" : "hidden"
-            } items-center justify-between w-full gap-2 sm:gap-3 px-3 sm:px-4 py-2 bg-slate-50 dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700 mt-2 lg:mt-0 lg:border-none lg:bg-transparent lg:dark:bg-transparent lg:flex shadow-theme-md lg:justify-end lg:px-0 lg:py-0 lg:shadow-none transition-all`}
-        >
+
+        {/* Right Section: 3. Warehouse Name -> 4. User Profile -> 5. Mode Change Option */}
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {isInstallable && !isInstalled && (
             <button
               onClick={promptInstall}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold rounded-xl shadow-xs transition-all active:scale-95 cursor-pointer shrink-0"
+              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold rounded-xl shadow-xs transition-all active:scale-95 cursor-pointer shrink-0"
               title="Install CBO Progressive Web App"
             >
               <FaDownload size={11} />
-              <span className="inline">Install App</span>
+              <span>Install App</span>
             </button>
           )}
-          <WarehouseSelector />
+
+          {/* 3. Warehouse Selector */}
+          <div className="max-w-[120px] sm:max-w-[190px] md:max-w-none">
+            <WarehouseSelector />
+          </div>
+
+          {/* 4. User Profile */}
           <UserDropdown
             name={userInfo.name}
             profilePic={"/images/profile_pic/admin.png"}
             email={userInfo.email}
             clearAllCookies={clearAllCookies}
           />
+
+          {/* 5. Mode Change Option */}
           <ThemeToggleButton />
         </div>
       </div>

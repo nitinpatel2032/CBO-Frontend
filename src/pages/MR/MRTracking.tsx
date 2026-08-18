@@ -812,7 +812,7 @@ export default function MRTracking() {
 
             {/* Multiple Sample Medicines Section */}
             <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/80 space-y-2.5">
-              <div className="flex justify-between items-center">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block">
                     🎁 Sample Medicines Given (Optional)
@@ -824,7 +824,7 @@ export default function MRTracking() {
                 <button
                   type="button"
                   onClick={handleAddSampleItem}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/60 dark:hover:bg-brand-900 text-brand-700 dark:text-brand-300 rounded-lg border border-brand-200 dark:border-brand-800 transition cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/60 dark:hover:bg-brand-900 text-brand-700 dark:text-brand-300 rounded-lg border border-brand-200 dark:border-brand-800 transition cursor-pointer self-start sm:self-auto"
                 >
                   <FaPlus size={10} /> Add Sample Medicine
                 </button>
@@ -839,9 +839,9 @@ export default function MRTracking() {
                   {dcrFormData.sampleItems.map((item, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center gap-2 bg-white dark:bg-slate-800 p-2 rounded-lg border border-slate-200 dark:border-slate-700"
+                      className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700"
                     >
-                      <div className="flex-1 min-w-[200px]">
+                      <div className="flex-1 min-w-0">
                         <SearchableSelect
                           placeholder="Select sample product from catalog..."
                           searchPlaceholder="Search product by brand name..."
@@ -853,26 +853,28 @@ export default function MRTracking() {
                           }))}
                         />
                       </div>
-                      <div className="w-28 flex-shrink-0">
-                        <input
-                          type="number"
-                          min={1}
-                          value={item.quantity || ""}
-                          onChange={(e) =>
-                            handleUpdateSampleItem(idx, "quantity", Math.max(1, Number(e.target.value) || 1))
-                          }
-                          placeholder="Qty"
-                          className="w-full px-3 py-1.5 text-xs font-normal border rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-1 focus:ring-brand-500"
-                        />
+                      <div className="flex items-center gap-2 w-full sm:w-auto">
+                        <div className="w-full sm:w-28 flex-1 sm:flex-none">
+                          <input
+                            type="number"
+                            min={1}
+                            value={item.quantity || ""}
+                            onChange={(e) =>
+                              handleUpdateSampleItem(idx, "quantity", Math.max(1, Number(e.target.value) || 1))
+                            }
+                            placeholder="Qty"
+                            className="w-full px-3 py-1.5 text-xs font-normal border rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveSampleItem(idx)}
+                          className="p-2 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition cursor-pointer flex-shrink-0"
+                          title="Remove sample"
+                        >
+                          <FaTrash size={12} />
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveSampleItem(idx)}
-                        className="p-2 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition cursor-pointer flex-shrink-0"
-                        title="Remove sample"
-                      >
-                        <FaTrash size={12} />
-                      </button>
                     </div>
                   ))}
                 </div>

@@ -14,6 +14,7 @@ export interface LoginPayload {
 
 export interface LoginResponse {
   token: string;
+  refreshToken?: string;
   userId: string;
   role: string;
   permissions?: string[];
@@ -31,10 +32,16 @@ export const authService = {
       payload
     );
 
-    const { token, userId, role, permissions, assignedWarehouse } = response.data;
+    const { token, refreshToken, userId, role, permissions, assignedWarehouse } = response.data;
 
-    // Set cookies with 30-day client-side max age (matching 30-day refresh token)
+    // Store Access Token and Refresh Token for session maintenance
     Cookies.set(STORAGE_KEYS.TOKEN, token, { expires: 30 });
+    if (refreshToken) {
+      Cookies.set(STORAGE_KEYS.REFRESH_TOKEN, refreshToken, { expires: 30 });
+      try {
+        localStorage.setItem("cbo_refreshToken", refreshToken);
+      } catch {}
+    }
     Cookies.set(STORAGE_KEYS.USER_ID, userId, { expires: 30 });
     Cookies.set(STORAGE_KEYS.ROLE, role, { expires: 30 });
 
@@ -65,6 +72,9 @@ export const authService = {
       // Ignore network errors on logout, proceed with cookie cleanup
     } finally {
       Object.keys(Cookies.get()).forEach((cookie) => Cookies.remove(cookie));
+      try {
+        localStorage.removeItem("cbo_refreshToken");
+      } catch {}
       window.location.href = "/signin";
     }
   },

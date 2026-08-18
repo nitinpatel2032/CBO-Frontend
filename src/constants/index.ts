@@ -5,6 +5,7 @@
 
 export const STORAGE_KEYS = {
   TOKEN: "cbo_token",
+  REFRESH_TOKEN: "cbo_refreshToken",
   USER_ID: "cbo_userId",
   ROLE: "cbo_role",
   PERMISSIONS: "cbo_permissions",

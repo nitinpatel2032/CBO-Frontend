@@ -66,11 +66,12 @@ export const WarehouseSelector: React.FC = () => {
   if (warehouses.length <= 1 && !selectedWarehouseId) return null;
 
   return (
-    <div className="flex items-center bg-slate-100 dark:bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+    <div className="flex items-center bg-white dark:bg-slate-800/90 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl border border-slate-200/90 dark:border-slate-700/80 shadow-2xs">
       <select
         value={selectedWarehouseId}
         onChange={handleWarehouseChange}
-        className="bg-transparent text-sm font-medium text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer pr-1"
+        className="bg-transparent text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer max-w-[100px] sm:max-w-[160px] md:max-w-none truncate"
+        title="Switch Warehouse"
       >
         {warehouses.map((wh) => (
           <option key={wh._id} value={wh._id} className="dark:bg-slate-900 dark:text-white">

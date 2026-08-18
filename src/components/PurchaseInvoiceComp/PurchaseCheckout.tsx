@@ -75,7 +75,7 @@ const PurchaseCheckout = ({ setCheckout, medicines, paymentTerms = "", onPayment
   }, [medicines, setCheckout]);
 
   return (
-    <div className="w-1/4 flex flex-col border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 shadow-sm h-fit sticky top-20">
+    <div className="w-full lg:w-1/4 flex flex-col border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 shadow-sm h-fit sticky top-20">
       {/* Header */}
       <div className="w-full bg-brand-600 dark:bg-slate-800/95 px-4 h-[50px] text-center text-sm font-bold tracking-wide uppercase rounded-t-xl text-white shadow-2xs border-b border-brand-700/50 dark:border-slate-700/80 flex items-center justify-center">
         Summary

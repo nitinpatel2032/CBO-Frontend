@@ -555,23 +555,25 @@ const PurchaseEntryList = () => {
 
       <div className="space-y-3.5">
         {/* Header with Create Entry Controls */}
-        <div className="flex justify-between items-center bg-slate-700 dark:bg-slate-800 px-4 py-2 rounded-t-xl text-white border-b border-slate-600/50 dark:border-slate-700/80 shadow-2xs min-h-[52px]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-700 dark:bg-slate-800 p-3 sm:px-4 sm:py-2.5 rounded-t-xl text-white border-b border-slate-600/50 dark:border-slate-700/80 shadow-2xs min-h-[52px]">
           <span className="text-base font-bold tracking-tight text-white dark:text-slate-100">
             Purchase Entry History
           </span>
 
-          <div className="flex gap-3 items-center">
-            <SearchableSelect
-              placeholder="Select Pending PO..."
-              value={selectedPendingPO}
-              onChange={(val) => setSelectedPendingPO(val)}
-              options={pendingPOs}
-              className="w-60 text-slate-900"
-            />
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 items-stretch sm:items-center w-full sm:w-auto">
+            <div className="w-full sm:w-60">
+              <SearchableSelect
+                placeholder="Select Pending PO..."
+                value={selectedPendingPO}
+                onChange={(val) => setSelectedPendingPO(val)}
+                options={pendingPOs}
+                className="w-full text-slate-900"
+              />
+            </div>
             <button
               onClick={handleCreateEntry}
               disabled={!selectedPendingPO}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 bg-white text-slate-800 font-semibold text-xs rounded-lg shadow-sm hover:bg-slate-100 transition cursor-pointer shrink-0 ${!selectedPendingPO ? "opacity-50 cursor-not-allowed" : ""
+              className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 bg-white text-slate-800 font-semibold text-xs rounded-lg shadow-sm hover:bg-slate-100 transition cursor-pointer shrink-0 ${!selectedPendingPO ? "opacity-50 cursor-not-allowed" : ""
                 }`}
             >
               <FiPlus size={14} />

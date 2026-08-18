@@ -31,17 +31,18 @@ const UserDropdown: React.FC<UserProps> = ({
     <div className="relative">
       <button
         onClick={toggleDropdown}
-        className="flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-200 hover:bg-gray-100 dark:hover:bg-gray-800/50"
+        className="flex items-center gap-1.5 p-1 sm:px-2.5 sm:py-1.5 rounded-xl transition-all duration-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 cursor-pointer"
+        aria-label="User Menu"
       >
-        <span className="overflow-hidden rounded-full h-9 w-9 ring-2 ring-indigo-500/20 dark:ring-indigo-400/20">
+        <span className="overflow-hidden rounded-full h-8 w-8 sm:h-9 sm:w-9 ring-2 ring-indigo-500/20 dark:ring-indigo-400/20 shrink-0">
           <img src={profilePic} alt="User" draggable="false" className="w-full h-full object-cover" />
         </span>
 
-        <span className="hidden sm:block font-medium text-sm text-gray-700 dark:text-gray-300">
+        <span className="hidden md:block font-semibold text-xs sm:text-sm text-slate-700 dark:text-slate-200">
           {name?.split(" ")[0]}
         </span>
         <svg
-          className={`stroke-gray-500 dark:stroke-gray-400 transition-transform duration-200 ${isOpen ? "rotate-180" : ""
+          className={`stroke-gray-500 dark:stroke-gray-400 transition-transform duration-200 hidden sm:block ${isOpen ? "rotate-180" : ""
             }`}
           width="16"
           height="16"

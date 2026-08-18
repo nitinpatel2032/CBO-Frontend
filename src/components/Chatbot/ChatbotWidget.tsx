@@ -89,7 +89,6 @@ const ENGLISH_QUICK_SUGGESTIONS = [
 export const ChatbotWidget: React.FC<ChatbotWidgetProps> = () => {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState<boolean>(false);
-  const [isDismissed, setIsDismissed] = useState<boolean>(false);
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const [input, setInput] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
@@ -172,7 +171,6 @@ export const ChatbotWidget: React.FC<ChatbotWidgetProps> = () => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey && e.key === "/") || (e.altKey && e.key.toLowerCase() === "c")) {
         e.preventDefault();
-        setIsDismissed(false);
         setIsOpen((prev) => !prev);
       }
     };
@@ -674,7 +672,7 @@ export const ChatbotWidget: React.FC<ChatbotWidgetProps> = () => {
   return (
     <>
       {/* Floating Action Button */}
-      {!isOpen && !isDismissed && (
+      {!isOpen && (
         <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[9999] pointer-events-none flex items-center justify-end">
           <div className="relative group/bot pointer-events-auto">
             {/* Tooltip shown ONLY when directly hovering the robot button */}
@@ -687,24 +685,16 @@ export const ChatbotWidget: React.FC<ChatbotWidgetProps> = () => {
 
             <button
               onClick={() => setIsOpen(true)}
-              className="p-3.5 sm:p-4 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-600 text-white shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer flex items-center justify-center border border-white/20"
+              className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-600 text-white shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer flex items-center justify-center border-2 border-white/30 dark:border-white/10"
               title="Open CBO Assistant (Ctrl+/)"
               aria-label="Open CBO Assistant"
             >
-              <FaRobot size={22} className="animate-bounce-subtle" />
-            </button>
-
-            {/* Small Cross Button to dismiss launcher for current session */}
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsDismissed(true);
-              }}
-              className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-slate-800 hover:bg-rose-500 text-slate-300 hover:text-white flex items-center justify-center text-[10px] shadow-md border-2 border-white dark:border-slate-900 transition-all cursor-pointer z-10"
-              title="Hide Assistant (Reload page to restore)"
-              aria-label="Hide Assistant"
-            >
-              <FaTimes size={9} />
+              <FaRobot size={24} className="text-white" />
+              {/* Online pulse indicator */}
+              <span className="absolute top-0 right-0 flex h-3.5 w-3.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-white dark:border-slate-900"></span>
+              </span>
             </button>
           </div>
         </div>

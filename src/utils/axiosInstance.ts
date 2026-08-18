@@ -89,14 +89,22 @@ axiosInstance.interceptors.response.use(
     isRefreshing = true;
 
     try {
+      const storedRefreshToken = Cookies.get(STORAGE_KEYS.REFRESH_TOKEN) || (typeof localStorage !== "undefined" ? localStorage.getItem("cbo_refreshToken") : "");
       const { data } = await axios.post(
         `${BACKEND_URL}${API_ENDPOINTS.AUTH.REFRESH_TOKEN}`,
-        {},
+        { refreshToken: storedRefreshToken || undefined },
         { withCredentials: true }
       );
 
       const newAccessToken: string = data.token;
       Cookies.set(STORAGE_KEYS.TOKEN, newAccessToken, { expires: 30 });
+
+      if (data.refreshToken) {
+        Cookies.set(STORAGE_KEYS.REFRESH_TOKEN, data.refreshToken, { expires: 30 });
+        try {
+          localStorage.setItem("cbo_refreshToken", data.refreshToken);
+        } catch {}
+      }
 
       if (data.userId) Cookies.set(STORAGE_KEYS.USER_ID, data.userId, { expires: 30 });
       if (data.role) Cookies.set(STORAGE_KEYS.ROLE, data.role, { expires: 30 });
@@ -113,9 +121,11 @@ axiosInstance.interceptors.response.use(
 
       originalRequest.headers["Authorization"] = `Bearer ${newAccessToken}`;
       return axiosInstance(originalRequest);
-    } catch (refreshError) {
+    } catch (refreshError: any) {
       processQueue(refreshError, null);
-      clearAuthAndRedirect();
+      if (refreshError?.response?.status === 401 || refreshError?.response?.status === 403) {
+        clearAuthAndRedirect();
+      }
       return Promise.reject(refreshError);
     } finally {
       isRefreshing = false;

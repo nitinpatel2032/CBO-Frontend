@@ -1101,9 +1101,9 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
             </p>
           </div>
         ) : (
-          <div className="w-full flex items-start gap-2 px-3">
+          <div className="w-full flex flex-col lg:flex-row items-start gap-4 px-2 sm:px-3">
             {/* Medicine List */}
-            <div className="w-3/4 flex flex-col gap-2 h-screen overflow-auto hover-scroll">
+            <div className="w-full lg:w-3/4 flex flex-col gap-3 max-h-screen overflow-auto hover-scroll">
               {medicines.map((med, index) => (
                 <div
                   key={index}
@@ -1217,7 +1217,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                   </div>
 
                   {/* Medicine Form Section */}
-                  <div className="w-full grid grid-cols-3 gap-3 px-3 pb-3">
+                  <div className="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 px-3 pb-3">
                     {medicineFields
                       .filter((field) => {
                         // Hide these fields in normal/edit mode, show only in entry mode
@@ -1240,7 +1240,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                           className={`${
                             field.name === "name" ||
                             field.name === "composition"
-                              ? "col-span-3"
+                              ? "col-span-full"
                               : ""
                           }`}
                         >
@@ -1654,7 +1654,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                     </div>
 
                     {/* GST Breakdown - View Only */}
-                    <div className="col-span-3 flex flex-wrap items-center justify-between gap-3 px-3.5 py-1.5 rounded-md border border-slate-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/30 text-xs sm:text-sm">
+                    <div className="col-span-full flex flex-wrap items-center justify-between gap-3 px-3.5 py-1.5 rounded-md border border-slate-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/30 text-xs sm:text-sm">
                       <span className="font-semibold text-slate-700 dark:text-slate-300 shrink-0">
                         GST Breakdown
                       </span>
@@ -1716,7 +1716,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                     </div>
 
                     {/* Actual Price */}
-                    <div className="col-span-3 flex flex-wrap justify-between items-center w-full px-4 py-2 rounded-md border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/30 gap-2">
+                    <div className="col-span-full flex flex-wrap justify-between items-center w-full px-4 py-2 rounded-md border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/30 gap-2">
                       <span className="font-semibold text-sm text-blue-800 dark:text-blue-300">
                         Total Product Price :
                       </span>

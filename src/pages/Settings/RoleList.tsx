@@ -254,16 +254,16 @@ export default function RoleList() {
                             />
                         </div>
 
-                        <div className="border rounded-md overflow-hidden">
-                            <table className="w-full text-sm text-left">
-                                <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                        <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-x-auto">
+                            <table className="w-full min-w-[480px] text-xs sm:text-sm text-left">
+                                <thead className="text-[11px] sm:text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                                     <tr>
-                                        <th className="px-4 py-3">Module</th>
-                                        <th className="px-4 py-3 text-center">Read</th>
-                                        <th className="px-4 py-3 text-center">Create</th>
-                                        <th className="px-4 py-3 text-center">Update</th>
-                                        <th className="px-4 py-3 text-center">Delete</th>
-                                        <th className="px-4 py-3 text-center">All</th>
+                                        <th className="px-3 sm:px-4 py-2.5 sm:py-3">Module</th>
+                                        <th className="px-2 sm:px-4 py-2.5 sm:py-3 text-center">Read</th>
+                                        <th className="px-2 sm:px-4 py-2.5 sm:py-3 text-center">Create</th>
+                                        <th className="px-2 sm:px-4 py-2.5 sm:py-3 text-center">Update</th>
+                                        <th className="px-2 sm:px-4 py-2.5 sm:py-3 text-center">Delete</th>
+                                        <th className="px-2 sm:px-4 py-2.5 sm:py-3 text-center">All</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
