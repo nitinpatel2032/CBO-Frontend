@@ -1,5 +1,5 @@
 // CBO ERP Enterprise Progressive Web App (PWA) Service Worker
-const CACHE_NAME = "cbo-erp-pwa-v2.1";
+const CACHE_NAME = "cbo-erp-pwa-v2.2";
 const OFFLINE_URL = "/offline.html";
 
 // Static App Shell assets to cache on install

@@ -1,13 +1,14 @@
-import { STORAGE_KEYS } from "@/constants";
+import { API_ENDPOINTS, STORAGE_KEYS } from "@/constants";
 import { useState, useEffect } from "react";
 import Cookies from "js-cookie";
 import axiosInstance from '../../helper/axiosInstance';
-import { FaUserCircle, FaSave, FaSignOutAlt, FaKey, FaEye, FaEyeSlash } from "react-icons/fa";
+import { FaUserCircle, FaSave, FaSignOutAlt, FaKey, FaEye, FaEyeSlash, FaDesktop, FaMobileAlt, FaTrash } from "react-icons/fa";
 import PageMeta from "../../components/common/PageMeta";
 import FormField from "../../components/common/FormField";
 import Toast from "../../components/common/Toast";
 import ConfirmModal from "../../components/common/ConfirmModal";
 import { BACKEND_URL } from "../../helper/BaseUrl";
+import authService from "../../services/authService";
 
 interface UserProfile {
     _id: string;
@@ -18,8 +19,25 @@ interface UserProfile {
     warehouseName?: string;
 }
 
+interface BrowserSession {
+    sessionId: string;
+    createdAt: string;
+    lastUsedAt: string;
+    ip?: string;
+    userAgent?: string;
+    isCurrent: boolean;
+}
+
+const describeBrowser = (userAgent = "") => {
+    const browser = /Edg\//.test(userAgent) ? "Edge" : /OPR\//.test(userAgent) ? "Opera" : /Chrome\//.test(userAgent) ? "Chrome" : /Firefox\//.test(userAgent) ? "Firefox" : /Safari\//.test(userAgent) ? "Safari" : "Browser";
+    const platform = /Android/.test(userAgent) ? "Android" : /iPhone|iPad/.test(userAgent) ? "iOS" : /Windows/.test(userAgent) ? "Windows" : /Mac OS/.test(userAgent) ? "macOS" : /Linux/.test(userAgent) ? "Linux" : "Unknown device";
+    return { browser, platform, mobile: /Android|iPhone|iPad|Mobile/.test(userAgent) };
+};
+
 export default function Profile() {
     const [loading, setLoading] = useState(false);
+    const [sessionsLoading, setSessionsLoading] = useState(true);
+    const [sessions, setSessions] = useState<BrowserSession[]>([]);
     const [userData, setUserData] = useState<UserProfile>({
         _id: "",
         name: "",
@@ -66,8 +84,21 @@ export default function Profile() {
 
     useEffect(() => {
         fetchProfile();
+        fetchSessions();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    const fetchSessions = async () => {
+        try {
+            setSessionsLoading(true);
+            const response = await axiosInstance.get(API_ENDPOINTS.AUTH.SESSIONS);
+            setSessions(response.data?.sessions || []);
+        } catch {
+            showToast("Failed to load logged-in browsers", "error");
+        } finally {
+            setSessionsLoading(false);
+        }
+    };
 
     const fetchProfile = async () => {
         if (!userId) return;
@@ -116,7 +147,7 @@ export default function Profile() {
                 mobileNo: userData.mobileNo
             });
             showToast("Profile updated successfully", "success");
-        } catch (error) {
+        } catch {
             showToast("Failed to update profile", "error");
         } finally {
             setLoading(false);
@@ -137,11 +168,16 @@ export default function Profile() {
             });
             showToast("Password updated successfully", "success");
             setPasswords({ currentPassword: "", newPassword: "", confirmPassword: "" });
-        } catch (error) {
+        } catch {
             showToast("Failed to update password", "error");
         } finally {
             setLoading(false);
         }
+    };
+
+    const clearLocalSession = async () => {
+        await authService.logout();
+        window.location.href = "/signin";
     };
 
     const handleLogout = () => {
@@ -150,10 +186,32 @@ export default function Profile() {
             title: "Logout",
             message: "Are you sure you want to sign out?",
             type: "warning",
-            onConfirm: () => {
-                Cookies.remove(STORAGE_KEYS.TOKEN);
-                Cookies.remove(STORAGE_KEYS.USER_ID);
-                window.location.href = "/signin";
+            onConfirm: clearLocalSession
+        });
+    };
+
+    const handleRevokeSession = (session: BrowserSession) => {
+        const device = describeBrowser(session.userAgent);
+        setConfirmModal({
+            isOpen: true,
+            title: session.isCurrent ? "Sign out this device" : "Log out browser",
+            message: `Log out ${device.browser} on ${device.platform}?`,
+            type: "warning",
+            onConfirm: async () => {
+                try {
+                    await axiosInstance.delete(API_ENDPOINTS.AUTH.SESSION_BY_ID(session.sessionId));
+                    if (session.isCurrent) {
+                        await authService.logout();
+                        window.location.href = "/signin";
+                        return;
+                    }
+                    setSessions((current) => current.filter((item) => item.sessionId !== session.sessionId));
+                    setConfirmModal((current) => ({ ...current, isOpen: false }));
+                    showToast("Browser logged out successfully", "success");
+                } catch {
+                    setConfirmModal((current) => ({ ...current, isOpen: false }));
+                    showToast("Could not log out that browser", "error");
+                }
             }
         });
     };
@@ -353,6 +411,53 @@ export default function Profile() {
                                     </button>
                                 </div>
                             </form>
+                        </div>
+
+                        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md p-6 border border-slate-200 dark:border-slate-700">
+                            <div className="flex items-start justify-between gap-3 mb-4 border-b border-slate-100 dark:border-slate-700 pb-3">
+                                <div>
+                                    <h3 className="text-lg font-semibold text-slate-800 dark:text-white flex items-center gap-2">
+                                        <FaDesktop className="text-slate-400" />
+                                        Logged-in browsers
+                                    </h3>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Review and log out devices that have access to your account.</p>
+                                </div>
+                                <button type="button" onClick={fetchSessions} disabled={sessionsLoading} className="text-xs font-medium text-blue-600 hover:text-blue-700 disabled:opacity-50">
+                                    Refresh
+                                </button>
+                            </div>
+
+                            {sessionsLoading ? (
+                                <p className="text-sm text-slate-500 py-4">Loading browsers...</p>
+                            ) : sessions.length === 0 ? (
+                                <p className="text-sm text-slate-500 py-4">No device sessions found. Your current session will appear after the next sign-in.</p>
+                            ) : (
+                                <div className="divide-y divide-slate-100 dark:divide-slate-700">
+                                    {sessions.map((session) => {
+                                        const device = describeBrowser(session.userAgent);
+                                        const DeviceIcon = device.mobile ? FaMobileAlt : FaDesktop;
+                                        return (
+                                            <div key={session.sessionId} className="flex items-center gap-3 py-3">
+                                                <div className="w-10 h-10 shrink-0 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300">
+                                                    <DeviceIcon />
+                                                </div>
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="flex items-center gap-2">
+                                                        <p className="text-sm font-medium text-slate-800 dark:text-white">{device.browser} on {device.platform}</p>
+                                                        {session.isCurrent && <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">This device</span>}
+                                                    </div>
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                                                        Last active {new Date(session.lastUsedAt).toLocaleString()}{session.ip ? ` · ${session.ip}` : ""}
+                                                    </p>
+                                                </div>
+                                                <button type="button" onClick={() => handleRevokeSession(session)} aria-label={`Log out ${device.browser} on ${device.platform}`} className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition-colors">
+                                                    <FaTrash />
+                                                </button>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>

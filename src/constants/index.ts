@@ -39,6 +39,9 @@ export const API_ENDPOINTS = {
     REGISTER: "/users/register",
     REFRESH_TOKEN: "/users/refresh-token",
     LOGOUT: "/users/logout",
+    LOGOUT_ALL: "/users/logout-all",
+    SESSIONS: "/users/sessions",
+    SESSION_BY_ID: (sessionId: string) => `/users/sessions/${sessionId}`,
     USER_BY_ID: (id: string) => `/users/${id}`,
   },
   SELLS: {
