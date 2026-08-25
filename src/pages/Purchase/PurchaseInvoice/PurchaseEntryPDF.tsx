@@ -293,12 +293,12 @@ const PurchaseEntryPDF = ({ data }: { data: PDFPurchaseData }) => {
   const grandTaxable = data.items.reduce(
     (s, i) => s + Number(i.taxableAmount || 0),
     0,
-  );
-  const grandGST = data.items.reduce((s, i) => s + Number(i.gstAmount || 0), 0);
+  ) + Number(data.cylinderCharges?.rate || 0);
+  const grandGST = data.items.reduce((s, i) => s + Number(i.gstAmount || 0), 0) + Number(data.cylinderCharges?.gstAmount || 0);
   const grandTotal = data.items.reduce(
     (s, i) => s + Number(i.totalAmount || 0),
     0,
-  );
+  ) + Number(data.cylinderCharges?.totalAmount || 0);
   const companyGstin = data.deliveryInfo?.gstin || "09AATCM5824C1Z7";
   const companyCin = data.deliveryInfo?.cin || "U21001UP2025PTC227613";
   const companyDl = [data.deliveryInfo?.dlNo1, data.deliveryInfo?.dlNo2]
@@ -446,6 +446,25 @@ const PurchaseEntryPDF = ({ data }: { data: PDFPurchaseData }) => {
                 </View>
               );
             })}
+
+            {Number(data.cylinderCharges?.rate || 0) > 0 && (
+              <View style={[S.dataRow, S.rowOverlap]} wrap={false}>
+                <BodyCell width={COL.SN}>{data.items.length + 1}</BodyCell>
+                <BodyCell width={COL.BRAND} textStyle={[S.lCell, { fontWeight: 700 }]}>Cylinder Charges</BodyCell>
+                <BodyCell width={COL.COMP}>-</BodyCell>
+                <BodyCell width={COL.HSN}>{data.cylinderCharges?.hsnCode || "-"}</BodyCell>
+                <BodyCell width={COL.BATCH}>-</BodyCell>
+                <BodyCell width={COL.ITEM}>-</BodyCell>
+                <BodyCell width={COL.PACK}>-</BodyCell>
+                <BodyCell width={COL.QTY}>-</BodyCell>
+                <BodyCell width={COL.MRP}>-</BodyCell>
+                <BodyCell width={COL.RATE} textStyle={S.rCell}>{fmt2(data.cylinderCharges?.rate || 0)}</BodyCell>
+                <BodyCell width={COL.AMOUNT} textStyle={S.rCell}>{fmt2(data.cylinderCharges?.rate || 0)}</BodyCell>
+                <BodyCell width={COL.GST}>{fmt2(data.cylinderCharges?.gstRate || 0)}%</BodyCell>
+                <BodyCell width={COL.GST_AMOUNT} textStyle={S.rCell}>{fmt2(data.cylinderCharges?.gstAmount || 0)}</BodyCell>
+                <BodyCell width={COL.TOTAL} textStyle={S.rCell} cellStyle={S.noRight}>{fmt2(data.cylinderCharges?.totalAmount || 0)}</BodyCell>
+              </View>
+            )}
 
             <View style={[S.tRow, S.rowOverlap]} wrap={false}>
               <View

@@ -13,6 +13,7 @@ interface CheckoutInfo {
   paidAmount: number;
   dueAmount: number;
   status: string;
+  cylinderCharges: { hsnCode: string; gstRate: number; rate: number; gstAmount: number; totalAmount: number };
 }
 
 interface MedicineInfo {
@@ -29,9 +30,10 @@ interface Props {
   paymentTerms?: string;
   onPaymentTermsChange?: (value: string) => void;
   entryMode?: boolean;
+  cylinderCharges: CheckoutInfo["cylinderCharges"];
 }
 
-const PurchaseCheckout = ({ setCheckout, medicines, paymentTerms = "", onPaymentTermsChange }: Props) => {
+const PurchaseCheckout = ({ setCheckout, medicines, paymentTerms = "", onPaymentTermsChange, cylinderCharges }: Props) => {
   /* ------- States ------- */
   const [grossAmount, setGrossAmount] = useState(0);
   const [totalGST, setTotalGST] = useState(0);
@@ -56,8 +58,10 @@ const PurchaseCheckout = ({ setCheckout, medicines, paymentTerms = "", onPayment
     });
 
     // High precision currency rounding
-    const finalGross = roundCurrency(gross);
-    const finalGst = roundCurrency(gst);
+    const chargeGst = roundCurrency(cylinderCharges.rate * cylinderCharges.gstRate / 100);
+    const chargeTotal = roundCurrency(cylinderCharges.rate + chargeGst);
+    const finalGross = roundCurrency(gross + cylinderCharges.rate);
+    const finalGst = roundCurrency(gst + chargeGst);
     const finalNet = roundCurrency(finalGross + finalGst);
 
     setGrossAmount(finalGross);
@@ -71,8 +75,15 @@ const PurchaseCheckout = ({ setCheckout, medicines, paymentTerms = "", onPayment
       paidAmount: 0,
       dueAmount: finalNet,
       status: "completed",
+      cylinderCharges: { ...cylinderCharges, gstAmount: chargeGst, totalAmount: chargeTotal },
     });
-  }, [medicines, setCheckout]);
+  }, [
+    medicines,
+    cylinderCharges.hsnCode,
+    cylinderCharges.rate,
+    cylinderCharges.gstRate,
+    setCheckout,
+  ]);
 
   return (
     <div className="w-full lg:w-1/4 flex flex-col border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 shadow-sm h-fit sticky top-20">

@@ -80,6 +80,13 @@ export interface PDFPurchaseData {
   finalAmount: number;
   grossAmount: number;
   totalGST: number;
+  cylinderCharges?: {
+    hsnCode: string;
+    gstRate: number;
+    rate: number;
+    gstAmount: number;
+    totalAmount: number;
+  };
 
   deliveryDate?: string;
 

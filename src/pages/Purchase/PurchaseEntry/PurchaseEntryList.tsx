@@ -112,6 +112,7 @@ interface Purchase {
   grossAmount: number;
   totalGST: number;
   netAmount: number;
+  cylinderCharges?: { hsnCode: string; gstRate: number; rate: number; gstAmount: number; totalAmount: number };
   status: "PENDING" | "PARTIAL" | "COMPLETED" | "CANCELLED";
   hasSales?: boolean;
   poId?: string;
@@ -336,6 +337,7 @@ const PurchaseEntryList = () => {
     finalAmount: purchase.netAmount,
     grossAmount: purchase.grossAmount,
     totalGST: purchase.totalGST,
+    cylinderCharges: purchase.cylinderCharges,
     items: (purchase.items || []).map((item) => {
       const taxableAmount =
         item.taxableAmount !== undefined

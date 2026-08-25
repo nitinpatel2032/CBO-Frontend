@@ -87,6 +87,7 @@ interface CheckoutInfo {
   paidAmount: number;
   dueAmount: number;
   status: string;
+  cylinderCharges: { hsnCode: string; gstRate: number; rate: number; gstAmount: number; totalAmount: number };
 }
 
 interface MedicineFieldConfig {
@@ -111,6 +112,7 @@ interface Props {
   editEntryMode?: boolean;
   purchaseStatus?: string;
   isIntra: boolean;
+  initialCylinderCharges?: CheckoutInfo["cylinderCharges"];
 }
 
 const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
@@ -125,6 +127,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
       editEntryMode,
       purchaseStatus,
       isIntra,
+      initialCylinderCharges,
     },
     ref,
   ) => {
@@ -283,7 +286,20 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
       paidAmount: 0,
       dueAmount: 0,
       status: "completed",
+      cylinderCharges: initialCylinderCharges || { hsnCode: "", gstRate: 0, rate: 0, gstAmount: 0, totalAmount: 0 },
     });
+    const [cylinderCharges, setCylinderCharges] = useState<{
+      hsnCode: string; gstRate: number | string; rate: number | string; gstAmount: number; totalAmount: number;
+    }>(
+      initialCylinderCharges || { hsnCode: "", gstRate: "", rate: "", gstAmount: 0, totalAmount: 0 },
+    );
+    const cylinderChargesTouchedRef = useRef(false);
+
+    useEffect(() => {
+      if (initialCylinderCharges && !cylinderChargesTouchedRef.current) {
+        setCylinderCharges((current) => JSON.stringify(current) === JSON.stringify(initialCylinderCharges) ? current : initialCylinderCharges);
+      }
+    }, [initialCylinderCharges]);
 
     useEffect(() => {
       onUpdate({ medicine: medicines, checkout });
@@ -1644,15 +1660,27 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                   </div>
                 </div>
               ))}
+              {entryMode && <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4">
+                <div className="mb-3 text-sm font-bold uppercase text-slate-700 dark:text-slate-200">Cylinder Charges</div>
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                  <div><Label>HSN Code</Label><Input placeholder="Enter HSN Code" value={cylinderCharges.hsnCode} onChange={(e) => { cylinderChargesTouchedRef.current = true; setCylinderCharges((v) => ({ ...v, hsnCode: e.target.value })); }} /></div>
+                  <div><Label>Rate</Label><Input type="number" min="0" placeholder="Enter Rate" value={cylinderCharges.rate} onChange={(e) => { cylinderChargesTouchedRef.current = true; setCylinderCharges((v) => ({ ...v, rate: e.target.value === "" ? "" : Math.max(0, Number(e.target.value)) })); }} /></div>
+                  <div><Label>GST (%)</Label><Input type="number" min="0" max="100" placeholder="Enter GST" value={cylinderCharges.gstRate} onChange={(e) => { cylinderChargesTouchedRef.current = true; setCylinderCharges((v) => ({ ...v, gstRate: e.target.value === "" ? "" : Math.min(100, Math.max(0, Number(e.target.value))) })); }} /></div>
+                </div>
+              </div>}
             </div>
 
             {/* Checkout */}
             <PurchaseCheckout
               setCheckout={setCheckout}
               medicines={medicines}
+              cylinderCharges={entryMode ? {
+                ...cylinderCharges,
+                rate: Number(cylinderCharges.rate) || 0,
+                gstRate: Number(cylinderCharges.gstRate) || 0,
+              } : { hsnCode: "", gstRate: 0, rate: 0, gstAmount: 0, totalAmount: 0 }}
               paymentTerms={paymentTerms}
               onPaymentTermsChange={onPaymentTermsChange}
-              entryMode={entryMode}
             />
           </div>
         )}

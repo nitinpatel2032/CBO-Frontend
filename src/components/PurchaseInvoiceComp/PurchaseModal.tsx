@@ -93,6 +93,13 @@ export interface PurchaseModalType {
   receivedTotalGST?: number;
   poId?: string;
   isEntry?: boolean;
+  cylinderCharges?: {
+    hsnCode: string;
+    gstRate: number;
+    rate: number;
+    gstAmount: number;
+    totalAmount: number;
+  };
 }
 
 interface Props {
@@ -605,6 +612,31 @@ const PurchaseModal: React.FC<Props> = ({
                   </tr>
                 );
               })}
+              {isEntryView && Number(purchase.cylinderCharges?.rate || 0) > 0 && (
+                <tr className="bg-amber-50/70 dark:bg-amber-950/20">
+                  <td className="px-3 py-2 text-sm font-bold text-slate-900 dark:text-slate-100">
+                    Cylinder Charges
+                  </td>
+                  <td className="px-3 py-2 text-xs text-center text-gray-500">-</td>
+                  <td className="px-3 py-2 text-xs text-center text-gray-500">-</td>
+                  <td className="px-3 py-2 text-xs text-center font-mono text-gray-700 dark:text-gray-300">
+                    {purchase.cylinderCharges?.hsnCode || "-"}
+                  </td>
+                  <td className="px-3 py-2 text-xs text-center text-gray-500">-</td>
+                  <td className="px-3 py-2 text-xs text-center text-gray-500">-</td>
+                  <td className="px-3 py-2 text-sm text-center text-gray-500">-</td>
+                  <td className="px-3 py-2 text-sm text-right text-gray-500">-</td>
+                  <td className="px-3 py-2 text-sm text-right font-medium">
+                    {formatCurrency(purchase.cylinderCharges?.rate || 0)}
+                  </td>
+                  <td className="px-3 py-2 text-sm text-center">
+                    <Badge variant="green" size="sm">{purchase.cylinderCharges?.gstRate || 0}%</Badge>
+                  </td>
+                  <td className="px-3 py-2 text-sm text-right font-bold text-blue-600 dark:text-blue-400">
+                    {formatCurrency(purchase.cylinderCharges?.totalAmount || 0)}
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

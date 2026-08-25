@@ -103,6 +103,7 @@ const PurchaseInvoice = () => {
     grossAmount: 0,
     totalGST: 0,
     netAmount: 0,
+    cylinderCharges: { hsnCode: "", gstRate: 0, rate: 0, gstAmount: 0, totalAmount: 0 },
     paidAmount: 0,
     dueAmount: 0,
     status: "",
@@ -209,6 +210,9 @@ const PurchaseInvoice = () => {
             grossAmount: purchaseData.grossAmount || 0,
             totalGST: purchaseData.totalGST || 0,
             netAmount: purchaseData.netAmount || 0,
+            cylinderCharges: purchaseData.isEditingEntry
+              ? purchaseData.cylinderCharges || { hsnCode: "", gstRate: 0, rate: 0, gstAmount: 0, totalAmount: 0 }
+              : { hsnCode: "", gstRate: 0, rate: 0, gstAmount: 0, totalAmount: 0 },
             paidAmount: purchaseData.paidAmount || 0,
             dueAmount: purchaseData.dueAmount || 0,
             status: purchaseData.status || "",
@@ -608,6 +612,7 @@ const PurchaseInvoice = () => {
               supplierId: finalSupplierId,
               paymentTerms: payload.paymentTerms,
               deliveryInfo: payload.deliveryInfo,
+              cylinderCharges: payload.cylinderCharges,
               supplierInfo: payload.supplierInfo,
               warehouseId: payload.warehouseId,
               items: payload.items
@@ -648,6 +653,7 @@ const PurchaseInvoice = () => {
               );
             }
             invalidateListCache("pending_pos");
+            invalidateListCache("purchase_detail_");
             setTimeout(() => navigate("/purchase-entry"), 1000);
           } else {
             // Create or Edit Purchase Order (Without Batch Details)
@@ -821,6 +827,7 @@ const PurchaseInvoice = () => {
             editEntryMode={editEntryMode}
             purchaseStatus={payload.status}
             initialItems={loadedItems.length > 0 ? loadedItems : undefined}
+            initialCylinderCharges={entryMode ? payload.cylinderCharges : undefined}
             paymentTerms={payload.paymentTerms}
             onPaymentTermsChange={(value) =>
               setPayload((prev) => ({ ...prev, paymentTerms: value }))
@@ -835,6 +842,7 @@ const PurchaseInvoice = () => {
                 finalAmount: data.checkout.netAmount, // Sync finals
                 paidAmount: data.checkout.paidAmount,
                 dueAmount: data.checkout.dueAmount,
+                cylinderCharges: entryMode ? data.checkout.cylinderCharges : undefined,
               }))
             }
             isIntra={isIntraState(payload.supplierInfo.pincode ?? "")}

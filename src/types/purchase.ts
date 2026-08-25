@@ -59,6 +59,13 @@ export interface PurchasePayload {
   grossAmount?: number;
   totalGST?: number;
   netAmount?: number;
+  cylinderCharges?: {
+    hsnCode: string;
+    gstRate: number;
+    rate: number;
+    gstAmount: number;
+    totalAmount: number;
+  };
   paidAmount?: number;
   dueAmount?: number;
   status: string;
