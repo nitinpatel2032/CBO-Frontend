@@ -267,8 +267,13 @@ const S = StyleSheet.create({
 });
 
 const fmt2 = (n: any) => Number(n || 0).toFixed(2);
-const fmtDate = (d?: string) =>
-  d ? new Date(d).toLocaleDateString("en-GB") : "-";
+const fmtDate = (d?: string) => {
+  if (!d) return "-";
+  if (/^\d{2}[-/]\d{2}[-/]\d{4}$/.test(d.trim())) return d.trim();
+  const date = new Date(d);
+  if (isNaN(date.getTime())) return d;
+  return date.toLocaleDateString("en-GB").replace(/\//g, "-");
+};
 const fmtPONumber = (poNumber?: string) =>
   poNumber
     ? poNumber.replace(/\/0*(\d+)$/, (_, seq) => `/${Number(seq).toString().padStart(3, "0")}`)
@@ -393,7 +398,7 @@ const InvoicePDF = ({ data }: { data: PDFPurchaseData }) => {
                 Order No. :- <Text style={S.fieldValue}>{"..."}</Text>
               </Text>
               <Text style={S.fieldLine}>
-                Delivery Date :- <Text style={S.fieldValue}>{data.deliveryDate || "..."}</Text>
+                Delivery Date :- <Text style={S.fieldValue}>{data.deliveryDate || (data.items?.find(i => i.deliveryDate)?.deliveryDate ? fmtDate(data.items.find(i => i.deliveryDate)?.deliveryDate) : "...")}</Text>
               </Text>
             </View>
 
@@ -440,7 +445,14 @@ const InvoicePDF = ({ data }: { data: PDFPurchaseData }) => {
                     textStyle={[S.lCell, { fontWeight: 700 }]}
                     cellStyle={i === 0 ? S.noTop : undefined}
                   >
-                    {item.name || "-"}
+                    <Text>{item.name || "-"}</Text>
+                    {(item.expiryDate || item.deliveryDate) && (
+                      <Text style={{ fontSize: 6.5, color: "#555", fontWeight: 400, marginTop: 1.5 }}>
+                        {item.expiryDate ? `Exp: ${item.expiryDate}` : ""}
+                        {item.expiryDate && item.deliveryDate ? " | " : ""}
+                        {item.deliveryDate ? `Del: ${fmtDate(item.deliveryDate)}` : ""}
+                      </Text>
+                    )}
                   </BodyCell>
                   <BodyCell
                     width={COL.COMP}

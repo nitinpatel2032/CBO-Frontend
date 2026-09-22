@@ -488,12 +488,12 @@ const InvoicePDF = ({ data }: { data: PurchasePayload }) => {
                 <View key={i} style={[styles.tableRow]}>
                   <Text style={[styles.cell, { width: COL.SN }]}>{i + 1}</Text>
                   <Text style={[styles.cell, { width: COL.DESC, textAlign: "left", paddingLeft: 4 }]}>
-                    {item.name} {item.realCategory ? `(${item.realCategory})` : ""}
+                    {item.name} {item.realCategory ? `(${item.realCategory})` : ""}{item.expiryDate ? ` | Exp: ${item.expiryDate}` : ""}
                   </Text>
                   <Text style={[styles.cell, { width: COL.COMP, textAlign: "left", paddingLeft: 4 }]}>
                     {item.category || "-"}
                   </Text>
-                  <Text style={[styles.cell, { width: COL.DEL }]}>{item.deliveryDate}</Text>
+                  <Text style={[styles.cell, { width: COL.DEL }]}>{item.deliveryDate || "-"}</Text>
                   <Text style={[styles.cell, { width: COL.PACK }]}>{item.packSize}</Text>
                   <Text style={[styles.cell, { width: COL.MRP, textAlign: "right", paddingRight: 4 }]}>
                     {Number(item.mrp || 0).toFixed(2)}

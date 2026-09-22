@@ -111,6 +111,81 @@ export const ChatbotWidget: React.FC<ChatbotWidgetProps> = () => {
 
   const [quickSuggestions, setQuickSuggestions] = useState<string[]>(ENGLISH_QUICK_SUGGESTIONS);
 
+  // Floating button visibility & draggable position
+  const [isFloatingHidden, setIsFloatingHidden] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("cbo_bot_floating_hidden") === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  const [position, setPosition] = useState<{ x?: number; y?: number }>(() => {
+    try {
+      const saved = localStorage.getItem("cbo_bot_btn_pos");
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const isDraggingRef = useRef(false);
+  const startCoordRef = useRef({ x: 0, y: 0, startLeft: 0, startTop: 0 });
+  const hasDraggedRef = useRef(false);
+
+  const handleStartDrag = (clientX: number, clientY: number, elem: HTMLElement) => {
+    const rect = elem.getBoundingClientRect();
+    isDraggingRef.current = true;
+    hasDraggedRef.current = false;
+    startCoordRef.current = {
+      x: clientX,
+      y: clientY,
+      startLeft: rect.left,
+      startTop: rect.top,
+    };
+
+    const handleMove = (e: MouseEvent | TouchEvent) => {
+      if (!isDraggingRef.current) return;
+      const curX = "touches" in e ? e.touches[0].clientX : e.clientX;
+      const curY = "touches" in e ? e.touches[0].clientY : e.clientY;
+      const dx = curX - startCoordRef.current.x;
+      const dy = curY - startCoordRef.current.y;
+
+      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+        hasDraggedRef.current = true;
+      }
+
+      const newLeft = Math.max(10, Math.min(window.innerWidth - 65, startCoordRef.current.startLeft + dx));
+      const newTop = Math.max(60, Math.min(window.innerHeight - 70, startCoordRef.current.startTop + dy));
+      setPosition({ x: newLeft, y: newTop });
+    };
+
+    const handleEnd = () => {
+      if (isDraggingRef.current) {
+        isDraggingRef.current = false;
+        if (hasDraggedRef.current) {
+          setPosition((latest) => {
+            if (latest.x !== undefined && latest.y !== undefined) {
+              try {
+                localStorage.setItem("cbo_bot_btn_pos", JSON.stringify(latest));
+              } catch {}
+            }
+            return latest;
+          });
+        }
+      }
+      window.removeEventListener("mousemove", handleMove);
+      window.removeEventListener("mouseup", handleEnd);
+      window.removeEventListener("touchmove", handleMove);
+      window.removeEventListener("touchend", handleEnd);
+    };
+
+    window.addEventListener("mousemove", handleMove);
+    window.addEventListener("mouseup", handleEnd);
+    window.addEventListener("touchmove", handleMove);
+    window.addEventListener("touchend", handleEnd);
+  };
+
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     const saved = sessionStorage.getItem("cbo_chat_history");
     if (saved) {
@@ -174,8 +249,16 @@ export const ChatbotWidget: React.FC<ChatbotWidgetProps> = () => {
         setIsOpen((prev) => !prev);
       }
     };
+    const handleToggle = () => setIsOpen((prev) => !prev);
+    const handleOpen = () => setIsOpen(true);
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("toggle-cbo-assistant", handleToggle);
+    window.addEventListener("open-cbo-assistant", handleOpen);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("toggle-cbo-assistant", handleToggle);
+      window.removeEventListener("open-cbo-assistant", handleOpen);
+    };
   }, []);
 
   // Focus input when opened
@@ -671,25 +754,70 @@ export const ChatbotWidget: React.FC<ChatbotWidgetProps> = () => {
 
   return (
     <>
-      {/* Floating Action Button */}
-      {!isOpen && (
-        <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[9999] pointer-events-none flex items-center justify-end">
+      {/* Slim Edge Tab if Floating Icon is Hidden */}
+      {isFloatingHidden && !isOpen && (
+        <button
+          onClick={() => setIsOpen(true)}
+          className="fixed right-0 bottom-24 z-[9999] px-1.5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-l-xl shadow-lg hover:px-2.5 transition-all cursor-pointer opacity-75 hover:opacity-100 flex items-center justify-center border-y border-l border-white/20"
+          title="Open CBO AI Copilot (Ctrl+/)"
+          aria-label="Open CBO AI Copilot"
+        >
+          <FaRobot size={15} />
+        </button>
+      )}
+
+      {/* Floating Action Button (Draggable & Dismissible) */}
+      {!isOpen && !isFloatingHidden && (
+        <div
+          style={
+            position.x !== undefined && position.y !== undefined
+              ? { left: `${position.x}px`, top: `${position.y}px` }
+              : undefined
+          }
+          className={`${
+            position.x !== undefined && position.y !== undefined
+              ? "fixed z-[9999] pointer-events-none"
+              : "fixed bottom-20 right-4 sm:bottom-24 sm:right-6 z-[9999] pointer-events-none"
+          } flex items-center justify-end`}
+        >
           <div className="relative group/bot pointer-events-auto">
             {/* Tooltip shown ONLY when directly hovering the robot button */}
             <div className="hidden sm:block absolute right-full top-1/2 -translate-y-1/2 mr-2.5 px-3 py-1.5 rounded-full bg-slate-900/95 dark:bg-slate-800 text-white text-xs font-semibold shadow-xl backdrop-blur-sm border border-slate-700/80 opacity-0 group-hover/bot:opacity-100 transition-all duration-200 pointer-events-none whitespace-nowrap translate-x-2 group-hover/bot:translate-x-0">
               <span className="flex items-center gap-1.5">
                 <HiSparkles className="text-amber-400 animate-pulse" /> Ask CBO Assistant{" "}
                 <kbd className="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-300 font-mono">Ctrl+/</kbd>
+                <span className="text-[10px] text-slate-400 ml-1">• Drag to move</span>
               </span>
             </div>
 
+            {/* Small hide/dismiss button on hover */}
             <button
-              onClick={() => setIsOpen(true)}
-              className="w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-600 text-white shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer flex items-center justify-center border-2 border-white/30 dark:border-white/10"
-              title="Open CBO Assistant (Ctrl+/)"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsFloatingHidden(true);
+                try {
+                  localStorage.setItem("cbo_bot_floating_hidden", "true");
+                } catch {}
+              }}
+              className="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-slate-800 text-white text-[10px] font-bold flex items-center justify-center opacity-0 group-hover/bot:opacity-100 transition-opacity shadow-md hover:bg-red-600 border border-white/40 cursor-pointer z-10"
+              title="Hide floating icon (Access via top navbar or Ctrl+/)"
+            >
+              ✕
+            </button>
+
+            <button
+              onMouseDown={(e) => handleStartDrag(e.clientX, e.clientY, e.currentTarget)}
+              onTouchStart={(e) => handleStartDrag(e.touches[0].clientX, e.touches[0].clientY, e.currentTarget)}
+              onClick={() => {
+                if (!hasDraggedRef.current) {
+                  setIsOpen(true);
+                }
+              }}
+              className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-600 text-white shadow-xl hover:shadow-2xl transition-transform hover:scale-105 active:scale-95 cursor-grab active:cursor-grabbing flex items-center justify-center border-2 border-white/30 dark:border-white/10"
+              title="CBO Assistant (Drag to move or click to open)"
               aria-label="Open CBO Assistant"
             >
-              <FaRobot size={21} className="text-white" />
+              <FaRobot size={20} className="text-white" />
               {/* Online pulse indicator */}
               <span className="absolute top-0 right-0 flex h-3 w-3">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -736,6 +864,26 @@ export const ChatbotWidget: React.FC<ChatbotWidgetProps> = () => {
                 title={language === "en" ? "Switch to Hindi (HI)" : "Switch to English (EN)"}
               >
                 {language === "hi" ? "HI" : "EN"}
+              </button>
+
+              {/* Floating Button Toggle */}
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !isFloatingHidden;
+                  setIsFloatingHidden(next);
+                  try {
+                    localStorage.setItem("cbo_bot_floating_hidden", String(next));
+                  } catch {}
+                }}
+                className={`hidden md:flex h-7 px-2 rounded-lg text-[10px] font-bold tracking-tight transition-all cursor-pointer border items-center gap-1 shrink-0 ${
+                  isFloatingHidden
+                    ? "bg-amber-400/25 text-amber-200 border-amber-300/40 hover:bg-amber-400/35"
+                    : "bg-white/10 text-blue-100 border-white/15 hover:bg-white/20"
+                }`}
+                title={isFloatingHidden ? "Show floating robot button on screen" : "Hide floating robot button from screen"}
+              >
+                {isFloatingHidden ? "Show Icon" : "Hide Icon"}
               </button>
 
               {/* Text-to-Speech Audio Toggle */}

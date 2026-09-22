@@ -18,22 +18,22 @@
   --breakpoint-xl: 1280px;
   --breakpoint-2xl: 1536px;
 
-  --text-title-2xl: 72px;
-  --text-title-2xl--line-height: 90px;
-  --text-title-xl: 60px;
-  --text-title-xl--line-height: 72px;
-  --text-title-lg: 48px;
-  --text-title-lg--line-height: 60px;
-  --text-title-md: 36px;
-  --text-title-md--line-height: 44px;
-  --text-title-sm: 30px;
-  --text-title-sm--line-height: 38px;
-  --text-theme-xl: 20px;
-  --text-theme-xl--line-height: 30px;
-  --text-theme-sm: 14px;
-  --text-theme-sm--line-height: 20px;
-  --text-theme-xs: 12px;
-  --text-theme-xs--line-height: 18px;
+  --text-title-2xl: 65px;
+  --text-title-2xl--line-height: 81px;
+  --text-title-xl: 54px;
+  --text-title-xl--line-height: 65px;
+  --text-title-lg: 43px;
+  --text-title-lg--line-height: 54px;
+  --text-title-md: 32px;
+  --text-title-md--line-height: 40px;
+  --text-title-sm: 27px;
+  --text-title-sm--line-height: 34px;
+  --text-theme-xl: 18px;
+  --text-theme-xl--line-height: 27px;
+  --text-theme-sm: 13px;
+  --text-theme-sm--line-height: 18px;
+  --text-theme-xs: 11px;
+  --text-theme-xs--line-height: 16px;
 
   --color-current: currentColor;
   --color-transparent: transparent;
@@ -191,28 +191,26 @@
     @apply relative font-normal font-outfit z-1 bg-gray-50;
   }
 
-  /* Responsive Typography */
+  /* Global Scale: 90% (clean compact ERP layout for texts, padding, inputs, buttons, header) */
+  html {
+    font-size: 90%;
+    scroll-behavior: smooth;
+  }
+
   @media (max-width: 640px) {
     html {
-      font-size: 15px;
+      font-size: 90%;
     }
   }
 
-  /* Touch-friendly minimum sizes for mobile */
+  /* Compact touch targets on mobile while maintaining compact UI */
   @media (max-width: 768px) {
-
     button,
     a[role="button"],
     input[type="button"],
     input[type="submit"] {
-      min-height: 44px;
-      min-width: 44px;
+      min-height: 34px;
     }
-  }
-
-  /* Smooth scrolling */
-  html {
-    scroll-behavior: smooth;
   }
 
   /* Better text rendering */
@@ -223,7 +221,7 @@
 }
 
 @utility menu-item {
-  @apply relative flex items-center w-full gap-3 px-3 py-2 font-medium rounded-lg text-theme-sm transition-all duration-150;
+  @apply relative flex items-center w-full gap-2.5 px-2.5 py-1.5 font-medium rounded-lg text-theme-sm transition-all duration-150;
 }
 
 @utility menu-item-active {
@@ -244,7 +242,7 @@
 
 @utility menu-item-icon-size {
   & svg {
-    @apply !size-6;
+    @apply !size-5;
   }
 }
 
@@ -265,7 +263,7 @@
 }
 
 @utility menu-dropdown-item {
-  @apply relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-theme-sm font-medium;
+  @apply relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-theme-sm font-medium;
 }
 
 @utility menu-dropdown-item-active {
@@ -277,7 +275,7 @@
 }
 
 @utility menu-dropdown-badge {
-  @apply block rounded-full px-2.5 py-0.5 text-xs font-medium uppercase text-brand-500 dark:text-brand-400;
+  @apply block rounded-full px-2 py-0.5 text-xs font-medium uppercase text-brand-500 dark:text-brand-400;
 }
 
 @utility menu-dropdown-badge-active {

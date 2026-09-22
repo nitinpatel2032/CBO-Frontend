@@ -356,7 +356,7 @@ const AppSidebar: React.FC = () => {
         lg:translate-x-0`}
     >
       <div
-        className={`h-14 min-h-[56px] flex items-center border-b border-slate-200/80 dark:border-slate-800/80 mb-3 shrink-0 ${
+        className={`h-14 flex items-center border-b border-slate-200/80 dark:border-slate-800/80 mb-3 shrink-0 ${
           !isExpanded ? "lg:justify-center" : "justify-start"
         }`}
       >

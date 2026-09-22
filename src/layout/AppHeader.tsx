@@ -7,7 +7,7 @@ import ThemeToggleButton from "../components/common/ThemeToggleButton";
 import UserDropdown from "../components/header/UserDropdown";
 import WarehouseSelector from "../components/common/WarehouseSelector";
 import { usePWA } from "../hooks/usePWA";
-import { FaDownload } from "react-icons/fa";
+import { FaDownload, FaRobot } from "react-icons/fa";
 
 // SideBar Context
 import { useSidebar } from "../context/SidebarContext";
@@ -126,14 +126,14 @@ const AppHeader: React.FC = () => {
         <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
           {/* 1. Menu Button */}
           <button
-            className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 text-slate-600 bg-white dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-slate-700/80 hover:text-brand-600 border border-slate-200/90 dark:border-slate-700/80 rounded-xl transition-all dark:text-slate-300 shadow-2xs cursor-pointer shrink-0"
+            className="flex items-center justify-center w-8 h-8 sm:w-8.5 sm:h-8.5 text-slate-600 bg-white dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-slate-700/80 hover:text-brand-600 border border-slate-200/90 dark:border-slate-700/80 rounded-xl transition-all dark:text-slate-300 shadow-2xs cursor-pointer shrink-0"
             onClick={handleToggle}
             aria-label="Toggle Sidebar"
           >
             {isMobileOpen ? (
               <svg
-                width="20"
-                height="20"
+                width="18"
+                height="18"
                 viewBox="0 0 24 24"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
@@ -147,8 +147,8 @@ const AppHeader: React.FC = () => {
               </svg>
             ) : (
               <svg
-                width="16"
-                height="12"
+                width="15"
+                height="11"
                 viewBox="0 0 16 12"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
@@ -166,7 +166,7 @@ const AppHeader: React.FC = () => {
           {/* 2. Logo */}
           <Link to="/" className="flex items-center gap-1.5 shrink-0" title="Go to Dashboard">
             <img
-              className="h-7 sm:h-8 w-auto object-contain"
+              className="h-6 sm:h-7 w-auto object-contain"
               src={logo}
               alt="MANMED Logo"
               draggable="false"
@@ -201,6 +201,21 @@ const AppHeader: React.FC = () => {
               <span>Install App</span>
             </button>
           )}
+
+                    {/* AI Copilot Quick Launcher */}
+          <button
+            onClick={() => window.dispatchEvent(new CustomEvent("toggle-cbo-assistant"))}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/50 dark:hover:bg-blue-900/50 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/60 text-xs font-semibold shadow-2xs transition-all active:scale-95 cursor-pointer shrink-0"
+            title="Open CBO AI Assistant (Ctrl+/)"
+            aria-label="Open CBO AI Assistant"
+          >
+            <FaRobot size={13} className="text-blue-600 dark:text-blue-400" />
+            <span className="hidden md:inline font-bold">AI Copilot</span>
+            <span className="flex h-2 w-2 relative">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+          </button>
 
           {/* 3. Warehouse Selector */}
           <div className="max-w-[120px] sm:max-w-[190px] md:max-w-none">

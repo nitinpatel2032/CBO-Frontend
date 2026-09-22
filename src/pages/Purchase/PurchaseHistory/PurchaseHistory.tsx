@@ -70,6 +70,9 @@ interface PurchaseOrderItem {
 
   // Inventory
   receivedQuantity: number;
+  deliveryDate?: string;
+  expiryDate?: string;
+  batchNo?: string;
 }
 
 interface SupplierInfo {
@@ -371,6 +374,7 @@ const PurchaseHistory = () => {
       finalAmount: purchase.netAmount,
       grossAmount: purchase.grossAmount,
       totalGST: purchase.totalGST,
+      deliveryDate: (purchase as any).deliveryDate ? formatDate((purchase as any).deliveryDate) : (purchase.items?.[0] as any)?.deliveryDate ? formatDate((purchase.items?.[0] as any)?.deliveryDate) : "",
 
       items: (purchase.items || []).map((item) => ({
         // Product Info
@@ -390,9 +394,9 @@ const PurchaseHistory = () => {
         freeQuantity: item.freeQuantity || 0,
 
         // Dates
-        // expiryDate: item.expiryDate ? formatDate(item.expiryDate) : "",
-        // deliveryDate: item.deliveryDate ? formatDate(item.deliveryDate) : "",
-        // batchNo: item.batchNo || "",
+        expiryDate: item.expiryDate || "",
+        deliveryDate: item.deliveryDate ? formatDate(item.deliveryDate) : "",
+        batchNo: item.batchNo || "",
 
         gstPercent: item.gstPercent,
 

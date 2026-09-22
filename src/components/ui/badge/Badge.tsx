@@ -31,8 +31,8 @@ const Badge: React.FC<BadgeProps> = ({
 
   // Define size styles
   const sizeStyles = {
-    sm: "text-theme-xs", // Smaller padding and font size
-    md: "text-sm", // Default padding and font size
+    sm: "text-[10px] px-1.5 py-0.5",
+    md: "text-xs px-2 py-0.5",
   };
 
   // Define color styles for variants

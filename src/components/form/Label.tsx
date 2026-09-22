@@ -15,7 +15,7 @@ const Label: FC<LabelProps> = ({ htmlFor, children, className, required }) => {
       htmlFor={htmlFor}
       className={clsx(
         twMerge(
-          "mb-1 text-sm font-medium text-gray-700 dark:text-white flex gap-x-2 justify-start items-center",
+          "mb-1 text-xs font-medium text-gray-700 dark:text-white flex gap-x-2 justify-start items-center",
           className,
         ),
       )}

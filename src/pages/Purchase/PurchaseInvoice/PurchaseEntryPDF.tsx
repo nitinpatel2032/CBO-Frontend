@@ -245,8 +245,13 @@ const S = StyleSheet.create({
 });
 
 const fmt2 = (n: any) => Number(n || 0).toFixed(2);
-const fmtDate = (d?: string) =>
-  d ? new Date(d).toLocaleDateString("en-GB") : "-";
+const fmtDate = (d?: string) => {
+  if (!d) return "-";
+  if (/^\d{2}[-/]\d{2}[-/]\d{4}$/.test(d.trim())) return d.trim();
+  const date = new Date(d);
+  if (isNaN(date.getTime())) return d;
+  return date.toLocaleDateString("en-GB").replace(/\//g, "-");
+};
 const fmtPONumber = (poNumber?: string) =>
   poNumber
     ? poNumber.replace(/\/0*(\d+)$/, (_, seq) => `/${Number(seq).toString().padStart(3, "0")}`)
@@ -360,6 +365,11 @@ const PurchaseEntryPDF = ({ data }: { data: PDFPurchaseData }) => {
               <Text style={S.fieldLine}>
                 PO Date :- <Text style={S.fieldValue}>{fmtDate(data.purchaseDate)}</Text>
               </Text>
+              {data.deliveryDate && (
+                <Text style={S.fieldLine}>
+                  Delivery Date :- <Text style={S.fieldValue}>{fmtDate(data.deliveryDate)}</Text>
+                </Text>
+              )}
             </View>
 
             <View style={S.supplierBox}>
@@ -401,7 +411,12 @@ const PurchaseEntryPDF = ({ data }: { data: PDFPurchaseData }) => {
                     {i + 1}
                   </BodyCell>
                   <BodyCell width={COL.BRAND} textStyle={[S.lCell, { fontWeight: 700 }]} cellStyle={topStyle}>
-                    {item.name || "-"}
+                    <Text>{item.name || "-"}</Text>
+                    {item.deliveryDate && (
+                      <Text style={{ fontSize: 6, color: "#555", fontWeight: 400, marginTop: 1 }}>
+                        Del: {fmtDate(item.deliveryDate)}
+                      </Text>
+                    )}
                   </BodyCell>
                   <BodyCell width={COL.COMP} textStyle={S.lCell} cellStyle={topStyle}>
                     {item.composition || item.category || "-"}
@@ -410,7 +425,12 @@ const PurchaseEntryPDF = ({ data }: { data: PDFPurchaseData }) => {
                     {item.hsnCode || "-"}
                   </BodyCell>
                   <BodyCell width={COL.BATCH} cellStyle={topStyle}>
-                    {item.batchNumber || "-"}
+                    <Text>{item.batchNumber || "-"}</Text>
+                    {item.expiryDate && (
+                      <Text style={{ fontSize: 6.5, color: "#555", marginTop: 1 }}>
+                        Exp: {item.expiryDate}
+                      </Text>
+                    )}
                   </BodyCell>
                   <BodyCell width={COL.ITEM} cellStyle={topStyle}>
                     {item.itemCode || "-"}

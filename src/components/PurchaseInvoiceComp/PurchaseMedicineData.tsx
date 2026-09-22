@@ -223,7 +223,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
         label: "Delivery Date",
         placeholder: "Select delivery date",
         type: "date",
-        required: true,
+        required: false,
       },
       {
         name: "itemCode",
@@ -242,6 +242,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
         label: "Expiry Date",
         placeholder: "MM/YY",
         type: "text",
+        required: false,
       },
       {
         name: "mrp",
@@ -394,7 +395,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
         gstRate: gstRate,
         gstAmount: Number(gstAmount.toFixed(2)),
         totalPrice: Number(totalPrice.toFixed(2)),
-        deliveryDate: new Date().toISOString().split("T")[0],
+        deliveryDate: "",
         itemCode: "",
         manufacturingDate: "",
         isFromSearch: true,
@@ -425,7 +426,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
         gstRate: 5,
         gstAmount: 0,
         totalPrice: 0,
-        deliveryDate: new Date().toISOString().split("T")[0],
+        deliveryDate: "",
         itemCode: "",
         manufacturingDate: "",
         isFromSearch: false,
@@ -459,7 +460,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
         gstRate: 0,
         gstAmount: 0,
         totalPrice: 0,
-        deliveryDate: new Date().toISOString().split("T")[0],
+        deliveryDate: "",
         itemCode: "",
         manufacturingDate: "",
       };
@@ -650,8 +651,17 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
           }
           return "";
         case "deliveryDate":
-          if (typeof value !== "string" || !value.trim()) {
+          if (entryMode && (typeof value !== "string" || !value.trim())) {
             return "Delivery Date is required";
+          }
+          return "";
+        case "expiryDate":
+          if (value && typeof value === "string" && value.trim()) {
+            if (!isValidMonthYear(value.trim())) {
+              return "Format: MM/YY";
+            }
+          } else if (entryMode) {
+            return "Expiry Date is required";
           }
           return "";
         default:
@@ -805,6 +815,17 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                 );
                 if (!firstInvalidKey)
                   firstInvalidKey = `${index}-manufacturingDate`;
+              }
+            }
+          } else {
+            // Normal / Edit Purchase Invoice mode: validate expiry date format if provided
+            if (med.expiryDate && med.expiryDate.toString().trim()) {
+              if (!isValidMonthYear(med.expiryDate.toString())) {
+                errors.expiryDate = "Format: MM/YY";
+                errorSummary.push(
+                  `Row ${index + 1}: Invalid Expiry Date format (use MM/YY)`,
+                );
+                if (!firstInvalidKey) firstInvalidKey = `${index}-expiryDate`;
               }
             }
           }
@@ -1153,8 +1174,6 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                         const batchFields = [
                           "hsnCode",
                           "batchNumber",
-                          "deliveryDate",
-                          "expiryDate",
                           "itemCode",
                           "manufacturingDate",
                         ];
@@ -1352,15 +1371,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                                     "category",
                                     "packSize",
                                   ].includes(field.name)) ||
-                                (!entryMode &&
-                                  [
-                                    "hsnCode",
-                                    "batchNumber",
-                                    "deliveryDate",
-                                    "expiryDate",
-                                    "itemCode",
-                                    "manufacturingDate",
-                                  ].includes(field.name)) ||
+                                (!entryMode && ["hsnCode", "batchNumber", "itemCode", "manufacturingDate"].includes(field.name)) ||
                                 (!entryMode && purchaseStatus === "COMPLETED")
                               }
                               disabled={
@@ -1381,15 +1392,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                                     "itemCode",
                                     "manufacturingDate",
                                   ].includes(field.name)) ||
-                                (!entryMode &&
-                                  [
-                                    "hsnCode",
-                                    "batchNumber",
-                                    "deliveryDate",
-                                    "expiryDate",
-                                    "itemCode",
-                                    "manufacturingDate",
-                                  ].includes(field.name)) ||
+                                (!entryMode && ["hsnCode", "batchNumber", "itemCode", "manufacturingDate"].includes(field.name)) ||
                                 (!entryMode && purchaseStatus === "COMPLETED")
                               }
                               className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 ${
@@ -1418,15 +1421,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                                     "category",
                                     "packSize",
                                   ].includes(field.name)) ||
-                                (!entryMode &&
-                                  [
-                                    "hsnCode",
-                                    "batchNumber",
-                                    "deliveryDate",
-                                    "expiryDate",
-                                    "itemCode",
-                                    "manufacturingDate",
-                                  ].includes(field.name)) ||
+                                (!entryMode && ["hsnCode", "batchNumber", "itemCode", "manufacturingDate"].includes(field.name)) ||
                                 (!entryMode && purchaseStatus === "COMPLETED")
                                   ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed"
                                   : "bg-white dark:bg-gray-950"

@@ -675,7 +675,8 @@ const PurchaseInvoice = () => {
                 totalAmount: Number(
                   Number(item.totalPrice) * Number(item.quantity),
                 ),
-                // No batch details here for PO
+                deliveryDate: item.deliveryDate || null,
+                expiryDate: item.expiryDate || "",
               })),
               grossAmount: payload.grossAmount,
               totalGST: payload.totalGST,
