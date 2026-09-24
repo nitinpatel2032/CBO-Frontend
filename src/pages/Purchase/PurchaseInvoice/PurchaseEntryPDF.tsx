@@ -10,22 +10,25 @@ import type { ReactNode } from "react";
 import logo from "../../../logo/logo_light.png";
 import numberToWords from "../../../helper/numToWords";
 import { PDFPurchaseData } from "../../../types/purchaseInvoice.type";
+import { formatExpiryInMonths, formatMonthYear } from "../../../helper/dateUtils";
 
 const COL = {
-  SN: 30,
-  BRAND: 82,
-  COMP: 96,
-  HSN: 50,
-  BATCH: 65,
-  ITEM: 65,
-  PACK: 48,
-  QTY: 42,
-  MRP: 44,
-  RATE: 50,
-  AMOUNT: 62,
-  GST: 44,
-  GST_AMOUNT: 64,
-  TOTAL: 82,
+  SN: 24,
+  BRAND: 78,
+  COMP: 88,
+  HSN: 42,
+  BATCH: 54,
+  ITEM: 48,
+  MFG: 46,
+  EXP: 48,
+  PACK: 44,
+  MRP: 42,
+  RATE: 44,
+  QTY: 38,
+  AMOUNT: 52,
+  GST: 36,
+  GST_AMOUNT: 54,
+  TOTAL: 76,
 };
 
 const S = StyleSheet.create({
@@ -53,10 +56,12 @@ const S = StyleSheet.create({
     width:
       COL.BATCH +
       COL.ITEM +
+      COL.MFG +
+      COL.EXP +
       COL.PACK +
-      COL.QTY +
       COL.MRP +
       COL.RATE +
+      COL.QTY +
       COL.AMOUNT +
       COL.GST +
       COL.GST_AMOUNT +
@@ -87,14 +92,14 @@ const S = StyleSheet.create({
     padding: "5 5 4 5",
   },
   entryBox: {
-    width: COL.BATCH + COL.ITEM + COL.PACK + COL.QTY + COL.MRP,
+    width: COL.BATCH + COL.ITEM + COL.MFG + COL.EXP + COL.PACK + COL.MRP,
     minHeight: 84,
     borderRight: "1pt solid #000",
     borderBottom: "1pt solid #000",
     padding: "5 5",
   },
   supplierBox: {
-    width: COL.RATE + COL.AMOUNT + COL.GST + COL.GST_AMOUNT + COL.TOTAL,
+    width: COL.RATE + COL.QTY + COL.AMOUNT + COL.GST + COL.GST_AMOUNT + COL.TOTAL,
     minHeight: 84,
     borderBottom: "1pt solid #000",
     padding: "5 5",
@@ -208,7 +213,11 @@ const S = StyleSheet.create({
       COL.HSN +
       COL.BATCH +
       COL.ITEM +
+      COL.MFG +
+      COL.EXP +
       COL.PACK +
+      COL.MRP +
+      COL.RATE +
       COL.QTY,
     borderRight: "1pt solid #000",
     borderBottom: "1pt solid #000",
@@ -225,7 +234,7 @@ const S = StyleSheet.create({
     lineHeight: 1.2,
   },
   signRight: {
-    width: COL.MRP + COL.RATE + COL.AMOUNT + COL.GST + COL.GST_AMOUNT + COL.TOTAL,
+    width: COL.AMOUNT + COL.GST + COL.GST_AMOUNT + COL.TOTAL,
     borderBottom: "1pt solid #000",
     padding: "10 5 3 5",
     minHeight: 52,
@@ -265,10 +274,12 @@ const TableHeader = () => (
     <Text style={[S.headerCell, { width: COL.HSN }]}>HSN Code</Text>
     <Text style={[S.headerCell, { width: COL.BATCH }]}>Batch No.</Text>
     <Text style={[S.headerCell, { width: COL.ITEM }]}>Item Code</Text>
+    <Text style={[S.headerCell, { width: COL.MFG }]}>Mfg</Text>
+    <Text style={[S.headerCell, { width: COL.EXP }]}>Exp</Text>
     <Text style={[S.headerCell, { width: COL.PACK }]}>Pack Size</Text>
-    <Text style={[S.headerCell, { width: COL.QTY }]}>Qty</Text>
     <Text style={[S.headerCell, { width: COL.MRP }]}>MRP</Text>
     <Text style={[S.headerCell, { width: COL.RATE }]}>Rate</Text>
+    <Text style={[S.headerCell, { width: COL.QTY }]}>Qty</Text>
     <Text style={[S.headerCell, { width: COL.AMOUNT }]}>Amount</Text>
     <Text style={[S.headerCell, { width: COL.GST }]}>GST</Text>
     <Text style={[S.headerCell, { width: COL.GST_AMOUNT }]}>GST Amount</Text>
@@ -412,11 +423,6 @@ const PurchaseEntryPDF = ({ data }: { data: PDFPurchaseData }) => {
                   </BodyCell>
                   <BodyCell width={COL.BRAND} textStyle={[S.lCell, { fontWeight: 700 }]} cellStyle={topStyle}>
                     <Text>{item.name || "-"}</Text>
-                    {item.deliveryDate && (
-                      <Text style={{ fontSize: 6, color: "#555", fontWeight: 400, marginTop: 1 }}>
-                        Del: {fmtDate(item.deliveryDate)}
-                      </Text>
-                    )}
                   </BodyCell>
                   <BodyCell width={COL.COMP} textStyle={S.lCell} cellStyle={topStyle}>
                     {item.composition || item.category || "-"}
@@ -426,26 +432,27 @@ const PurchaseEntryPDF = ({ data }: { data: PDFPurchaseData }) => {
                   </BodyCell>
                   <BodyCell width={COL.BATCH} cellStyle={topStyle}>
                     <Text>{item.batchNumber || "-"}</Text>
-                    {item.expiryDate && (
-                      <Text style={{ fontSize: 6.5, color: "#555", marginTop: 1 }}>
-                        Exp: {item.expiryDate}
-                      </Text>
-                    )}
                   </BodyCell>
                   <BodyCell width={COL.ITEM} cellStyle={topStyle}>
                     {item.itemCode || "-"}
                   </BodyCell>
+                  <BodyCell width={COL.MFG} cellStyle={topStyle}>
+                    {item.manufacturingDate ? formatMonthYear(item.manufacturingDate) : "-"}
+                  </BodyCell>
+                  <BodyCell width={COL.EXP} cellStyle={topStyle}>
+                    {formatExpiryInMonths(item.expiryDate, item.manufacturingDate) || "-"}
+                  </BodyCell>
                   <BodyCell width={COL.PACK} cellStyle={topStyle}>
                     {item.packSize || "-"}
-                  </BodyCell>
-                  <BodyCell width={COL.QTY} cellStyle={topStyle}>
-                    {Number(item.quantity || 0)}
                   </BodyCell>
                   <BodyCell width={COL.MRP} textStyle={S.rCell} cellStyle={topStyle}>
                     {fmt2(item.mrp)}
                   </BodyCell>
                   <BodyCell width={COL.RATE} textStyle={S.rCell} cellStyle={topStyle}>
                     {fmt2(item.purchasePrice)}
+                  </BodyCell>
+                  <BodyCell width={COL.QTY} cellStyle={topStyle}>
+                    {Number(item.quantity || 0)}
                   </BodyCell>
                   <BodyCell width={COL.AMOUNT} textStyle={S.rCell} cellStyle={topStyle}>
                     {fmt2(item.taxableAmount)}
@@ -475,10 +482,12 @@ const PurchaseEntryPDF = ({ data }: { data: PDFPurchaseData }) => {
                 <BodyCell width={COL.HSN}>{data.cylinderCharges?.hsnCode || "-"}</BodyCell>
                 <BodyCell width={COL.BATCH}>-</BodyCell>
                 <BodyCell width={COL.ITEM}>-</BodyCell>
+                <BodyCell width={COL.MFG}>-</BodyCell>
+                <BodyCell width={COL.EXP}>-</BodyCell>
                 <BodyCell width={COL.PACK}>-</BodyCell>
-                <BodyCell width={COL.QTY}>-</BodyCell>
                 <BodyCell width={COL.MRP}>-</BodyCell>
                 <BodyCell width={COL.RATE} textStyle={S.rCell}>{fmt2(data.cylinderCharges?.rate || 0)}</BodyCell>
+                <BodyCell width={COL.QTY}>-</BodyCell>
                 <BodyCell width={COL.AMOUNT} textStyle={S.rCell}>{fmt2(data.cylinderCharges?.rate || 0)}</BodyCell>
                 <BodyCell width={COL.GST}>{fmt2(data.cylinderCharges?.gstRate || 0)}%</BodyCell>
                 <BodyCell width={COL.GST_AMOUNT} textStyle={S.rCell}>{fmt2(data.cylinderCharges?.gstAmount || 0)}</BodyCell>
@@ -498,8 +507,10 @@ const PurchaseEntryPDF = ({ data }: { data: PDFPurchaseData }) => {
                       COL.HSN +
                       COL.BATCH +
                       COL.ITEM +
+                      COL.MFG +
+                      COL.EXP +
                       COL.PACK +
-                      COL.QTY,
+                      COL.MRP,
                   },
                 ]}
               >
@@ -512,7 +523,7 @@ const PurchaseEntryPDF = ({ data }: { data: PDFPurchaseData }) => {
                   <Text style={S.fieldValue}>{data.paymentTerms || "-"}</Text>
                 </Text>
               </View>
-              <Text style={[S.totalLabel, { width: COL.MRP + COL.RATE }]}>
+              <Text style={[S.totalLabel, { width: COL.RATE + COL.QTY }]}>
                 Grand Total
               </Text>
               <Text style={[S.totalCell, { width: COL.AMOUNT }]}>

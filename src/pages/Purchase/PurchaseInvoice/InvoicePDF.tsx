@@ -16,6 +16,7 @@ import emailIcon from "../../Icons/email.png";
 import cartIcon from "../../Icons/cart.jpg";
 import { PurchasePayload } from "../../../types/purchase";
 import numberToWords from "../../../helper/numToWords";
+import { formatExpiryInMonths } from "../../../helper/dateUtils";
 
 const InfoSection = ({ data }: { data: PurchasePayload }) => (
   <View style={styles.section}>
@@ -488,7 +489,7 @@ const InvoicePDF = ({ data }: { data: PurchasePayload }) => {
                 <View key={i} style={[styles.tableRow]}>
                   <Text style={[styles.cell, { width: COL.SN }]}>{i + 1}</Text>
                   <Text style={[styles.cell, { width: COL.DESC, textAlign: "left", paddingLeft: 4 }]}>
-                    {item.name} {item.realCategory ? `(${item.realCategory})` : ""}{item.expiryDate ? ` | Exp: ${item.expiryDate}` : ""}
+                    {item.name} {item.realCategory ? `(${item.realCategory})` : ""}{item.expiryDate ? ` | Exp: ${formatExpiryInMonths(item.expiryDate, item.manufacturingDate)}` : ""}
                   </Text>
                   <Text style={[styles.cell, { width: COL.COMP, textAlign: "left", paddingLeft: 4 }]}>
                     {item.category || "-"}

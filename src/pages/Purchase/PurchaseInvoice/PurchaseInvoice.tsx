@@ -18,6 +18,7 @@ import axiosInstance from '../../../helper/axiosInstance';
 /* ---------- Alert ---------- */
 import Swal from "sweetalert2";
 import { invalidateListCache } from "../../../helper/sessionCache";
+import { formatExpiryInMonths } from "../../../helper/dateUtils";
 
 /* ---------- Interfaces ---------- */
 import { PurchasePayload } from "../../../types/purchase";
@@ -74,6 +75,7 @@ const PurchaseInvoice = () => {
     paymentTerms: "",
     type: "",
     purchaseDate: new Date(),
+    deliveryDate: "",
     supplierInfo: {
       name: "",
       contactPerson: "",
@@ -147,6 +149,7 @@ const PurchaseInvoice = () => {
             if (!dateVal) return "";
             if (typeof dateVal === "string") {
               const trimmed = dateVal.trim();
+              if (trimmed.toLowerCase().includes("month")) return trimmed;
               if (/^\d{2}\/\d{2}$/.test(trimmed)) return trimmed;
               if (/^\d{2}\/\d{4}$/.test(trimmed)) {
                 const [m, y] = trimmed.split("/");
@@ -177,6 +180,9 @@ const PurchaseInvoice = () => {
             purchaseDate: purchaseData.invoiceDate
               ? new Date(purchaseData.invoiceDate)
               : new Date(),
+            deliveryDate: purchaseData.deliveryDate
+              ? safeDateString(purchaseData.deliveryDate)
+              : (purchaseData.items?.[0]?.deliveryDate ? safeDateString(purchaseData.items[0].deliveryDate) : ""),
             supplierId: supplier?._id || "",
             warehouseId: warehouse?._id || "",
             supplierInfo: {
@@ -219,36 +225,40 @@ const PurchaseInvoice = () => {
           });
 
           // Set loaded items separately & sync to payload items
-          const mappedItems = (purchaseData.items || []).map((item: any) => ({
-            productId: item.productId?._id || item.productId,
-            name: item.productId?.brandName || item.name || "Unknown Product",
-            composition: item.productId?.composition || item.composition || "",
-            specification: item.specification || item.productId?.specification || "",
-            category: item.productId?.category || item.category,
-            hsnCode: item.hsnCode || item.productId?.hsnCode || "",
-            packSize: item.packSize || item.productId?.packSize,
-            batchNumber: item.batchNo,
-            expiryDate: formatToMMYYYY(item.expiryDate),
-            deliveryDate: safeDateString(item.deliveryDate),
-            itemCode: item.itemCode || "",
-            manufacturingDate: formatToMMYYYY(item.manufacturingDate),
-            quantity: purchaseData.isEditingEntry
-              ? item.quantity
-              : entryMode
-                ? item.remainingQuantity !== undefined
-                  ? item.remainingQuantity
-                  : item.quantity - (item.receivedQuantity || 0)
-                : item.quantity,
-            caseLot: item.caseLot,
-            orderedQuantity: item.orderedQuantity || item.quantity,
-            receivedQuantity: item.receivedQuantity || 0,
-            purchasePrice: item.purchasePrice,
-            mrp: item.mrp,
-            gstRate: item.gstPercent,
-            gstAmount: item.quantity ? item.gstAmount / item.quantity : 0,
-            totalPrice: item.quantity ? item.totalAmount / item.quantity : 0,
-            isFromSearch: true,
-          }));
+          const mappedItems = (purchaseData.items || []).map((item: any) => {
+            const finalExpiry = formatExpiryInMonths(item.expiryDate, item.manufacturingDate);
+
+            return {
+              productId: item.productId?._id || item.productId,
+              name: item.productId?.brandName || item.name || "Unknown Product",
+              composition: item.productId?.composition || item.composition || "",
+              specification: item.specification || item.productId?.specification || "",
+              category: item.productId?.category || item.category,
+              hsnCode: item.hsnCode || item.productId?.hsnCode || "",
+              packSize: item.packSize || item.productId?.packSize,
+              batchNumber: item.batchNo,
+              expiryDate: finalExpiry,
+              deliveryDate: safeDateString(item.deliveryDate),
+              itemCode: item.itemCode || "",
+              manufacturingDate: formatToMMYYYY(item.manufacturingDate),
+              quantity: purchaseData.isEditingEntry
+                ? item.quantity
+                : entryMode
+                  ? item.remainingQuantity !== undefined
+                    ? item.remainingQuantity
+                    : item.quantity - (item.receivedQuantity || 0)
+                  : item.quantity,
+              caseLot: item.caseLot,
+              orderedQuantity: item.orderedQuantity || item.quantity,
+              receivedQuantity: item.receivedQuantity || 0,
+              purchasePrice: item.purchasePrice,
+              mrp: item.mrp,
+              gstRate: item.gstPercent,
+              gstAmount: item.quantity ? item.gstAmount / item.quantity : 0,
+              totalPrice: item.quantity ? item.totalAmount / item.quantity : 0,
+              isFromSearch: true,
+            };
+          });
 
           setLoadedItems(mappedItems);
           setPayload((prev) => ({ ...prev, items: mappedItems }));
@@ -609,6 +619,7 @@ const PurchaseInvoice = () => {
               // Header Info (Sync back to PO if needed)
               invoiceNo: payload.purchaseOrderNumber,
               invoiceDate: payload.purchaseDate,
+              deliveryDate: payload.deliveryDate || null,
               supplierId: finalSupplierId,
               paymentTerms: payload.paymentTerms,
               deliveryInfo: payload.deliveryInfo,
@@ -662,6 +673,7 @@ const PurchaseInvoice = () => {
               warehouseId: payload.warehouseId || "64e83a9c7d8e4b2d18f5a123", // Fallback Default
               invoiceNo: payload.purchaseOrderNumber,
               invoiceDate: payload.purchaseDate,
+              deliveryDate: payload.deliveryDate || null,
               paymentTerms: payload.paymentTerms,
               items: payload.items.map((item) => ({
                 productId: item.productId,
@@ -675,7 +687,7 @@ const PurchaseInvoice = () => {
                 totalAmount: Number(
                   Number(item.totalPrice) * Number(item.quantity),
                 ),
-                deliveryDate: item.deliveryDate || null,
+                deliveryDate: payload.deliveryDate || item.deliveryDate || null,
                 expiryDate: item.expiryDate || "",
               })),
               grossAmount: payload.grossAmount,
@@ -765,6 +777,11 @@ const PurchaseInvoice = () => {
                     purchaseDate: new Date(payload.purchaseDate)
                       .toISOString()
                       .split("T")[0],
+                    deliveryDate: payload.deliveryDate
+                      ? typeof payload.deliveryDate === "string"
+                        ? payload.deliveryDate
+                        : new Date(payload.deliveryDate).toISOString().split("T")[0]
+                      : "",
                   }
                 : undefined
             }
@@ -773,6 +790,7 @@ const PurchaseInvoice = () => {
                 ...prev,
                 ...data,
                 purchaseDate: new Date(data.purchaseDate),
+                deliveryDate: data.deliveryDate || "",
                 type: data.type.toLowerCase(),
               }))
             }

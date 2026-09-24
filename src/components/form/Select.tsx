@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { GoInfo } from "react-icons/go";
 
 interface Option {
@@ -40,6 +40,10 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
     ref
   ) => {
     const [selectedValue, setSelectedValue] = useState<string>(value);
+
+    useEffect(() => {
+      setSelectedValue(value || "");
+    }, [value]);
 
     const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
       setSelectedValue(e.target.value);

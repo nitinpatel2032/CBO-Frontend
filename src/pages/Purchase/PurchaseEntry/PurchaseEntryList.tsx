@@ -17,7 +17,7 @@ import { getCachedList, setCachedList } from "../../../helper/sessionCache";
 
 /* ---------- Reusable Components ---------- */
 import PurchaseModal from "../../../components/PurchaseInvoiceComp/PurchaseModal";
-import { formatMonthYear } from "../../../helper/dateUtils";
+import { formatMonthYear, formatExpiryInMonths } from "../../../helper/dateUtils";
 import { pdf } from "@react-pdf/renderer";
 import PurchaseEntryPDF from "../PurchaseInvoice/PurchaseEntryPDF";
 import { PDFPurchaseData } from "../../../types/purchaseInvoice.type";
@@ -356,7 +356,7 @@ const PurchaseEntryList = () => {
         itemCode: item.itemCode || "",
         deliveryDate: item.deliveryDate,
         manufacturingDate: item.manufacturingDate || "",
-        expiryDate: item.expiryDate || "",
+        expiryDate: formatExpiryInMonths(item.expiryDate, item.manufacturingDate),
         composition: item.composition || item.productId?.composition || "",
         specification: item.specification || item.productId?.specification || "",
         category: item.category || item.productId?.category || "",

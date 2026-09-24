@@ -7,7 +7,7 @@ import ThemeToggleButton from "../components/common/ThemeToggleButton";
 import UserDropdown from "../components/header/UserDropdown";
 import WarehouseSelector from "../components/common/WarehouseSelector";
 import { usePWA } from "../hooks/usePWA";
-import { FaDownload, FaRobot } from "react-icons/fa";
+import { FaDownload } from "react-icons/fa";
 
 // SideBar Context
 import { useSidebar } from "../context/SidebarContext";
@@ -202,20 +202,6 @@ const AppHeader: React.FC = () => {
             </button>
           )}
 
-                    {/* AI Copilot Quick Launcher */}
-          <button
-            onClick={() => window.dispatchEvent(new CustomEvent("toggle-cbo-assistant"))}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/50 dark:hover:bg-blue-900/50 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/60 text-xs font-semibold shadow-2xs transition-all active:scale-95 cursor-pointer shrink-0"
-            title="Open CBO AI Assistant (Ctrl+/)"
-            aria-label="Open CBO AI Assistant"
-          >
-            <FaRobot size={13} className="text-blue-600 dark:text-blue-400" />
-            <span className="hidden md:inline font-bold">AI Copilot</span>
-            <span className="flex h-2 w-2 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-          </button>
 
           {/* 3. Warehouse Selector */}
           <div className="max-w-[120px] sm:max-w-[190px] md:max-w-none">

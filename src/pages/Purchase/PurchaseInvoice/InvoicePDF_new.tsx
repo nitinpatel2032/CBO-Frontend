@@ -158,7 +158,13 @@ const InvoicePDF = ({ data }: { data: PurchasePayload }) => {
   // Helper to format date
   const formatDate = (d: Date | string) => {
     if (!d) return "";
-    return new Date(d).toLocaleDateString("en-GB"); // DD/MM/YYYY
+    if (typeof d === "string") {
+      const trimmed = d.trim();
+      if (trimmed.toLowerCase().includes("month")) return trimmed;
+    }
+    const parsed = new Date(d);
+    if (isNaN(parsed.getTime())) return typeof d === "string" ? d : "";
+    return parsed.toLocaleDateString("en-GB"); // DD/MM/YYYY
   };
 
   // Calculate totals
@@ -279,7 +285,9 @@ const InvoicePDF = ({ data }: { data: PurchasePayload }) => {
             >
               <Text style={styles.infoValue}>
                 <Text style={styles.bold}>Delivery Date:</Text>{" "}
-                {data.items[0]?.deliveryDate
+                {data.deliveryDate
+                  ? formatDate(data.deliveryDate)
+                  : data.items?.[0]?.deliveryDate
                   ? formatDate(data.items[0].deliveryDate)
                   : ""}
               </Text>

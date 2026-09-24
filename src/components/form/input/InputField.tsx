@@ -21,6 +21,7 @@ interface InputProps {
   error?: boolean;
   hint?: string;
   readOnly?: boolean;
+  list?: string;
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -45,6 +46,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       className = "",
       disabled,
       readOnly,
+      list,
     },
     ref
   ) => {
@@ -55,6 +57,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           type={type}
           id={id}
           name={name}
+          list={list}
           placeholder={placeholder}
           value={value}
           onChange={onChange}

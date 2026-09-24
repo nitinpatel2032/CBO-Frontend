@@ -6,5 +6,8 @@ export {
   getFiscalYearBounds,
   formatDate,
   formatDateTime,
+  extractShelfLifeMonths,
+  calculateExpiryFromMonths,
+  formatExpiryInMonths,
   default,
 } from "../utils/dateUtils";

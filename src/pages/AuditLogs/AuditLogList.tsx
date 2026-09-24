@@ -138,13 +138,13 @@ export const AuditLogList: React.FC = () => {
     {
       key: "action",
       header: "Action Event",
-      className: "w-[220px]",
+      className: "w-[240px]",
       render: (row: AuditLogItem) => (
         <span
           title={row.action}
-          className="text-xs font-extrabold text-brand-600 dark:text-brand-400 tracking-wide font-mono block truncate cursor-help"
+          className="text-xs font-extrabold text-blue-600 dark:text-blue-400 tracking-wide font-mono block truncate cursor-help"
         >
-          {truncateString(row.action, 20)}
+          {row.action}
         </span>
       ),
     },

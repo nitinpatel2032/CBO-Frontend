@@ -22,7 +22,7 @@ import { RiResetLeftFill } from "react-icons/ri";
 import { IoDuplicate } from "react-icons/io5";
 
 /* ---------- Helper ---------- */
-import { autoFormatMonthYear, isValidMonthYear } from "../../helper/dateUtils";
+import { autoFormatMonthYear, isValidMonthYear, formatExpiryInMonths } from "../../helper/dateUtils";
 
 /* ---------- Components ---------- */
 import PurchaseCheckout from "./PurchaseCheckout";
@@ -60,6 +60,7 @@ interface MedicineInfo {
   itemCode?: string;
   manufacturingDate?: string;
   totalPrice: number | string;
+  shelfLifeMonths?: number;
 }
 
 interface MedicineInfoError {
@@ -151,8 +152,17 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
 
     /* ---------- Update medicines when initialItems changes ---------- */
     useEffect(() => {
+      const processItems = (items: MedicineInfo[]) => {
+        return items.map((item) => {
+          return {
+            ...item,
+            expiryDate: formatExpiryInMonths(item.expiryDate, item.manufacturingDate),
+          };
+        });
+      };
+
       if (initialItems && initialItems.length > 0 && !initializedRef.current) {
-        setMedicines(initialItems);
+        setMedicines(processItems(initialItems));
         initializedRef.current = true;
       } else if (
         initialItems &&
@@ -160,7 +170,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
         initializedRef.current &&
         JSON.stringify(initialItems) !== JSON.stringify(medicines)
       ) {
-        setMedicines(initialItems);
+        setMedicines(processItems(initialItems));
       }
     }, [initialItems]);
 
@@ -219,13 +229,6 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
         type: "text",
       },
       {
-        name: "deliveryDate",
-        label: "Delivery Date",
-        placeholder: "Select delivery date",
-        type: "date",
-        required: false,
-      },
-      {
         name: "itemCode",
         label: "Item Code",
         placeholder: "Enter item code",
@@ -239,8 +242,8 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
       },
       {
         name: "expiryDate",
-        label: "Expiry Date",
-        placeholder: "MM/YY",
+        label: "Expiry",
+        placeholder: "Months",
         type: "text",
         required: false,
       },
@@ -386,7 +389,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
         packSize: med.packSize,
         batchNumber: batch?.batchNumber || "",
         expiryDate: batch?.expiryDate
-          ? new Date(batch.expiryDate).toISOString().split("T")[0]
+          ? formatExpiryInMonths(batch.expiryDate, batch?.manufacturingDate)
           : "",
         quantity: 1,
         caseLot: med.caseLot,
@@ -499,7 +502,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
       let value: MedicineInfo[K] = rawValue;
 
       // Auto-format month/year fields
-      if (field === "manufacturingDate" || field === "expiryDate") {
+      if (field === "manufacturingDate") {
         value = autoFormatMonthYear(rawValue as string) as MedicineInfo[K];
       }
 
@@ -532,7 +535,9 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
       setMedicines(updated);
 
       const errors = [...medicineErrors];
-      if (errors[index]) delete errors[index][field as string];
+      if (errors[index]) {
+        delete errors[index][field as string];
+      }
       setMedicineErrors(errors);
     };
 
@@ -542,10 +547,25 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
       field: K,
       rawValue: MedicineInfo[K],
     ) => {
+      let finalRawValue = rawValue;
+
+      // Format numeric input to "X Months" in every mode
+      if (field === "expiryDate") {
+        if (typeof rawValue === "string" && rawValue.trim()) {
+          const trimmed = rawValue.trim();
+          if (/^\d+$/.test(trimmed)) {
+            finalRawValue = `${trimmed} Months` as MedicineInfo[K];
+            const updated = [...medicines];
+            updated[index] = { ...updated[index], expiryDate: finalRawValue as string };
+            setMedicines(updated);
+          }
+        }
+      }
+
       const value = (
         ["mrp", "purchasePrice", "gstRate"].includes(field as string)
-          ? Number(rawValue)
-          : rawValue
+          ? Number(finalRawValue)
+          : finalRawValue
       ) as MedicineInfo[K];
       const errorMsg = validateField(field, value);
       const errors = [...medicineErrors];
@@ -650,18 +670,9 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
             return "GST Rate cannot exceed 100%";
           }
           return "";
-        case "deliveryDate":
-          if (entryMode && (typeof value !== "string" || !value.trim())) {
-            return "Delivery Date is required";
-          }
-          return "";
         case "expiryDate":
-          if (value && typeof value === "string" && value.trim()) {
-            if (!isValidMonthYear(value.trim())) {
-              return "Format: MM/YY";
-            }
-          } else if (entryMode) {
-            return "Expiry Date is required";
+          if (entryMode && (!value || !value.toString().trim())) {
+            return "Expiry is required";
           }
           return "";
         default:
@@ -778,28 +789,17 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
             if (!firstInvalidKey) firstInvalidKey = `${index}-purchasePrice`;
           }
 
-          // Validate deliveryDate (only in entry mode)
+          // Validate entry mode fields
           if (entryMode) {
-            if (!med.deliveryDate || !med.deliveryDate.toString().trim()) {
-              errors.deliveryDate = "Delivery Date is required";
-              errorSummary.push(`Row ${index + 1}: Delivery Date is required`);
-              if (!firstInvalidKey) firstInvalidKey = `${index}-deliveryDate`;
-            }
             if (!med.batchNumber || !med.batchNumber.toString().trim()) {
               errors.batchNumber = "Batch Number is required";
               errorSummary.push(`Row ${index + 1}: Batch Number is required`);
               if (!firstInvalidKey) firstInvalidKey = `${index}-batchNumber`;
             }
-            // Expiry date validates if present, but we should enforce it for medicines usually
+            // Expiry date in months is required in entry mode
             if (!med.expiryDate || !med.expiryDate.toString().trim()) {
-              errors.expiryDate = "Expiry Date is required";
-              errorSummary.push(`Row ${index + 1}: Expiry Date is required`);
-              if (!firstInvalidKey) firstInvalidKey = `${index}-expiryDate`;
-            } else if (!isValidMonthYear(med.expiryDate.toString())) {
-              errors.expiryDate = "Format: MM/YY";
-              errorSummary.push(
-                `Row ${index + 1}: Invalid Expiry Date format (use MM/YY)`,
-              );
+              errors.expiryDate = "Expiry is required";
+              errorSummary.push(`Row ${index + 1}: Expiry is required`);
               if (!firstInvalidKey) firstInvalidKey = `${index}-expiryDate`;
             }
 
@@ -818,16 +818,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
               }
             }
           } else {
-            // Normal / Edit Purchase Invoice mode: validate expiry date format if provided
-            if (med.expiryDate && med.expiryDate.toString().trim()) {
-              if (!isValidMonthYear(med.expiryDate.toString())) {
-                errors.expiryDate = "Format: MM/YY";
-                errorSummary.push(
-                  `Row ${index + 1}: Invalid Expiry Date format (use MM/YY)`,
-                );
-                if (!firstInvalidKey) firstInvalidKey = `${index}-expiryDate`;
-              }
-            }
+            // Normal / Edit Purchase Invoice mode: shelf-life is specified in months (e.g., "12 Months", "24 Months")
           }
 
           newErrors.push(errors as MedicineInfoError);
@@ -1037,7 +1028,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
             <div className="w-full p-3 bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 dark:border-blue-600 rounded-md shadow-sm">
               <p className="font-medium text-sm text-blue-800 dark:text-blue-300">
                 Purchase Entry Mode: You can only update HSN Code, Batch Number,
-                Delivery Date, and Expiry Date for existing products.
+                and Expiry Date for existing products.
               </p>
             </div>
           )}
@@ -1256,55 +1247,71 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                             />
                           ) : field.type === "select" ? (
                             <Select
-                              ref={(el: any) => {
-                                inputRefs.current[`${index}-${field.name}`] =
-                                  el;
-                              }}
-                              options={(field.options || []).map((opt) => ({
-                                value: opt,
-                                label: opt,
-                              }))}
-                              placeholder={field.placeholder}
-                              disabled={
-                                med.isFromSearch &&
-                                ["category"].includes(field.name)
-                              }
-                              className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 ${med.isFromSearch && ["name", "composition", "category", "packSize"].includes(field.name) ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${
-                                medicineErrors[index]?.[field.name]
-                                  ? "border-red-500 focus:ring-red-500"
-                                  : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500"
-                              }`}
-                              value={
-                                med[
-                                  field.name as keyof MedicineInfo
-                                ]?.toString() ?? ""
-                              }
-                              onChange={(e) =>
-                                handleChange(
-                                  index,
-                                  field.name as keyof MedicineInfo,
-                                  e.target.value,
-                                )
-                              }
-                              onBlur={(e) =>
-                                handleBlur(
-                                  index,
-                                  field.name as keyof MedicineInfo,
-                                  e.target.value,
-                                )
-                              }
-                              hint={medicineErrors[index]?.[field.name]}
-                              error={Boolean(
-                                medicineErrors[index]?.[field.name],
-                              )}
-                            />
+                                ref={(el: any) => {
+                                  inputRefs.current[`${index}-${field.name}`] =
+                                    el;
+                                }}
+                                options={(() => {
+                                  const baseOpts = field.options || [];
+                                  const currentVal = med[field.name as keyof MedicineInfo]?.toString() ?? "";
+                                  if (currentVal && !baseOpts.includes(currentVal)) {
+                                    return [currentVal, ...baseOpts].map((opt) => ({
+                                      value: opt,
+                                      label: opt,
+                                    }));
+                                  }
+                                  return baseOpts.map((opt) => ({
+                                    value: opt,
+                                    label: opt,
+                                  }));
+                                })()}
+                                placeholder={field.placeholder}
+                                disabled={
+                                  med.isFromSearch &&
+                                  ["category"].includes(field.name)
+                                }
+                                className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 ${med.isFromSearch && ["name", "composition", "category", "packSize"].includes(field.name) ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed" : "bg-white dark:bg-gray-950"} ${
+                                  medicineErrors[index]?.[field.name]
+                                    ? "border-red-500 focus:ring-red-500"
+                                    : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500"
+                                }`}
+                                value={
+                                  med[
+                                    field.name as keyof MedicineInfo
+                                  ]?.toString() ?? ""
+                                }
+                                onChange={(e) =>
+                                  handleChange(
+                                    index,
+                                    field.name as keyof MedicineInfo,
+                                    e.target.value,
+                                  )
+                                }
+                                onBlur={(e) =>
+                                  handleBlur(
+                                    index,
+                                    field.name as keyof MedicineInfo,
+                                    e.target.value,
+                                  )
+                                }
+                                hint={medicineErrors[index]?.[field.name]}
+                                error={Boolean(
+                                  medicineErrors[index]?.[field.name],
+                                )}
+                              />
                           ) : (
-                            <Input
-                              ref={(el: any) => {
-                                inputRefs.current[`${index}-${field.name}`] =
-                                  el;
-                              }}
-                              type={field.type}
+                            <div className="flex flex-col">
+                              <Input
+                                ref={(el: any) => {
+                                  inputRefs.current[`${index}-${field.name}`] =
+                                    el;
+                                }}
+                                list={
+                                  field.name === "expiryDate"
+                                    ? `expiry-options-${index}`
+                                    : undefined
+                                }
+                                type={field.type}
                               placeholder={field.placeholder}
                               maxLength={
                                 field.name === "name"
@@ -1358,10 +1365,10 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                                   ![
                                     "hsnCode",
                                     "batchNumber",
-                                    "deliveryDate",
                                     "expiryDate",
                                     "itemCode",
                                     "manufacturingDate",
+                                    "caseLot",
                                   ].includes(field.name)) ||
                                 (!entryMode &&
                                   med.isFromSearch &&
@@ -1387,10 +1394,10 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                                   ![
                                     "hsnCode",
                                     "batchNumber",
-                                    "deliveryDate",
                                     "expiryDate",
                                     "itemCode",
                                     "manufacturingDate",
+                                    "caseLot",
                                   ].includes(field.name)) ||
                                 (!entryMode && ["hsnCode", "batchNumber", "itemCode", "manufacturingDate"].includes(field.name)) ||
                                 (!entryMode && purchaseStatus === "COMPLETED")
@@ -1408,10 +1415,10 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                                   ![
                                     "hsnCode",
                                     "batchNumber",
-                                    "deliveryDate",
                                     "expiryDate",
                                     "itemCode",
                                     "manufacturingDate",
+                                    "caseLot",
                                   ].includes(field.name)) ||
                                 (!entryMode &&
                                   med.isFromSearch &&
@@ -1449,11 +1456,20 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                                   e.target.value,
                                 )
                               }
-                              hint={medicineErrors[index]?.[field.name]}
-                              error={Boolean(
-                                medicineErrors[index]?.[field.name],
+                                                              hint={medicineErrors[index]?.[field.name]}
+                                error={Boolean(
+                                  medicineErrors[index]?.[field.name],
+                                )}
+                              />
+                              {field.name === "expiryDate" && (
+                                <datalist id={`expiry-options-${index}`}>
+                                  <option value="12 Months" />
+                                  <option value="18 Months" />
+                                  <option value="24 Months" />
+                                  <option value="36 Months" />
+                                </datalist>
                               )}
-                            />
+                            </div>
                           )}
                         </div>
                       ))}
@@ -1489,7 +1505,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                             inputRefs.current[`${index}-quantity`] = el;
                           }}
                           type="number"
-                          readOnly={
+                              readOnly={
                             !entryMode && purchaseStatus === "COMPLETED"
                           }
                           disabled={

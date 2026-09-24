@@ -25,6 +25,7 @@ import { pdf } from "@react-pdf/renderer";
 // import InvoicePDF from "../PurchaseInvoice/InvoicePDF";
 import UpdatedInvoice from "../PurchaseInvoice/UpdateInvoice";
 import { PDFPurchaseData } from "../../../types/purchaseInvoice.type";
+import { formatExpiryInMonths } from "../../../helper/dateUtils";
 
 // import { BsCalendarDateFill } from "react-icons/bs";
 
@@ -394,7 +395,7 @@ const PurchaseHistory = () => {
         freeQuantity: item.freeQuantity || 0,
 
         // Dates
-        expiryDate: item.expiryDate || "",
+        expiryDate: formatExpiryInMonths(item.expiryDate, (item as any).manufacturingDate),
         deliveryDate: item.deliveryDate ? formatDate(item.deliveryDate) : "",
         batchNo: item.batchNo || "",
 

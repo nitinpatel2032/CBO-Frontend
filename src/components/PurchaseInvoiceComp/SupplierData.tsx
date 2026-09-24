@@ -292,23 +292,6 @@ const SupplierData = React.forwardRef(({ onUpdate, initialData, entryMode, editE
       ),
     },
     {
-      name: "address",
-      label: "Address",
-      placeholder: "Enter supplier address",
-      type: "text",
-      required: true,
-      ref: addressRef,
-      maxLength: 250,
-      pattern: "",
-      title: "Address",
-      icon: (
-        <MdLocationOn
-          className="ml-0.5 dark:text-white/90 text-gray-800"
-          size={18}
-        />
-      ),
-    },
-    {
       name: "gstin",
       label: "GSTIN",
       placeholder: "Enter GSTIN",
@@ -320,6 +303,23 @@ const SupplierData = React.forwardRef(({ onUpdate, initialData, entryMode, editE
       title: "GSTIN must be 15 characters: 2 digits (state), 10 char PAN, entity number, Z, checksum",
       icon: (
         <TbFileCertificate
+          className="ml-0.5 dark:text-white/90 text-gray-800"
+          size={18}
+        />
+      ),
+    },
+    {
+      name: "address",
+      label: "Address",
+      placeholder: "Enter supplier address",
+      type: "text",
+      required: true,
+      ref: addressRef,
+      maxLength: 250,
+      pattern: "",
+      title: "Address",
+      icon: (
+        <MdLocationOn
           className="ml-0.5 dark:text-white/90 text-gray-800"
           size={18}
         />

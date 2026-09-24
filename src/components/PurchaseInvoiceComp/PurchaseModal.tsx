@@ -1,6 +1,6 @@
 import React from "react";
 import { Modal, SectionCard, Button, Badge } from "../common";
-import { formatMonthYear } from "../../helper/dateUtils";
+import { formatMonthYear, formatExpiryInMonths } from "../../helper/dateUtils";
 
 interface PurchaseItem {
   productId: {
@@ -51,6 +51,7 @@ export interface PurchaseModalType {
   _id: string;
   invoiceNo: string;
   invoiceDate: string;
+  deliveryDate?: string;
   type?: string;
   supplierInfo?: {
     name?: string;
@@ -224,7 +225,7 @@ const PurchaseModal: React.FC<Props> = ({
             </p>
           </div>
 
-          {isEntryView && (
+          {isEntryView ? (
             <div className="bg-blue-50/50 dark:bg-blue-950/20 p-2.5 sm:p-3 rounded-lg border border-blue-100 dark:border-blue-800/60 transition-all hover:shadow-sm">
               <label className="block text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1 uppercase tracking-wider">
                 Entry Date
@@ -233,6 +234,23 @@ const PurchaseModal: React.FC<Props> = ({
                 {new Date(purchase.entryDate || purchase.updatedAt)
                   .toLocaleDateString("en-GB")
                   .replace(/\//g, "-")}
+              </p>
+            </div>
+          ) : (
+            <div className="bg-blue-50/50 dark:bg-blue-950/20 p-2.5 sm:p-3 rounded-lg border border-blue-100 dark:border-blue-800/60 transition-all hover:shadow-sm">
+              <label className="block text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1 uppercase tracking-wider">
+                Delivery Date
+              </label>
+              <p className="text-sm font-bold text-slate-900 dark:text-slate-100 font-mono">
+                {purchase.deliveryDate && !isNaN(new Date(purchase.deliveryDate).getTime())
+                  ? new Date(purchase.deliveryDate)
+                      .toLocaleDateString("en-GB")
+                      .replace(/\//g, "-")
+                  : (purchase.items?.[0]?.deliveryDate && !isNaN(new Date(purchase.items[0].deliveryDate).getTime())
+                    ? new Date(purchase.items[0].deliveryDate)
+                        .toLocaleDateString("en-GB")
+                        .replace(/\//g, "-")
+                    : "-")}
               </p>
             </div>
           )}
@@ -566,15 +584,7 @@ const PurchaseModal: React.FC<Props> = ({
                         </div>
                       )}
                       {item.expiryDate ? (
-                        <div>Exp: {formatMonthYear(item.expiryDate)}</div>
-                      ) : null}
-                      {item.deliveryDate && !isNaN(new Date(item.deliveryDate).getTime()) ? (
-                        <div className="text-[10px] text-gray-400">
-                          Del:{" "}
-                          {new Date(item.deliveryDate)
-                            .toLocaleDateString("en-GB")
-                            .replace(/\//g, "-")}
-                        </div>
+                        <div>Exp: {formatExpiryInMonths(item.expiryDate, item.manufacturingDate)}</div>
                       ) : null}
                     </td>
                     <td className="px-3 py-2 text-sm text-center">
