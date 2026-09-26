@@ -9,5 +9,6 @@ export {
   extractShelfLifeMonths,
   calculateExpiryFromMonths,
   formatExpiryInMonths,
+  formatExpiryInMMYY,
   default,
 } from "../utils/dateUtils";

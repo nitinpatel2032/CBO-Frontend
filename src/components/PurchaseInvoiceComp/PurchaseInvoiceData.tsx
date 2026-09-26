@@ -253,12 +253,19 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
               : false;
 
           const rawValue = invoice[field.name];
-          const formattedValue =
-            field.type === "date" && rawValue
-              ? typeof rawValue === "string" && rawValue.includes("T")
-                ? rawValue.split("T")[0]
-                : String(rawValue)
-              : (rawValue ?? "");
+          let formattedValue = (rawValue ?? "");
+          if (field.type === "date" && rawValue) {
+            if (typeof rawValue === "string" && /^\d{4}-\d{2}-\d{2}$/.test(rawValue)) {
+              formattedValue = rawValue;
+            } else if (typeof rawValue === "string" && rawValue.includes("T")) {
+              formattedValue = rawValue.split("T")[0];
+            } else {
+              const d = new Date(rawValue);
+              if (!isNaN(d.getTime())) {
+                formattedValue = d.toISOString().split("T")[0];
+              }
+            }
+          }
 
           return (
             <div key={field.name} className={field.className}>

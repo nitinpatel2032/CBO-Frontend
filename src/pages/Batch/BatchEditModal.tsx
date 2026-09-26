@@ -1,10 +1,10 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Modal, Button } from '../../components/common'; // Assuming these exist
 import Label from '../../components/form/Label';
 import Input from '../../components/form/input/InputField';
 import axiosInstance from '../../helper/axiosInstance';
 import { BACKEND_URL } from '../../helper/BaseUrl';
-import { formatMonthYear, autoFormatMonthYear, parseMonthYear } from '../../helper/dateUtils';
+import { formatMonthYear, autoFormatMonthYear, parseMonthYear, formatExpiryInMMYY } from '../../helper/dateUtils';
 import Swal from 'sweetalert2';
 
 interface Batch {
@@ -35,7 +35,7 @@ const BatchEditModal: React.FC<BatchEditModalProps> = ({ batch, isOpen, onClose,
     useEffect(() => {
         if (batch) {
             const mfgDate = batch.manufacturingDate ? formatMonthYear(batch.manufacturingDate) : '';
-            const expDate = batch.expiryDate ? formatMonthYear(batch.expiryDate) : '';
+            const expDate = batch.expiryDate ? formatExpiryInMMYY(batch.expiryDate, batch.manufacturingDate) : '';
 
             setFormData({
                 quantityAvailable: batch.quantityAvailable,

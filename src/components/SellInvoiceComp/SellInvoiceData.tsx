@@ -20,7 +20,7 @@ import { getCachedWarehouse, setCachedWarehouse } from "../../helper/sessionCach
 import Cookies from "js-cookie";
 
 /* ---------- Icons ---------- */
-import { RiNumbersFill } from "react-icons/ri";
+import { RiNumbersFill, RiCheckLine, RiErrorWarningLine, RiLoader4Line } from "react-icons/ri";
 import { MdCalendarToday } from "react-icons/md";
 
 /* ---------- Helper for Timezone-Safe YYYY-MM-DD Date Formatting ---------- */
@@ -71,11 +71,13 @@ interface Props {
         scenario?: "A" | "B" | "";
     };
     isWarehouseLocked?: boolean;
+    currentSaleId?: string;
+    onUserModifiedInvoiceNo?: () => void;
 }
 
 
 
-const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLocked }: Props, ref) => {
+const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLocked, currentSaleId, onUserModifiedInvoiceNo }: Props, ref) => {
     /* ---------- Refs ---------- */
     const sellOrderNumberRef = useRef<HTMLInputElement>(null);
     const warehouseRef = useRef<HTMLSelectElement>(null);
@@ -94,6 +96,16 @@ const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLo
         warehouseId: "",
         sellDate: "",
         deliveryDate: "",
+    });
+
+    const [invoiceAvailability, setInvoiceAvailability] = useState<{
+        checking: boolean;
+        available: boolean | null;
+        message: string;
+    }>({
+        checking: false,
+        available: null,
+        message: "",
     });
 
     const [warehouses, setWarehouses] = useState<any[]>([]);
@@ -222,8 +234,53 @@ const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLo
     // Moved to separate render to handle select vs input
 
     /* ---------- Handlers ---------- */
+    const checkInvoiceAvailability = async (num: string) => {
+        const trimmed = num.trim();
+        if (!trimmed) {
+            setInvoiceError((prev) => ({ ...prev, sellOrderNumber: "Sale Order No. is required" }));
+            setInvoiceAvailability({ checking: false, available: false, message: "Sale Order No. is required" });
+            return;
+        }
+
+        try {
+            setInvoiceAvailability({ checking: true, available: null, message: "Checking..." });
+            const currentIdParam = currentSaleId ? `&currentId=${currentSaleId}` : "";
+            const res = await axiosInstance.get(
+                `${BACKEND_URL}/sells/check-invoice-no?invoiceNo=${encodeURIComponent(trimmed)}${currentIdParam}`
+            );
+            if (res.data.success) {
+                if (res.data.available) {
+                    setInvoiceAvailability({
+                        checking: false,
+                        available: true,
+                        message: "Available",
+                    });
+                    setInvoiceError((prev) => ({ ...prev, sellOrderNumber: "" }));
+                } else {
+                    setInvoiceAvailability({
+                        checking: false,
+                        available: false,
+                        message: res.data.message || "Invoice number already exists",
+                    });
+                    setInvoiceError((prev) => ({
+                        ...prev,
+                        sellOrderNumber: res.data.message || "Invoice number already exists",
+                    }));
+                }
+            }
+        } catch (err: any) {
+            console.error("Error checking invoice availability", err);
+            setInvoiceAvailability({ checking: false, available: null, message: "" });
+        }
+    };
+
     const handleInvoiceChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
+
+        if (name === "sellOrderNumber") {
+            setInvoiceAvailability({ checking: false, available: null, message: "" });
+            onUserModifiedInvoiceNo?.();
+        }
 
         if (invoiceError[name as keyof InvoiceError]) {
             setInvoiceError((prev) => ({ ...prev, [name]: "" }));
@@ -236,7 +293,11 @@ const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLo
 
     const handleInvoiceBlur = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
-        validateField(name, value);
+        if (name === "sellOrderNumber") {
+            checkInvoiceAvailability(value);
+        } else {
+            validateField(name, value);
+        }
     };
 
     const validateField = (name: string, value: string) => {
@@ -244,7 +305,7 @@ const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLo
 
         switch (name) {
             case "sellOrderNumber":
-                if (!value.trim()) error = "Invoice number is required";
+                if (!value.trim()) error = "Sale Order No. is required";
                 break;
             case "warehouseId":
                 if (!value.trim()) error = "Warehouse is required";
@@ -263,7 +324,7 @@ const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLo
             let valid = true;
 
             // Validate Invoice No
-            if (!validateField("sellOrderNumber", invoice.sellOrderNumber)) {
+            if (!validateField("sellOrderNumber", invoice.sellOrderNumber) || invoiceAvailability.available === false) {
                 if (valid) sellOrderNumberRef.current?.focus();
                 valid = false;
             }
@@ -325,26 +386,46 @@ const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLo
             <div className={`w-full grid grid-cols-1 md:grid-cols-3 gap-4 transition-opacity duration-300 ${!invoice.scenario ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
                 {/* Invoice Number */}
                 <div className="md:col-span-1">
-                    <Label>
-                        <RiNumbersFill className="ml-0.5 dark:text-white/90 text-gray-800" size={18} />
-                        Sale Order No.
-                    </Label>
+                    <div className="flex items-center justify-between">
+                        <Label>
+                            <RiNumbersFill className="ml-0.5 dark:text-white/90 text-gray-800" size={18} />
+                            Sale Order No.
+                        </Label>
+                        {invoiceAvailability.checking && (
+                            <span className="text-xs text-sky-600 dark:text-sky-400 font-medium flex items-center gap-1">
+                                <RiLoader4Line className="animate-spin" size={13} /> Checking...
+                            </span>
+                        )}
+                        {!invoiceAvailability.checking && invoiceAvailability.available === true && (
+                            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                                <RiCheckLine size={14} /> Available
+                            </span>
+                        )}
+                        {!invoiceAvailability.checking && invoiceAvailability.available === false && (
+                            <span className="text-xs text-red-500 font-semibold flex items-center gap-1">
+                                <RiErrorWarningLine size={13} /> Already Exists
+                            </span>
+                        )}
+                    </div>
                     <Input
                         ref={sellOrderNumberRef}
                         type="text"
                         name="sellOrderNumber"
                         id="sellOrderNumber"
-                        placeholder={invoice.scenario ? "Fetching Order Number..." : "Select Scenario First"}
+                        placeholder={invoice.scenario ? "e.g. MD/25-26/01" : "Select Scenario First"}
                         value={invoice.sellOrderNumber}
                         onChange={handleInvoiceChange}
                         onBlur={handleInvoiceBlur}
-                        className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 bg-white dark:bg-gray-950 ${invoiceError.sellOrderNumber
-                            ? "border-red-500 focus:ring-red-500"
-                            : "border-slate-200 dark:border-neutral-700 focus:ring-emerald-500 focus:border-emerald-500 dark:focus:border-emerald-500"
-                            }`}
-                        hint={invoiceError.sellOrderNumber}
-                        error={Boolean(invoiceError.sellOrderNumber)}
-                        readOnly={true}
+                        className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 focus:ring-1 transition-all duration-200 bg-white dark:bg-gray-950 ${
+                            invoiceError.sellOrderNumber || invoiceAvailability.available === false
+                                ? "border-red-500 focus:ring-red-500"
+                                : invoiceAvailability.available === true
+                                ? "border-emerald-500 focus:ring-emerald-500 dark:border-emerald-600"
+                                : "border-slate-200 dark:border-neutral-700 focus:ring-emerald-500 focus:border-emerald-500 dark:focus:border-emerald-500"
+                        }`}
+                        hint={invoiceError.sellOrderNumber || (invoiceAvailability.available === false ? invoiceAvailability.message : "")}
+                        error={Boolean(invoiceError.sellOrderNumber || invoiceAvailability.available === false)}
+                        readOnly={false}
                     />
                 </div>
 

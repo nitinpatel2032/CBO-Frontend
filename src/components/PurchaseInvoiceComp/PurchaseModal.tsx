@@ -1,6 +1,6 @@
 import React from "react";
 import { Modal, SectionCard, Button, Badge } from "../common";
-import { formatMonthYear, formatExpiryInMonths } from "../../helper/dateUtils";
+import { formatMonthYear, formatExpiryInMonths, formatExpiryInMMYY } from "../../helper/dateUtils";
 
 interface PurchaseItem {
   productId: {
@@ -584,7 +584,11 @@ const PurchaseModal: React.FC<Props> = ({
                         </div>
                       )}
                       {item.expiryDate ? (
-                        <div>Exp: {formatExpiryInMonths(item.expiryDate, item.manufacturingDate)}</div>
+                        <div>
+                          Exp: {isEntryView
+                            ? formatExpiryInMMYY(item.expiryDate, item.manufacturingDate)
+                            : formatExpiryInMonths(item.expiryDate, item.manufacturingDate)}
+                        </div>
                       ) : null}
                     </td>
                     <td className="px-3 py-2 text-sm text-center">

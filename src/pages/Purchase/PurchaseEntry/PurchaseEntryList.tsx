@@ -331,6 +331,7 @@ const PurchaseEntryList = () => {
     purchaseOrderNumber: purchase.invoiceNo,
     purchaseEntryNumber: purchase.purchaseEntryNo || "",
     purchaseDate: purchase.invoiceDate,
+    deliveryDate: (purchase as any).deliveryDate || purchase.items?.[0]?.deliveryDate || "",
     entryDate: purchase.entryDate || purchase.updatedAt,
     paymentTerms: purchase.paymentTerms || "",
     status: purchase.status,
@@ -515,7 +516,9 @@ const PurchaseEntryList = () => {
                   if (result.isConfirmed) {
                     try {
                       setLoading(true);
-                      await axiosInstance.delete(`${BACKEND_URL}/purchases/${purchase._id}/entry`);
+                      const targetId = purchase.poId || purchase._id;
+                      const entryParam = purchase.isEntry ? `?entryId=${purchase._id}` : "";
+                      await axiosInstance.delete(`${BACKEND_URL}/purchases/${targetId}/entry${entryParam}`);
                       Swal.fire("Deleted!", "Purchase entry has been deleted.", "success");
                       fetchPurchaseHistory(currentPage);
                       fetchPendingPOs();

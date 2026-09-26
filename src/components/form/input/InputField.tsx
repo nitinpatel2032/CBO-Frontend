@@ -9,6 +9,7 @@ interface InputProps {
   value?: string | number;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   className?: string;
   min?: string;
   max?: string;
@@ -22,6 +23,8 @@ interface InputProps {
   hint?: string;
   readOnly?: boolean;
   list?: string;
+  suffix?: React.ReactNode;
+  inputMode?: "none" | "text" | "decimal" | "numeric" | "tel" | "search" | "email" | "url";
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -34,6 +37,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       value,
       onChange,
       onBlur,
+      onKeyDown,
       min,
       max,
       step,
@@ -47,34 +51,51 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       disabled,
       readOnly,
       list,
+      suffix,
+      inputMode,
     },
     ref
   ) => {
     return (
-      <div className="relative">
-        <input
-          ref={ref}
-          type={type}
-          id={id}
-          name={name}
-          list={list}
-          placeholder={placeholder}
-          value={value}
-          onChange={onChange}
-          onBlur={onBlur}
-          min={min}
-          max={max}
-          step={step}
-          maxLength={maxLength}
-          pattern={pattern}
-          title={title}
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck="false"
-          className={`block w-full px-2.5 py-1.5 border border-slate-300 dark:border-slate-700/80 rounded-lg text-xs sm:text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all shadow-2xs ${className}`}
-          disabled={disabled}
-          readOnly={readOnly}
-        />
+      <div className="relative w-full">
+        <div className="relative flex items-center w-full">
+          <input
+            ref={ref}
+            type={type}
+            id={id}
+            name={name}
+            list={list}
+            placeholder={placeholder}
+            value={value}
+            onChange={onChange}
+            onBlur={onBlur}
+            onKeyDown={onKeyDown}
+            min={min}
+            max={max}
+            step={step}
+            maxLength={maxLength}
+            pattern={pattern}
+            title={title}
+            inputMode={inputMode}
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck="false"
+            className={`block w-full px-2.5 py-1.5 border border-slate-300 dark:border-slate-700/80 rounded-lg text-xs sm:text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all shadow-2xs ${className} ${suffix ? "!pr-20" : ""}`}
+            disabled={disabled}
+            readOnly={readOnly}
+          />
+          {suffix && (
+            <div className="absolute right-2 flex items-center pointer-events-none select-none">
+              {typeof suffix === "string" ? (
+                <span className="px-2 py-0.5 rounded text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600/60">
+                  {suffix}
+                </span>
+              ) : (
+                suffix
+              )}
+            </div>
+          )}
+        </div>
 
         {hint && (
           <p

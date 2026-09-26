@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 import logo from "../../../logo/logo_light.png";
 import numberToWords from "../../../helper/numToWords";
 import { PDFPurchaseData } from "../../../types/purchaseInvoice.type";
-import { formatExpiryInMonths, formatMonthYear } from "../../../helper/dateUtils";
+import { formatExpiryInMMYY, formatMonthYear } from "../../../helper/dateUtils";
 
 const COL = {
   SN: 24,
@@ -440,7 +440,7 @@ const PurchaseEntryPDF = ({ data }: { data: PDFPurchaseData }) => {
                     {item.manufacturingDate ? formatMonthYear(item.manufacturingDate) : "-"}
                   </BodyCell>
                   <BodyCell width={COL.EXP} cellStyle={topStyle}>
-                    {formatExpiryInMonths(item.expiryDate, item.manufacturingDate) || "-"}
+                    {formatExpiryInMMYY(item.expiryDate, item.manufacturingDate) || "-"}
                   </BodyCell>
                   <BodyCell width={COL.PACK} cellStyle={topStyle}>
                     {item.packSize || "-"}

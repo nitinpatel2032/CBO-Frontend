@@ -18,7 +18,7 @@ import axiosInstance from '../../../helper/axiosInstance';
 /* ---------- Alert ---------- */
 import Swal from "sweetalert2";
 import { invalidateListCache } from "../../../helper/sessionCache";
-import { formatExpiryInMonths } from "../../../helper/dateUtils";
+import { formatExpiryInMonths, formatExpiryInMMYY } from "../../../helper/dateUtils";
 
 /* ---------- Interfaces ---------- */
 import { PurchasePayload } from "../../../types/purchase";
@@ -226,7 +226,9 @@ const PurchaseInvoice = () => {
 
           // Set loaded items separately & sync to payload items
           const mappedItems = (purchaseData.items || []).map((item: any) => {
-            const finalExpiry = formatExpiryInMonths(item.expiryDate, item.manufacturingDate);
+            const finalExpiry = (entryMode || editEntryMode || purchaseData.isEditingEntry)
+              ? formatExpiryInMMYY(item.expiryDate, item.manufacturingDate)
+              : formatExpiryInMonths(item.expiryDate, item.manufacturingDate);
 
             return {
               productId: item.productId?._id || item.productId,
@@ -633,7 +635,7 @@ const PurchaseInvoice = () => {
                   // Batch info
                   batchNo: item.batchNumber,
                   expiryDate: item.expiryDate,
-                  deliveryDate: item.deliveryDate,
+                  deliveryDate: payload.deliveryDate || item.deliveryDate || null,
                   quantity: Number(item.quantity),
                   caseLot: Number(item.caseLot) || 1,
                   hsnCode: item.hsnCode,
@@ -688,7 +690,7 @@ const PurchaseInvoice = () => {
                   Number(item.totalPrice) * Number(item.quantity),
                 ),
                 deliveryDate: payload.deliveryDate || item.deliveryDate || null,
-                expiryDate: item.expiryDate || "",
+                expiryDate: item.expiryDate ? formatExpiryInMonths(item.expiryDate) : "",
               })),
               grossAmount: payload.grossAmount,
               totalGST: payload.totalGST,
@@ -792,6 +794,10 @@ const PurchaseInvoice = () => {
                 purchaseDate: new Date(data.purchaseDate),
                 deliveryDate: data.deliveryDate || "",
                 type: data.type.toLowerCase(),
+                items: prev.items.map((item) => ({
+                  ...item,
+                  deliveryDate: data.deliveryDate || item.deliveryDate,
+                })),
               }))
             }
           />

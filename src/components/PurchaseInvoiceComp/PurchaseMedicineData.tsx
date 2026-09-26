@@ -21,8 +21,7 @@ import { MdDelete } from "react-icons/md";
 import { RiResetLeftFill } from "react-icons/ri";
 import { IoDuplicate } from "react-icons/io5";
 
-/* ---------- Helper ---------- */
-import { autoFormatMonthYear, isValidMonthYear, formatExpiryInMonths } from "../../helper/dateUtils";
+import { autoFormatMonthYear, isValidMonthYear, formatExpiryInMonths, formatExpiryInMMYY } from "../../helper/dateUtils";
 
 /* ---------- Components ---------- */
 import PurchaseCheckout from "./PurchaseCheckout";
@@ -156,7 +155,9 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
         return items.map((item) => {
           return {
             ...item,
-            expiryDate: formatExpiryInMonths(item.expiryDate, item.manufacturingDate),
+            expiryDate: entryMode || editEntryMode
+              ? formatExpiryInMMYY(item.expiryDate, item.manufacturingDate)
+              : formatExpiryInMonths(item.expiryDate, item.manufacturingDate),
           };
         });
       };
@@ -243,7 +244,7 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
       {
         name: "expiryDate",
         label: "Expiry",
-        placeholder: "Months",
+        placeholder: entryMode || editEntryMode ? "MM/YY" : "e.g. 24",
         type: "text",
         required: false,
       },
@@ -389,7 +390,9 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
         packSize: med.packSize,
         batchNumber: batch?.batchNumber || "",
         expiryDate: batch?.expiryDate
-          ? formatExpiryInMonths(batch.expiryDate, batch?.manufacturingDate)
+          ? (entryMode || editEntryMode
+              ? formatExpiryInMMYY(batch.expiryDate, batch?.manufacturingDate)
+              : formatExpiryInMonths(batch.expiryDate, batch?.manufacturingDate))
           : "",
         quantity: 1,
         caseLot: med.caseLot,
@@ -506,6 +509,15 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
         value = autoFormatMonthYear(rawValue as string) as MedicineInfo[K];
       }
 
+      if (field === "expiryDate") {
+        if (entryMode || editEntryMode) {
+          value = autoFormatMonthYear(rawValue as string) as MedicineInfo[K];
+        } else {
+          const digits = typeof rawValue === "string" ? rawValue.replace(/\D/g, "").slice(0, 3) : rawValue;
+          value = (digits ? `${digits} Months` : "") as MedicineInfo[K];
+        }
+      }
+
       if (
         ["mrp", "purchasePrice", "gstRate", "quantity", "caseLot"].includes(
           field as string,
@@ -549,16 +561,32 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
     ) => {
       let finalRawValue = rawValue;
 
-      // Format numeric input to "X Months" in every mode
+      // Format expiryDate in entry mode as MM/YY, or in PO mode as "X Months"
       if (field === "expiryDate") {
-        if (typeof rawValue === "string" && rawValue.trim()) {
-          const trimmed = rawValue.trim();
-          if (/^\d+$/.test(trimmed)) {
-            finalRawValue = `${trimmed} Months` as MedicineInfo[K];
+        if (entryMode || editEntryMode) {
+          if (typeof rawValue === "string") {
+            finalRawValue = autoFormatMonthYear(rawValue) as MedicineInfo[K];
             const updated = [...medicines];
             updated[index] = { ...updated[index], expiryDate: finalRawValue as string };
             setMedicines(updated);
           }
+        } else {
+          if (typeof rawValue === "string") {
+            const digits = rawValue.replace(/\D/g, "").slice(0, 3);
+            finalRawValue = (digits ? `${digits} Months` : "") as MedicineInfo[K];
+            const updated = [...medicines];
+            updated[index] = { ...updated[index], expiryDate: finalRawValue as string };
+            setMedicines(updated);
+          }
+        }
+      }
+
+      if (field === "manufacturingDate") {
+        if (typeof rawValue === "string") {
+          finalRawValue = autoFormatMonthYear(rawValue) as MedicineInfo[K];
+          const updated = [...medicines];
+          updated[index] = { ...updated[index], manufacturingDate: finalRawValue as string };
+          setMedicines(updated);
         }
       }
 
@@ -671,8 +699,20 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
           }
           return "";
         case "expiryDate":
-          if (entryMode && (!value || !value.toString().trim())) {
-            return "Expiry is required";
+          if (entryMode) {
+            if (!value || !value.toString().trim()) {
+              return "Expiry is required";
+            }
+            if (!isValidMonthYear(value.toString())) {
+              return "Format: MM/YY";
+            }
+          } else {
+            if (value && typeof value === "string") {
+              const match = value.match(/^(\d+)/);
+              if (match && parseInt(match[1], 10) === 0) {
+                return "Must be greater than 0";
+              }
+            }
           }
           return "";
         default:
@@ -796,10 +836,14 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
               errorSummary.push(`Row ${index + 1}: Batch Number is required`);
               if (!firstInvalidKey) firstInvalidKey = `${index}-batchNumber`;
             }
-            // Expiry date in months is required in entry mode
+            // Expiry date in MM/YY is required in entry mode
             if (!med.expiryDate || !med.expiryDate.toString().trim()) {
               errors.expiryDate = "Expiry is required";
               errorSummary.push(`Row ${index + 1}: Expiry is required`);
+              if (!firstInvalidKey) firstInvalidKey = `${index}-expiryDate`;
+            } else if (!isValidMonthYear(med.expiryDate.toString())) {
+              errors.expiryDate = "Format: MM/YY";
+              errorSummary.push(`Row ${index + 1}: Invalid Expiry format (use MM/YY)`);
               if (!firstInvalidKey) firstInvalidKey = `${index}-expiryDate`;
             }
 
@@ -1306,9 +1350,19 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                                   inputRefs.current[`${index}-${field.name}`] =
                                     el;
                                 }}
-                                list={
-                                  field.name === "expiryDate"
-                                    ? `expiry-options-${index}`
+                                suffix={
+                                  field.name === "expiryDate" && !entryMode && !editEntryMode
+                                    ? "Months"
+                                    : undefined
+                                }
+                                inputMode={
+                                  field.name === "expiryDate" && !entryMode && !editEntryMode
+                                    ? "numeric"
+                                    : undefined
+                                }
+                                pattern={
+                                  field.name === "expiryDate" && !entryMode && !editEntryMode
+                                    ? "[0-9]*"
                                     : undefined
                                 }
                                 type={field.type}
@@ -1322,7 +1376,13 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                                       ? 50
                                       : field.name === "batchNumber"
                                         ? 50
-                                        : undefined
+                                        : field.name === "expiryDate" && (entryMode || editEntryMode)
+                                          ? 5
+                                          : field.name === "expiryDate" && !entryMode && !editEntryMode
+                                            ? 3
+                                            : field.name === "manufacturingDate"
+                                              ? 5
+                                              : undefined
                               }
                               min={
                                 field.name === "quantity"
@@ -1438,10 +1498,22 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                                   : "border-slate-200 dark:border-neutral-700 focus:ring-blue-500"
                               }`}
                               value={
-                                med[
-                                  field.name as keyof MedicineInfo
-                                ]?.toString() ?? ""
+                                field.name === "expiryDate" && !entryMode && !editEntryMode
+                                  ? (med.expiryDate ? med.expiryDate.toString().replace(/\D/g, "") : "")
+                                  : (med[field.name as keyof MedicineInfo]?.toString() ?? "")
                               }
+                              onKeyDown={(e) => {
+                                if (field.name === "expiryDate" && !entryMode && !editEntryMode) {
+                                  if (
+                                    !/^\d$/.test(e.key) &&
+                                    !["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab", "Enter"].includes(e.key) &&
+                                    !e.ctrlKey &&
+                                    !e.metaKey
+                                  ) {
+                                    e.preventDefault();
+                                  }
+                                }
+                              }}
                               onChange={(e) =>
                                 handleChange(
                                   index,
@@ -1461,14 +1533,6 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                                   medicineErrors[index]?.[field.name],
                                 )}
                               />
-                              {field.name === "expiryDate" && (
-                                <datalist id={`expiry-options-${index}`}>
-                                  <option value="12 Months" />
-                                  <option value="18 Months" />
-                                  <option value="24 Months" />
-                                  <option value="36 Months" />
-                                </datalist>
-                              )}
                             </div>
                           )}
                         </div>

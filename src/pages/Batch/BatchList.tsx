@@ -11,7 +11,7 @@ import { getCachedList, setCachedList } from "@/utils/sessionCache";
 import { usePermission } from "../../context/PermissionContext";
 import Swal from "sweetalert2";
 import BatchEditModal from "./BatchEditModal";
-import { formatMonthYear } from "@/utils/dateUtils";
+import { formatMonthYear, formatExpiryInMMYY, parseMonthYear } from "@/utils/dateUtils";
 import Badge from "@/components/common/Badge";
 import DataTable from "../../components/common/DataTable";
 import TableFilterBar from "../../components/common/TableFilterBar";
@@ -177,7 +177,8 @@ const BatchList = () => {
     // Calculate status color/label
     const getBatchStatus = (batch: Batch) => {
         const today = new Date();
-        const expiry = new Date(batch.expiryDate);
+        const expStr = formatExpiryInMMYY(batch.expiryDate, batch.manufacturingDate);
+        const expiry = parseMonthYear(expStr) || new Date(batch.expiryDate);
         const daysDiff = Math.ceil((expiry.getTime() - today.getTime()) / (1000 * 3600 * 24));
 
         if (batch.isBlocked) return { label: "Blocked", variant: "red" as const };
@@ -217,7 +218,7 @@ const BatchList = () => {
         {
             key: "expiryDate",
             header: "Exp. Date",
-            render: (batch: Batch) => formatMonthYear(batch.expiryDate)
+            render: (batch: Batch) => formatExpiryInMMYY(batch.expiryDate, batch.manufacturingDate) || "-"
         },
         {
             key: "purchaseQuantity",

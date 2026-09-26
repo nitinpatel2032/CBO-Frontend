@@ -294,6 +294,59 @@ export const formatExpiryInMonths = (
   return typeof expiry === "string" ? expiry : "-";
 };
 
+export const formatExpiryInMMYY = (
+  expiry: string | Date | undefined | null,
+  mfgDate?: string | Date | undefined | null,
+): string => {
+  if (!expiry) return "";
+
+  if (typeof expiry === "string") {
+    const trimmed = expiry.trim();
+    if (!trimmed || trimmed === "-") return "";
+
+    // If already MM/YY (e.g. 02/28)
+    if (/^\d{2}\/\d{2}$/.test(trimmed)) {
+      return trimmed;
+    }
+    // If MM/YYYY (e.g. 02/2028)
+    if (/^\d{2}\/\d{4}$/.test(trimmed)) {
+      const [m, y] = trimmed.split("/");
+      return `${m}/${y.slice(-2)}`;
+    }
+    // If YYYY-MM (e.g. 2028-02)
+    if (/^\d{4}-\d{2}/.test(trimmed)) {
+      const [y, m] = trimmed.split("-");
+      return `${m}/${y.slice(-2)}`;
+    }
+    // If "X Months" or digits
+    const monthMatch = trimmed.match(/^(\d+)(?:\s*months?)?$/i);
+    if (monthMatch) {
+      const months = parseInt(monthMatch[1], 10);
+      return calculateExpiryFromMonths(mfgDate || new Date(), months);
+    }
+    const matchAny = trimmed.match(/(\d+)\s*months?/i);
+    if (matchAny) {
+      const months = parseInt(matchAny[1], 10);
+      return calculateExpiryFromMonths(mfgDate || new Date(), months);
+    }
+  }
+
+  if (expiry instanceof Date && !isNaN(expiry.getTime())) {
+    const m = (expiry.getMonth() + 1).toString().padStart(2, "0");
+    const y = expiry.getFullYear().toString().slice(-2);
+    return `${m}/${y}`;
+  }
+
+  const d = new Date(String(expiry));
+  if (!isNaN(d.getTime())) {
+    const m = (d.getMonth() + 1).toString().padStart(2, "0");
+    const y = d.getFullYear().toString().slice(-2);
+    return `${m}/${y}`;
+  }
+
+  return typeof expiry === "string" ? expiry : "";
+};
+
 export default {
   formatMonthYear,
   parseMonthYear,
@@ -305,4 +358,5 @@ export default {
   extractShelfLifeMonths,
   calculateExpiryFromMonths,
   formatExpiryInMonths,
+  formatExpiryInMMYY,
 };

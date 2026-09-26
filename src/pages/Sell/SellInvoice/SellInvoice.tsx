@@ -410,9 +410,12 @@ const SellInvoice = () => {
   }, [editMode, sellId]);
 
   const lastFetchedSellKeyRef = useRef<string>("");
+  const userModifiedInvoiceNoRef = useRef<boolean>(false);
 
   const fetchNextSO = async (scenario: string, sellDate: string) => {
     if (!scenario || editMode) return;
+    if (userModifiedInvoiceNoRef.current) return;
+
     // payload.sellDate is a plain YYYY-MM-DD string — use directly
     const formattedDate = typeof sellDate === "string" && sellDate.length >= 10
       ? sellDate.substring(0, 10)
@@ -434,6 +437,12 @@ const SellInvoice = () => {
       console.error("Failed to fetch next SO number", err);
     }
   };
+
+  /* ---------- Reset Modified Flag on Scenario Change ---------- */
+  useEffect(() => {
+    userModifiedInvoiceNoRef.current = false;
+    lastFetchedSellKeyRef.current = "";
+  }, [payload.scenario]);
 
   /* ---------- Fetch Next SO Number for Create Mode ---------- */
   useEffect(() => {
@@ -681,6 +690,10 @@ const SellInvoice = () => {
               sellDate: formatDateYYYYMMDD(payload.sellDate),
               deliveryDate: formatDateYYYYMMDD(payload.deliveryDate),
               scenario: payload.scenario,
+            }}
+            currentSaleId={editMode ? (sellId as string) : undefined}
+            onUserModifiedInvoiceNo={() => {
+              userModifiedInvoiceNoRef.current = true;
             }}
             onUpdate={(data) =>
               setPayload((prev) => ({
