@@ -4,6 +4,7 @@ export interface PurchasePayload {
   paymentTerms?: string; // Added for PDF
   type: string;
   purchaseDate: Date;
+  entryDate?: Date | string;
   deliveryDate?: Date | string;
   supplierId?: string;
   warehouseId?: string;

@@ -448,10 +448,10 @@ const PurchaseEntryList = () => {
       )
     },
     {
-      key: "invoiceDate",
-      header: "Purchase Date",
+      key: "entryDate",
+      header: "Entry Date",
       className: "w-[12%]",
-      render: (purchase: any) => formatDate(purchase.invoiceDate)
+      render: (purchase: any) => formatDate(purchase.entryDate || purchase.invoiceDate)
     },
     {
       key: "items",

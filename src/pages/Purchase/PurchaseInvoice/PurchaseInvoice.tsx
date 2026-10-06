@@ -75,6 +75,7 @@ const PurchaseInvoice = () => {
     paymentTerms: "",
     type: "",
     purchaseDate: new Date(),
+    entryDate: new Date().toISOString().split("T")[0],
     deliveryDate: "",
     supplierInfo: {
       name: "",
@@ -172,6 +173,10 @@ const PurchaseInvoice = () => {
             }
           };
 
+          const rawEntryDate = purchaseData.isEditingEntry
+            ? purchaseData.entryDate || purchaseData.createdAt
+            : new Date();
+
           setPayload({
             purchaseOrderNumber: purchaseData.invoiceNo || "",
             purchaseEntryNo: purchaseData.purchaseEntryNo || "",
@@ -180,6 +185,7 @@ const PurchaseInvoice = () => {
             purchaseDate: purchaseData.invoiceDate
               ? new Date(purchaseData.invoiceDate)
               : new Date(),
+            entryDate: safeDateString(rawEntryDate) || new Date().toISOString().split("T")[0],
             deliveryDate: purchaseData.deliveryDate
               ? safeDateString(purchaseData.deliveryDate)
               : (purchaseData.items?.[0]?.deliveryDate ? safeDateString(purchaseData.items[0].deliveryDate) : ""),
@@ -388,8 +394,9 @@ const PurchaseInvoice = () => {
   /* ---------- Fetch Next Purchase Entry Number for New Entry Mode ---------- */
   useEffect(() => {
     if (entryMode && !editEntryMode) {
-      const formattedDate = payload.purchaseDate
-        ? new Date(payload.purchaseDate).toISOString().split("T")[0]
+      const activeDate = payload.entryDate || payload.purchaseDate;
+      const formattedDate = activeDate
+        ? new Date(activeDate).toISOString().split("T")[0]
         : "";
       if (lastFetchedEntryDateRef.current === formattedDate && payload.purchaseEntryNo) {
         return;
@@ -415,7 +422,7 @@ const PurchaseInvoice = () => {
 
       fetchNextEntry();
     }
-  }, [entryMode, editEntryMode, payload.purchaseDate, payload.purchaseEntryNo]);
+  }, [entryMode, editEntryMode, payload.entryDate, payload.purchaseDate, payload.purchaseEntryNo]);
 
   /* ---------- Save Purchase Order & Generate Invoice ---------- */
   const handleSave = async () => {
@@ -617,7 +624,7 @@ const PurchaseInvoice = () => {
             // Entry Mode: Create or Update Purchase Entry
             const entryPayload = {
               purchaseEntryNo: payload.purchaseEntryNo,
-              entryDate: payload.purchaseDate,
+              entryDate: payload.entryDate || payload.purchaseDate || new Date(),
               // Header Info (Sync back to PO if needed)
               invoiceNo: payload.purchaseOrderNumber,
               invoiceDate: payload.purchaseDate,
@@ -776,9 +783,16 @@ const PurchaseInvoice = () => {
                 ? {
                     purchaseOrderNumber: payload.purchaseOrderNumber || "",
                     type: payload.type,
-                    purchaseDate: new Date(payload.purchaseDate)
-                      .toISOString()
-                      .split("T")[0],
+                    purchaseDate: payload.purchaseDate
+                      ? typeof payload.purchaseDate === "string"
+                        ? payload.purchaseDate
+                        : new Date(payload.purchaseDate).toISOString().split("T")[0]
+                      : new Date().toISOString().split("T")[0],
+                    entryDate: payload.entryDate
+                      ? typeof payload.entryDate === "string"
+                        ? payload.entryDate
+                        : new Date(payload.entryDate).toISOString().split("T")[0]
+                      : new Date().toISOString().split("T")[0],
                     deliveryDate: payload.deliveryDate
                       ? typeof payload.deliveryDate === "string"
                         ? payload.deliveryDate
@@ -791,9 +805,10 @@ const PurchaseInvoice = () => {
               setPayload((prev) => ({
                 ...prev,
                 ...data,
-                purchaseDate: new Date(data.purchaseDate),
+                purchaseDate: data.purchaseDate ? new Date(data.purchaseDate) : prev.purchaseDate,
+                entryDate: data.entryDate || prev.entryDate,
                 deliveryDate: data.deliveryDate || "",
-                type: data.type.toLowerCase(),
+                type: (data.type || "purchase").toLowerCase(),
                 items: prev.items.map((item) => ({
                   ...item,
                   deliveryDate: data.deliveryDate || item.deliveryDate,

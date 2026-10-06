@@ -23,6 +23,7 @@ interface Invoice {
   purchaseOrderNumber: string;
   type: string;
   purchaseDate: string;
+  entryDate?: string;
   deliveryDate?: string;
 }
 
@@ -30,6 +31,7 @@ interface InvoiceError {
   purchaseOrderNumber: string;
   type: string;
   purchaseDate: string;
+  entryDate?: string;
   deliveryDate?: string;
 }
 
@@ -49,17 +51,23 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
   /* ---------- Refs ---------- */
   const purchaseOrderNumberRef = useRef<HTMLInputElement>(null);
   const purchaseDateRef = useRef<HTMLInputElement>(null);
+  const entryDateRef = useRef<HTMLInputElement>(null);
   const deliveryDateRef = useRef<HTMLInputElement>(null);
 
+  const activeDateForFY = (entryMode || editEntryMode)
+    ? (initialData?.entryDate ? new Date(initialData.entryDate) : new Date())
+    : (initialData?.purchaseDate ? new Date(initialData.purchaseDate) : new Date());
+
   const fyBounds = useMemo(() => {
-    return getFiscalYearBounds(initialData?.purchaseDate ? new Date(initialData.purchaseDate) : new Date());
-  }, [initialData?.purchaseDate]);
+    return getFiscalYearBounds(activeDateForFY);
+  }, [activeDateForFY]);
 
   /* ---------- States ---------- */
   const [invoice, setInvoice] = useState<Invoice>({
     purchaseOrderNumber: initialData?.purchaseOrderNumber || "",
     type: initialData?.type || "Purchase",
     purchaseDate: initialData?.purchaseDate || new Date().toISOString().split("T")[0],
+    entryDate: initialData?.entryDate || new Date().toISOString().split("T")[0],
     deliveryDate: initialData?.deliveryDate || "",
   });
 
@@ -67,6 +75,7 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
     purchaseOrderNumber: "",
     type: "",
     purchaseDate: "",
+    entryDate: "",
     deliveryDate: "",
   });
 
@@ -78,6 +87,7 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
         purchaseOrderNumber: "",
         type: "Purchase",
         purchaseDate: new Date().toISOString().split("T")[0],
+        entryDate: new Date().toISOString().split("T")[0],
         deliveryDate: "",
       };
       setInvoice(data);
@@ -91,13 +101,16 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
         const hasDateChange =
           initialData.purchaseDate !== undefined &&
           initialData.purchaseDate !== prev.purchaseDate;
+        const hasEntryDateChange =
+          initialData.entryDate !== undefined &&
+          initialData.entryDate !== prev.entryDate;
         const hasDeliveryDateChange =
           initialData.deliveryDate !== undefined &&
           initialData.deliveryDate !== prev.deliveryDate;
         const hasTypeChange =
           initialData.type !== undefined && initialData.type !== prev.type;
 
-        if (hasPOChange || hasDateChange || hasDeliveryDateChange || hasTypeChange) {
+        if (hasPOChange || hasDateChange || hasEntryDateChange || hasDeliveryDateChange || hasTypeChange) {
           return {
             ...prev,
             ...(initialData.purchaseOrderNumber !== undefined
@@ -105,6 +118,9 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
               : {}),
             ...(initialData.purchaseDate !== undefined
               ? { purchaseDate: initialData.purchaseDate }
+              : {}),
+            ...(initialData.entryDate !== undefined
+              ? { entryDate: initialData.entryDate }
               : {}),
             ...(initialData.deliveryDate !== undefined
               ? { deliveryDate: initialData.deliveryDate }
@@ -115,59 +131,133 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
         return prev;
       });
     }
-  }, [initialData?.purchaseOrderNumber, initialData?.purchaseDate, initialData?.deliveryDate, initialData?.type]);
+  }, [initialData?.purchaseOrderNumber, initialData?.purchaseDate, initialData?.entryDate, initialData?.deliveryDate, initialData?.type]);
 
   /* ------- Input Config (for loop rendering) ------- */
-  const invoiceFields = [
-    {
-      name: "purchaseOrderNumber" as const,
-      label: "Purchase Order No.",
-      placeholder: "Enter Purchase Order Number",
-      type: "text",
-      required: false,
-      ref: purchaseOrderNumberRef,
-      readOnly: true,
-      className: "md:col-span-1",
-      icon: (
-        <RiNumbersFill
-          className="ml-0.5 dark:text-white/90 text-gray-800"
-          size={18}
-        />
-      ),
-    },
-    {
-      name: "purchaseDate" as const,
-      label: "Purchase Date",
-      placeholder: "Select Date",
-      type: "date",
-      required: true,
-      ref: purchaseDateRef,
-      readOnly: false,
-      className: "md:col-span-1",
-      icon: (
-        <MdCalendarToday
-          className="ml-0.5 dark:text-white/90 text-gray-800"
-          size={18}
-        />
-      ),
-    },
-    {
-      name: "deliveryDate" as const,
-      label: "Delivery Date",
-      placeholder: "Select Delivery Date",
-      type: "date",
-      required: false,
-      ref: deliveryDateRef,
-      readOnly: false,
-      className: "md:col-span-1",
-      icon: (
-        <MdCalendarToday
-          className="ml-0.5 dark:text-white/90 text-gray-800"
-          size={18}
-        />
-      ),
-    },
-  ];
+  const invoiceFields = (entryMode || editEntryMode)
+    ? [
+        {
+          name: "purchaseOrderNumber" as const,
+          label: "Purchase Order No.",
+          placeholder: "Enter Purchase Order Number",
+          type: "text",
+          required: false,
+          ref: purchaseOrderNumberRef,
+          readOnly: true,
+          disabled: true,
+          className: "md:col-span-1",
+          icon: (
+            <RiNumbersFill
+              className="ml-0.5 dark:text-white/90 text-gray-800"
+              size={18}
+            />
+          ),
+        },
+        {
+          name: "purchaseDate" as const,
+          label: "PO Date",
+          placeholder: "PO Date",
+          type: "date",
+          required: false,
+          ref: purchaseDateRef,
+          readOnly: true,
+          disabled: true,
+          className: "md:col-span-1",
+          icon: (
+            <MdCalendarToday
+              className="ml-0.5 dark:text-white/90 text-gray-800"
+              size={18}
+            />
+          ),
+        },
+        {
+          name: "entryDate" as const,
+          label: "Entry Date",
+          placeholder: "Select Entry Date",
+          type: "date",
+          required: true,
+          ref: entryDateRef,
+          readOnly: false,
+          disabled: false,
+          className: "md:col-span-1",
+          icon: (
+            <MdCalendarToday
+              className="ml-0.5 dark:text-white/90 text-gray-800"
+              size={18}
+            />
+          ),
+        },
+        {
+          name: "deliveryDate" as const,
+          label: "Delivery Date",
+          placeholder: "Select Delivery Date",
+          type: "date",
+          required: false,
+          ref: deliveryDateRef,
+          readOnly: false,
+          disabled: false,
+          className: "md:col-span-1",
+          icon: (
+            <MdCalendarToday
+              className="ml-0.5 dark:text-white/90 text-gray-800"
+              size={18}
+            />
+          ),
+        },
+      ]
+    : [
+        {
+          name: "purchaseOrderNumber" as const,
+          label: "Purchase Order No.",
+          placeholder: "Enter Purchase Order Number",
+          type: "text",
+          required: false,
+          ref: purchaseOrderNumberRef,
+          readOnly: true,
+          disabled: editMode,
+          className: "md:col-span-1",
+          icon: (
+            <RiNumbersFill
+              className="ml-0.5 dark:text-white/90 text-gray-800"
+              size={18}
+            />
+          ),
+        },
+        {
+          name: "purchaseDate" as const,
+          label: "Purchase Date",
+          placeholder: "Select Date",
+          type: "date",
+          required: true,
+          ref: purchaseDateRef,
+          readOnly: false,
+          disabled: false,
+          className: "md:col-span-1",
+          icon: (
+            <MdCalendarToday
+              className="ml-0.5 dark:text-white/90 text-gray-800"
+              size={18}
+            />
+          ),
+        },
+        {
+          name: "deliveryDate" as const,
+          label: "Delivery Date",
+          placeholder: "Select Delivery Date",
+          type: "date",
+          required: false,
+          ref: deliveryDateRef,
+          readOnly: false,
+          disabled: false,
+          className: "md:col-span-1",
+          icon: (
+            <MdCalendarToday
+              className="ml-0.5 dark:text-white/90 text-gray-800"
+              size={18}
+            />
+          ),
+        },
+      ];
 
   /* ---------- Handlers ---------- */
   const handleInvoiceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -192,16 +282,16 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
 
     switch (name) {
       case "purchaseOrderNumber":
-        if (!value.trim()) error = "Invoice number is required";
+        if (!value.trim() && !entryMode && !editEntryMode) error = "Invoice number is required";
         break;
       case "type":
         if (!value.trim()) error = "Type is required";
         break;
       case "purchaseDate":
-        if (!value) error = "Purchase date is required";
+        if (!value && !entryMode && !editEntryMode) error = "Purchase date is required";
         break;
-      case "paymentTerms":
-        // Optional string, no specific validation needed
+      case "entryDate":
+        if ((entryMode || editEntryMode) && !value) error = "Entry date is required";
         break;
       default:
         break;
@@ -236,21 +326,10 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
   /* ------- Render ------- */
   return (
     <div className="p-3">
-      <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className={`w-full grid grid-cols-1 ${entryMode || editEntryMode ? "sm:grid-cols-2 md:grid-cols-4" : "md:grid-cols-3"} gap-4`}>
         {invoiceFields.map((field) => {
-          const isReadOnly =
-            field.name === "purchaseOrderNumber"
-              ? field.readOnly || entryMode || editMode
-              : field.name === "purchaseDate"
-              ? entryMode || editEntryMode
-              : false;
-
-          const isDisabled =
-            field.name === "purchaseOrderNumber"
-              ? entryMode || editMode
-              : field.name === "purchaseDate"
-              ? entryMode || editEntryMode
-              : false;
+          const isReadOnly = field.readOnly;
+          const isDisabled = field.disabled;
 
           const rawValue = invoice[field.name];
           let formattedValue = (rawValue ?? "");
@@ -295,8 +374,20 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
                 error={Boolean(invoiceError[field.name])}
                 readOnly={isReadOnly}
                 disabled={isDisabled}
-                min={field.name === "purchaseDate" && (editMode || editEntryMode) ? fyBounds.minDate : undefined}
-                max={field.name === "purchaseDate" && (editMode || editEntryMode) ? fyBounds.maxDate : undefined}
+                min={
+                  field.name === "entryDate" && editEntryMode
+                    ? fyBounds.minDate
+                    : field.name === "purchaseDate" && editMode && !entryMode && !editEntryMode
+                    ? fyBounds.minDate
+                    : undefined
+                }
+                max={
+                  field.name === "entryDate" && editEntryMode
+                    ? fyBounds.maxDate
+                    : field.name === "purchaseDate" && editMode && !entryMode && !editEntryMode
+                    ? fyBounds.maxDate
+                    : undefined
+                }
               />
             </div>
           );
