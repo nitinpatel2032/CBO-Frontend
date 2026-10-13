@@ -21,8 +21,8 @@ import { setCachedWarehouse, invalidateListCache } from "../../../helper/session
 import { FaMicrophone, FaMicrophoneSlash, FaRobot, FaTimes } from "react-icons/fa";
 import { HiSparkles } from "react-icons/hi2";
 
-/* ---------- Alert ---------- */
 import Swal from "sweetalert2";
+import { updateInvoiceNoFY, normalizeSellInvoiceNo } from "../../../helper/dateUtils";
 
 /* ---------- Helper for Timezone-Safe YYYY-MM-DD Date Formatting ---------- */
 const formatDateYYYYMMDD = (val: any) => {
@@ -31,8 +31,18 @@ const formatDateYYYYMMDD = (val: any) => {
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   };
   if (!val) return todayLocal();
-  if (typeof val === "string" && val.length >= 10 && !val.includes("T")) {
-    return val.substring(0, 10);
+  if (typeof val === "string") {
+    const clean = val.trim().split("T")[0];
+    const parts = clean.split(/[-/]/);
+    if (parts.length === 3) {
+      if (parts[0].length === 4) {
+        // YYYY-MM-DD
+        return `${parts[0]}-${parts[1].padStart(2, "0")}-${parts[2].padStart(2, "0")}`;
+      } else if (parts[2].length === 4) {
+        // DD-MM-YYYY -> convert to YYYY-MM-DD
+        return `${parts[2]}-${parts[1].padStart(2, "0")}-${parts[0].padStart(2, "0")}`;
+      }
+    }
   }
   const d = new Date(val);
   if (isNaN(d.getTime())) return todayLocal();
@@ -133,7 +143,7 @@ const SellInvoice = () => {
   /* ---------- Synchronous Draft & Active Warehouse Initializer ---------- */
   const getInitialState = (): SellPayload => {
     let draftWh = "";
-    let draftScenario: "A" | "B" | "" = "";
+    let draftScenario: "A" | "B" = "A";
     let draftCustomer = {
       name: "",
       contactPerson: "",
@@ -153,7 +163,7 @@ const SellInvoice = () => {
       try {
         const draft = JSON.parse(savedDraft);
         sessionStorage.removeItem("cbo_draft_invoice");
-        draftScenario = draft.scenario || (draft.customerInfo?.gstin ? "A" : "B");
+        draftScenario = draft.scenario || (draft.customerInfo?.gstin ? "A" : "B") || "A";
         draftCustomer = { ...draftCustomer, ...draft.customerInfo };
         draftItems = Array.isArray(draft.items) ? draft.items : [];
         draftSubtotal = draft.subtotal || 0;
@@ -409,29 +419,36 @@ const SellInvoice = () => {
     }
   }, [editMode, sellId]);
 
-  const lastFetchedSellKeyRef = useRef<string>("");
+  const fetchSellReqIdRef = useRef<number>(0);
   const userModifiedInvoiceNoRef = useRef<boolean>(false);
 
   const fetchNextSO = async (scenario: string, sellDate: string) => {
     if (!scenario || editMode) return;
-    if (userModifiedInvoiceNoRef.current) return;
 
-    // payload.sellDate is a plain YYYY-MM-DD string — use directly
+    // 1. Immediately update FY in the UI (0ms latency on frequent date changes)
+    setPayload((prev) => {
+      const updatedSO = updateInvoiceNoFY(prev.sellOrderNumber, sellDate);
+      return updatedSO !== prev.sellOrderNumber ? { ...prev, sellOrderNumber: updatedSO } : prev;
+    });
+
     const formattedDate = typeof sellDate === "string" && sellDate.length >= 10
       ? sellDate.substring(0, 10)
-      : "";
-    const currentKey = `${scenario}_${formattedDate}`;
-    // Only skip if we already fetched for this exact scenario+date combination
-    if (lastFetchedSellKeyRef.current === currentKey) return;
+      : (sellDate ? new Date(sellDate).toISOString().split("T")[0] : "");
+
+    const reqId = ++fetchSellReqIdRef.current;
 
     try {
       const dateParam = formattedDate ? `&date=${formattedDate}` : "";
       const res = await axiosInstance.get(
         `${BACKEND_URL}/sells/next-sell-number?scenario=${scenario}${dateParam}`,
       );
-      if (res.data.success) {
-        lastFetchedSellKeyRef.current = currentKey;
-        setPayload((prev) => ({ ...prev, sellOrderNumber: res.data.data }));
+      if (res.data.success && reqId === fetchSellReqIdRef.current) {
+        setPayload((prev) => {
+          if (userModifiedInvoiceNoRef.current && prev.sellOrderNumber) {
+            return { ...prev, sellOrderNumber: updateInvoiceNoFY(prev.sellOrderNumber, sellDate) };
+          }
+          return { ...prev, sellOrderNumber: res.data.data };
+        });
       }
     } catch (err) {
       console.error("Failed to fetch next SO number", err);
@@ -441,7 +458,6 @@ const SellInvoice = () => {
   /* ---------- Reset Modified Flag on Scenario Change ---------- */
   useEffect(() => {
     userModifiedInvoiceNoRef.current = false;
-    lastFetchedSellKeyRef.current = "";
   }, [payload.scenario]);
 
   /* ---------- Fetch Next SO Number for Create Mode ---------- */
@@ -543,16 +559,33 @@ const SellInvoice = () => {
           const backendPayload = {
             paymentStatus: "pending",
             paymentMode: "CASH",
-            invoiceNo: payload.sellOrderNumber,
+            invoiceNo: normalizeSellInvoiceNo(payload.sellOrderNumber),
             // Convert plain date string to a local-noon ISO to avoid UTC midnight shift
             invoiceDate: (() => {
-              const [y, m, d] = (payload.sellDate as string).split("-").map(Number);
+              const clean = (payload.sellDate as string || "").trim().split("T")[0];
+              const parts = clean.split(/[-/]/).map(Number);
+              let y = parts[0], m = parts[1], d = parts[2];
+              if (parts[0] <= 31 && parts[2] >= 1000) {
+                // DD-MM-YYYY
+                d = parts[0];
+                m = parts[1];
+                y = parts[2];
+              }
               return new Date(y, m - 1, d, 12, 0, 0).toISOString();
             })(),
             warehouseId: payload.warehouseId,
             customerId: finalCustomerId, // Pass the ID if we have it
             deliveryDate: (() => {
-              const [y, m, d] = (payload.deliveryDate as string).split("-").map(Number);
+              if (!payload.deliveryDate) return null;
+              const clean = (payload.deliveryDate as string).trim().split("T")[0];
+              const parts = clean.split(/[-/]/).map(Number);
+              let y = parts[0], m = parts[1], d = parts[2];
+              if (parts[0] <= 31 && parts[2] >= 1000) {
+                // DD-MM-YYYY
+                d = parts[0];
+                m = parts[1];
+                y = parts[2];
+              }
               return new Date(y, m - 1, d, 12, 0, 0).toISOString();
             })(),
             customerInfo: {

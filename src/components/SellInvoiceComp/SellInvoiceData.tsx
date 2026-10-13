@@ -16,8 +16,8 @@ import axiosInstance from '../../helper/axiosInstance';
 import { BACKEND_URL } from "../../helper/BaseUrl";
 import { getCachedWarehouse, setCachedWarehouse } from "../../helper/sessionCache";
 
-/* ---------- Storage ---------- */
 import Cookies from "js-cookie";
+import { normalizeSellInvoiceNo, updateInvoiceNoFY } from "../../helper/dateUtils";
 
 /* ---------- Icons ---------- */
 import { RiNumbersFill, RiCheckLine, RiErrorWarningLine, RiLoader4Line } from "react-icons/ri";
@@ -25,19 +25,26 @@ import { MdCalendarToday } from "react-icons/md";
 
 /* ---------- Helper for Timezone-Safe YYYY-MM-DD Date Formatting ---------- */
 const formatDateYYYYMMDD = (val: any): string => {
-    if (!val) {
+    const todayLocal = () => {
         const today = new Date();
         return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-    }
-    // Already a plain date string like "2026-03-26" — return as-is
-    if (typeof val === "string" && val.length >= 10 && !val.includes("T")) {
-        return val.substring(0, 10);
+    };
+    if (!val) return todayLocal();
+    if (typeof val === "string") {
+        const clean = val.trim().split("T")[0];
+        const parts = clean.split(/[-/]/);
+        if (parts.length === 3) {
+            if (parts[0].length === 4) {
+                // YYYY-MM-DD
+                return `${parts[0]}-${parts[1].padStart(2, "0")}-${parts[2].padStart(2, "0")}`;
+            } else if (parts[2].length === 4) {
+                // DD-MM-YYYY -> convert to YYYY-MM-DD
+                return `${parts[2]}-${parts[1].padStart(2, "0")}-${parts[0].padStart(2, "0")}`;
+            }
+        }
     }
     const d = new Date(val);
-    if (isNaN(d.getTime())) {
-        const today = new Date();
-        return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-    }
+    if (isNaN(d.getTime())) return todayLocal();
     const year = d.getFullYear();
     const month = String(d.getMonth() + 1).padStart(2, "0");
     const day = String(d.getDate()).padStart(2, "0");
@@ -88,7 +95,7 @@ const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLo
         warehouseId: "",
         sellDate: formatDateYYYYMMDD(null),
         deliveryDate: formatDateYYYYMMDD(null),
-        scenario: initialData?.scenario || "",
+        scenario: initialData?.scenario || "A",
     });
 
     const [invoiceError, setInvoiceError] = useState<InvoiceError>({
@@ -198,7 +205,7 @@ const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLo
                 warehouseId: initialData?.warehouseId || defaultWarehouseId,
                 sellDate: formatDateYYYYMMDD(initialData?.sellDate),
                 deliveryDate: formatDateYYYYMMDD(initialData?.deliveryDate),
-                scenario: (initialData?.scenario as "" | "A" | "B") || "",
+                scenario: (initialData?.scenario as "" | "A" | "B") || "A",
             };
 
             setInvoice(data);
@@ -211,22 +218,14 @@ const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLo
     // Since Sell Order Number is fetched asynchronously in Create Mode, we need to update it when it arrives.
     useEffect(() => {
         if (initialData?.sellOrderNumber && initialData.sellOrderNumber !== invoice.sellOrderNumber) {
-            setInvoice(prev => {
-                const updated = { ...prev, sellOrderNumber: initialData.sellOrderNumber! };
-                onUpdate(updated);
-                return updated;
-            });
+            setInvoice(prev => ({ ...prev, sellOrderNumber: initialData.sellOrderNumber! }));
         }
     }, [initialData?.sellOrderNumber]);
 
     /* -------- Keep Scenario Synced -------- */
     useEffect(() => {
         if (initialData?.scenario && initialData.scenario !== invoice.scenario) {
-            setInvoice(prev => {
-                const updated = { ...prev, scenario: initialData.scenario! };
-                onUpdate(updated);
-                return updated;
-            });
+            setInvoice(prev => ({ ...prev, scenario: initialData.scenario! }));
         }
     }, [initialData?.scenario]);
 
@@ -235,7 +234,8 @@ const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLo
 
     /* ---------- Handlers ---------- */
     const checkInvoiceAvailability = async (num: string) => {
-        const trimmed = num.trim();
+        const formatted = normalizeSellInvoiceNo(num);
+        const trimmed = formatted.trim();
         if (!trimmed) {
             setInvoiceError((prev) => ({ ...prev, sellOrderNumber: "Sale Order No. is required" }));
             setInvoiceAvailability({ checking: false, available: false, message: "Sale Order No. is required" });
@@ -286,6 +286,14 @@ const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLo
             setInvoiceError((prev) => ({ ...prev, [name]: "" }));
         }
 
+        if (name === "sellDate") {
+            const updatedSO = updateInvoiceNoFY(invoice.sellOrderNumber, value);
+            const updated = { ...invoice, sellDate: value, sellOrderNumber: updatedSO };
+            setInvoice(updated);
+            onUpdate(updated);
+            return;
+        }
+
         const updated = { ...invoice, [name]: value };
         setInvoice(updated);
         onUpdate(updated);
@@ -294,7 +302,13 @@ const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLo
     const handleInvoiceBlur = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
         if (name === "sellOrderNumber") {
-            checkInvoiceAvailability(value);
+            const formatted = normalizeSellInvoiceNo(value);
+            if (formatted !== value) {
+                const updated = { ...invoice, sellOrderNumber: formatted };
+                setInvoice(updated);
+                onUpdate(updated);
+            }
+            checkInvoiceAvailability(formatted);
         } else {
             validateField(name, value);
         }
@@ -383,7 +397,7 @@ const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLo
                 </div>
             </div>
 
-            <div className={`w-full grid grid-cols-1 md:grid-cols-3 gap-4 transition-opacity duration-300 ${!invoice.scenario ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
+            <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* Invoice Number */}
                 <div className="md:col-span-1">
                     <div className="flex items-center justify-between">
@@ -412,7 +426,7 @@ const SellInvoiceData = React.forwardRef(({ onUpdate, initialData, isWarehouseLo
                         type="text"
                         name="sellOrderNumber"
                         id="sellOrderNumber"
-                        placeholder={invoice.scenario ? "e.g. MD/25-26/01" : "Select Scenario First"}
+                        placeholder={invoice.scenario === "B" ? "e.g. MD/25-26/01" : "e.g. MMH/25-26/01"}
                         value={invoice.sellOrderNumber}
                         onChange={handleInvoiceChange}
                         onBlur={handleInvoiceBlur}

@@ -18,7 +18,14 @@ import axiosInstance from '../../../helper/axiosInstance';
 /* ---------- Alert ---------- */
 import Swal from "sweetalert2";
 import { invalidateListCache } from "../../../helper/sessionCache";
-import { formatExpiryInMonths, formatExpiryInMMYY } from "../../../helper/dateUtils";
+import {
+  formatExpiryInMonths,
+  formatExpiryInMMYY,
+  updatePoNoFY,
+  updateEntryNoFY,
+  normalizePurchasePoNo,
+  normalizePurchaseEntryNo,
+} from "../../../helper/dateUtils";
 
 /* ---------- Interfaces ---------- */
 import { PurchasePayload } from "../../../types/purchase";
@@ -112,8 +119,8 @@ const PurchaseInvoice = () => {
     status: "",
   });
   const [loading, setLoading] = useState(false);
-  const lastFetchedPoDateRef = useRef<string>("");
-  const lastFetchedEntryDateRef = useRef<string>("");
+  const isUserModifiedPONoRef = useRef(false);
+  const isUserModifiedEntryNoRef = useRef(false);
   // NEW: Store initial loaded items separately to avoid loop
   const [loadedItems, setLoadedItems] = useState<any[]>([]);
   const [fetchingData, setFetchingData] = useState(false);
@@ -176,6 +183,11 @@ const PurchaseInvoice = () => {
           const rawEntryDate = purchaseData.isEditingEntry
             ? purchaseData.entryDate || purchaseData.createdAt
             : new Date();
+
+          isUserModifiedPONoRef.current = true;
+          if (purchaseData.isEditingEntry || editEntryMode) {
+            isUserModifiedEntryNoRef.current = true;
+          }
 
           setPayload({
             purchaseOrderNumber: purchaseData.invoiceNo || "",
@@ -357,31 +369,40 @@ const PurchaseInvoice = () => {
   //   }
   // };
 
+  const fetchPoReqIdRef = useRef<number>(0);
+  const fetchEntryReqIdRef = useRef<number>(0);
+
   /* ---------- Fetch Next PO Number for Create Mode ---------- */
   useEffect(() => {
     if (!editMode && !entryMode && !editEntryMode) {
+      // 1. Instantly update FY in purchaseOrderNumber on UI
+      setPayload((prev) => {
+        const updatedPo = updatePoNoFY(prev.purchaseOrderNumber, payload.purchaseDate);
+        return updatedPo !== prev.purchaseOrderNumber ? { ...prev, purchaseOrderNumber: updatedPo } : prev;
+      });
+
       const formattedDate = payload.purchaseDate
         ? new Date(payload.purchaseDate).toISOString().split("T")[0]
         : "";
-      if (lastFetchedPoDateRef.current === formattedDate && payload.purchaseOrderNumber) {
-        return;
-      }
+
+      const reqId = ++fetchPoReqIdRef.current;
 
       const fetchNextPO = async () => {
         try {
           const dateParam = formattedDate ? `?date=${formattedDate}` : "";
           const res = await axiosInstance.get(
             `${BACKEND_URL}/purchases/next-po-number${dateParam}`,
-            {
-              
-            },
           );
-          if (res.data.success) {
-            lastFetchedPoDateRef.current = formattedDate;
-            setPayload((prev) => ({
-              ...prev,
-              purchaseOrderNumber: res.data.data,
-            }));
+          if (res.data.success && reqId === fetchPoReqIdRef.current) {
+            setPayload((prev) => {
+              if (isUserModifiedPONoRef.current && prev.purchaseOrderNumber) {
+                return { ...prev, purchaseOrderNumber: updatePoNoFY(prev.purchaseOrderNumber, payload.purchaseDate) };
+              }
+              return {
+                ...prev,
+                purchaseOrderNumber: res.data.data,
+              };
+            });
           }
         } catch (err) {
           console.error("Failed to fetch next PO number", err);
@@ -389,31 +410,37 @@ const PurchaseInvoice = () => {
       };
       fetchNextPO();
     }
-  }, [editMode, entryMode, editEntryMode, payload.purchaseDate, payload.purchaseOrderNumber]);
+  }, [editMode, entryMode, editEntryMode, payload.purchaseDate]);
 
   /* ---------- Fetch Next Purchase Entry Number for New Entry Mode ---------- */
   useEffect(() => {
     if (entryMode && !editEntryMode) {
       const activeDate = payload.entryDate || payload.purchaseDate;
+      // 1. Instantly update FY in purchaseEntryNo on UI
+      setPayload((prev) => {
+        const updatedEntry = updateEntryNoFY(prev.purchaseEntryNo || "", activeDate);
+        return updatedEntry !== prev.purchaseEntryNo ? { ...prev, purchaseEntryNo: updatedEntry } : prev;
+      });
+
       const formattedDate = activeDate
         ? new Date(activeDate).toISOString().split("T")[0]
         : "";
-      if (lastFetchedEntryDateRef.current === formattedDate && payload.purchaseEntryNo) {
-        return;
-      }
+
+      const reqId = ++fetchEntryReqIdRef.current;
 
       const fetchNextEntry = async () => {
         try {
           const dateParam = formattedDate ? `?date=${formattedDate}` : "";
           const res = await axiosInstance.get(
             `${BACKEND_URL}/purchases/next-entry-number${dateParam}`,
-            {
-              
-            },
           );
-          if (res.data.success) {
-            lastFetchedEntryDateRef.current = formattedDate;
-            setPayload((prev) => ({ ...prev, purchaseEntryNo: res.data.data }));
+          if (res.data.success && reqId === fetchEntryReqIdRef.current) {
+            setPayload((prev) => {
+              if (isUserModifiedEntryNoRef.current && prev.purchaseEntryNo) {
+                return { ...prev, purchaseEntryNo: updateEntryNoFY(prev.purchaseEntryNo, activeDate) };
+              }
+              return { ...prev, purchaseEntryNo: res.data.data };
+            });
           }
         } catch (err) {
           console.error("Failed to fetch next entry number", err);
@@ -422,7 +449,7 @@ const PurchaseInvoice = () => {
 
       fetchNextEntry();
     }
-  }, [entryMode, editEntryMode, payload.entryDate, payload.purchaseDate, payload.purchaseEntryNo]);
+  }, [entryMode, editEntryMode, payload.entryDate, payload.purchaseDate]);
 
   /* ---------- Save Purchase Order & Generate Invoice ---------- */
   const handleSave = async () => {
@@ -623,10 +650,10 @@ const PurchaseInvoice = () => {
           if (entryMode) {
             // Entry Mode: Create or Update Purchase Entry
             const entryPayload = {
-              purchaseEntryNo: payload.purchaseEntryNo,
+              purchaseEntryNo: normalizePurchaseEntryNo(payload.purchaseEntryNo || ""),
               entryDate: payload.entryDate || payload.purchaseDate || new Date(),
               // Header Info (Sync back to PO if needed)
-              invoiceNo: payload.purchaseOrderNumber,
+              invoiceNo: normalizePurchasePoNo(payload.purchaseOrderNumber || ""),
               invoiceDate: payload.purchaseDate,
               deliveryDate: payload.deliveryDate || null,
               supplierId: finalSupplierId,
@@ -680,7 +707,7 @@ const PurchaseInvoice = () => {
             const apiPayload = {
               supplierId: finalSupplierId,
               warehouseId: payload.warehouseId || "64e83a9c7d8e4b2d18f5a123", // Fallback Default
-              invoiceNo: payload.purchaseOrderNumber,
+              invoiceNo: normalizePurchasePoNo(payload.purchaseOrderNumber || ""),
               invoiceDate: payload.purchaseDate,
               deliveryDate: payload.deliveryDate || null,
               paymentTerms: payload.paymentTerms,
@@ -778,10 +805,19 @@ const PurchaseInvoice = () => {
             editMode={editMode}
             entryMode={entryMode}
             editEntryMode={editEntryMode}
+            currentPurchaseId={purchaseId || undefined}
+            currentEntryId={searchParams.get("entryId") || undefined}
+            onUserModifiedPONo={() => {
+              isUserModifiedPONoRef.current = true;
+            }}
+            onUserModifiedEntryNo={() => {
+              isUserModifiedEntryNoRef.current = true;
+            }}
             initialData={
               !fetchingData
                 ? {
                     purchaseOrderNumber: payload.purchaseOrderNumber || "",
+                    purchaseEntryNo: payload.purchaseEntryNo || "",
                     type: payload.type,
                     purchaseDate: payload.purchaseDate
                       ? typeof payload.purchaseDate === "string"
@@ -805,6 +841,8 @@ const PurchaseInvoice = () => {
               setPayload((prev) => ({
                 ...prev,
                 ...data,
+                purchaseOrderNumber: data.purchaseOrderNumber !== undefined ? data.purchaseOrderNumber : prev.purchaseOrderNumber,
+                purchaseEntryNo: data.purchaseEntryNo !== undefined ? data.purchaseEntryNo : prev.purchaseEntryNo,
                 purchaseDate: data.purchaseDate ? new Date(data.purchaseDate) : prev.purchaseDate,
                 entryDate: data.entryDate || prev.entryDate,
                 deliveryDate: data.deliveryDate || "",

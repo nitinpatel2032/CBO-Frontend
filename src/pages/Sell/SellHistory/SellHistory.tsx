@@ -454,7 +454,7 @@ const SellHistory = () => {
             key: "sno",
             header: "S.No",
             className: "w-[5%] text-center",
-            render: (_: any, index?: number) => ((currentPage - 1) * 10 + (index ?? 0) + 1)
+            render: (item: any, index?: number) => ((currentPage - 1) * 10 + (typeof index === "number" ? index : sells.indexOf(item)) + 1)
         },
         {
             key: "soNumber",

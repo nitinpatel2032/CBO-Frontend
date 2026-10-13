@@ -5,7 +5,7 @@ import { FiEdit, FiTrash2 } from "react-icons/fi";
 interface Column<T> {
     key: keyof T | string;
     header: string;
-    render?: (item: T) => React.ReactNode;
+    render?: (item: T, index?: number) => React.ReactNode;
     className?: string; // Can include text-alignment, width, etc.
 }
 
@@ -107,7 +107,7 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200/80 dark:divide-slate-700/70">
-                        {data.map((item) => {
+                        {data.map((item, rowIndex) => {
                             const isInactive = item.isActive === false;
                             const rowBgClass = isInactive
                                 ? "bg-rose-50/80 dark:bg-rose-950/35 hover:bg-rose-100/70 dark:hover:bg-rose-900/40 text-slate-800 dark:text-slate-200"
@@ -130,7 +130,7 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
                                             className={`px-4 py-3 text-xs align-middle whitespace-nowrap ${autoWidth} ${column.className || "text-slate-700 dark:text-slate-300 font-normal"}`}
                                         >
                                             {column.render
-                                                ? column.render(item)
+                                                ? column.render(item, rowIndex)
                                                 : (() => {
                                                     const rawVal = String(item[column.key as keyof T] ?? "");
                                                     const isLong = rawVal.length > 25;
@@ -189,7 +189,7 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
 
             {/* Mobile Card View - Visible only on mobile */}
             <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-700/80 p-2 space-y-2.5">
-                {data.map((item) => {
+                {data.map((item, cardIndex) => {
                     const isInactive = item.isActive === false;
                     const cardBg = isInactive
                         ? "bg-rose-50/90 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/50"
@@ -208,7 +208,7 @@ export default function DataTable<T extends { _id: string; isActive?: boolean }>
                                         </span>
                                         <div className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium text-left break-words">
                                             {column.render ? (
-                                                column.render(item)
+                                                column.render(item, cardIndex)
                                             ) : (() => {
                                                 const rawVal = String(item[column.key as keyof T] ?? "");
                                                 const isLong = rawVal.length > 35;

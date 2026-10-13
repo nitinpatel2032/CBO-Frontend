@@ -9,18 +9,24 @@ import React, {
 /* ---------- Components ---------- */
 import Label from "../form/Label";
 import Input from "../form/input/InputField";
-import { getFiscalYearBounds } from "../../helper/dateUtils";
+import axiosInstance from "../../helper/axiosInstance";
+import { BACKEND_URL } from "../../helper/BaseUrl";
+import {
+  getFiscalYearBounds,
+  normalizePurchasePoNo,
+  normalizePurchaseEntryNo,
+  updatePoNoFY,
+  updateEntryNoFY,
+} from "../../helper/dateUtils";
 
 /* ---------- Icons ---------- */
-// Invoice Number Icon
-import { RiNumbersFill } from "react-icons/ri";
-// Purchase Date Icon
+import { RiNumbersFill, RiCheckLine, RiErrorWarningLine, RiLoader4Line } from "react-icons/ri";
 import { MdCalendarToday } from "react-icons/md";
-
 
 /* ---------- Interfaces ---------- */
 interface Invoice {
   purchaseOrderNumber: string;
+  purchaseEntryNo?: string;
   type: string;
   purchaseDate: string;
   entryDate?: string;
@@ -29,6 +35,7 @@ interface Invoice {
 
 interface InvoiceError {
   purchaseOrderNumber: string;
+  purchaseEntryNo?: string;
   type: string;
   purchaseDate: string;
   entryDate?: string;
@@ -41,15 +48,30 @@ interface Props {
   entryMode?: boolean;
   editEntryMode?: boolean;
   editMode?: boolean;
+  currentPurchaseId?: string;
+  currentEntryId?: string;
+  onUserModifiedPONo?: () => void;
+  onUserModifiedEntryNo?: () => void;
 }
 
 export interface PurchaseInvoiceDataRef {
   validate: () => boolean;
 }
 
-const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ onUpdate, initialData, entryMode = false, editEntryMode = false, editMode = false }, ref) => {
+const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({
+  onUpdate,
+  initialData,
+  entryMode = false,
+  editEntryMode = false,
+  editMode = false,
+  currentPurchaseId,
+  currentEntryId,
+  onUserModifiedPONo,
+  onUserModifiedEntryNo,
+}, ref) => {
   /* ---------- Refs ---------- */
   const purchaseOrderNumberRef = useRef<HTMLInputElement>(null);
+  const purchaseEntryNoRef = useRef<HTMLInputElement>(null);
   const purchaseDateRef = useRef<HTMLInputElement>(null);
   const entryDateRef = useRef<HTMLInputElement>(null);
   const deliveryDateRef = useRef<HTMLInputElement>(null);
@@ -65,6 +87,7 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
   /* ---------- States ---------- */
   const [invoice, setInvoice] = useState<Invoice>({
     purchaseOrderNumber: initialData?.purchaseOrderNumber || "",
+    purchaseEntryNo: initialData?.purchaseEntryNo || "",
     type: initialData?.type || "Purchase",
     purchaseDate: initialData?.purchaseDate || new Date().toISOString().split("T")[0],
     entryDate: initialData?.entryDate || new Date().toISOString().split("T")[0],
@@ -73,11 +96,116 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
 
   const [invoiceError, setInvoiceError] = useState<InvoiceError>({
     purchaseOrderNumber: "",
+    purchaseEntryNo: "",
     type: "",
     purchaseDate: "",
     entryDate: "",
     deliveryDate: "",
   });
+
+  const [poAvailability, setPoAvailability] = useState<{
+    checking: boolean;
+    available: boolean | null;
+    message: string;
+  }>({
+    checking: false,
+    available: null,
+    message: "",
+  });
+
+  const [entryAvailability, setEntryAvailability] = useState<{
+    checking: boolean;
+    available: boolean | null;
+    message: string;
+  }>({
+    checking: false,
+    available: null,
+    message: "",
+  });
+
+  const checkPOAvailability = async (num: string) => {
+    const formatted = normalizePurchasePoNo(num);
+    const trimmed = formatted.trim();
+    if (!trimmed) {
+      setInvoiceError((prev) => ({ ...prev, purchaseOrderNumber: "PO/Invoice number is required" }));
+      setPoAvailability({ checking: false, available: false, message: "PO/Invoice number is required" });
+      return;
+    }
+
+    try {
+      setPoAvailability({ checking: true, available: null, message: "Checking..." });
+      const currentIdParam = currentPurchaseId ? `&excludeId=${currentPurchaseId}` : "";
+      const res = await axiosInstance.get(
+        `${BACKEND_URL}/purchases/check-invoice-no?invoiceNo=${encodeURIComponent(trimmed)}${currentIdParam}`
+      );
+      if (res.data.success) {
+        if (res.data.available) {
+          setPoAvailability({
+            checking: false,
+            available: true,
+            message: "Available",
+          });
+          setInvoiceError((prev) => ({ ...prev, purchaseOrderNumber: "" }));
+        } else {
+          setPoAvailability({
+            checking: false,
+            available: false,
+            message: res.data.message || "Invoice number already exists",
+          });
+          setInvoiceError((prev) => ({
+            ...prev,
+            purchaseOrderNumber: res.data.message || "Invoice number already exists",
+          }));
+        }
+      }
+    } catch (err: any) {
+      console.error("Error checking PO availability", err);
+      setPoAvailability({ checking: false, available: null, message: "" });
+    }
+  };
+
+  const checkEntryAvailability = async (num: string) => {
+    const formatted = normalizePurchaseEntryNo(num);
+    const trimmed = formatted.trim();
+    if (!trimmed) {
+      if (entryMode || editEntryMode) {
+        setInvoiceError((prev) => ({ ...prev, purchaseEntryNo: "Entry number is required" }));
+        setEntryAvailability({ checking: false, available: false, message: "Entry number is required" });
+      }
+      return;
+    }
+
+    try {
+      setEntryAvailability({ checking: true, available: null, message: "Checking..." });
+      const currentIdParam = currentEntryId ? `&excludeId=${currentEntryId}` : "";
+      const res = await axiosInstance.get(
+        `${BACKEND_URL}/purchases/check-entry-no?purchaseEntryNo=${encodeURIComponent(trimmed)}${currentIdParam}`
+      );
+      if (res.data.success) {
+        if (res.data.available) {
+          setEntryAvailability({
+            checking: false,
+            available: true,
+            message: "Available",
+          });
+          setInvoiceError((prev) => ({ ...prev, purchaseEntryNo: "" }));
+        } else {
+          setEntryAvailability({
+            checking: false,
+            available: false,
+            message: res.data.message || "Entry number already exists",
+          });
+          setInvoiceError((prev) => ({
+            ...prev,
+            purchaseEntryNo: res.data.message || "Entry number already exists",
+          }));
+        }
+      }
+    } catch (err: any) {
+      console.error("Error checking Entry availability", err);
+      setEntryAvailability({ checking: false, available: null, message: "" });
+    }
+  };
 
   const initializedRef = useRef(false);
   /* -------- Keep Local State Synced with Parent Props -------- */
@@ -85,6 +213,7 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
     if (!initializedRef.current) {
       const data = initialData || {
         purchaseOrderNumber: "",
+        purchaseEntryNo: "",
         type: "Purchase",
         purchaseDate: new Date().toISOString().split("T")[0],
         entryDate: new Date().toISOString().split("T")[0],
@@ -98,6 +227,9 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
         const hasPOChange =
           initialData.purchaseOrderNumber !== undefined &&
           initialData.purchaseOrderNumber !== prev.purchaseOrderNumber;
+        const hasEntryNoChange =
+          initialData.purchaseEntryNo !== undefined &&
+          initialData.purchaseEntryNo !== prev.purchaseEntryNo;
         const hasDateChange =
           initialData.purchaseDate !== undefined &&
           initialData.purchaseDate !== prev.purchaseDate;
@@ -110,11 +242,14 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
         const hasTypeChange =
           initialData.type !== undefined && initialData.type !== prev.type;
 
-        if (hasPOChange || hasDateChange || hasEntryDateChange || hasDeliveryDateChange || hasTypeChange) {
+        if (hasPOChange || hasEntryNoChange || hasDateChange || hasEntryDateChange || hasDeliveryDateChange || hasTypeChange) {
           return {
             ...prev,
             ...(initialData.purchaseOrderNumber !== undefined
               ? { purchaseOrderNumber: initialData.purchaseOrderNumber }
+              : {}),
+            ...(initialData.purchaseEntryNo !== undefined
+              ? { purchaseEntryNo: initialData.purchaseEntryNo }
               : {}),
             ...(initialData.purchaseDate !== undefined
               ? { purchaseDate: initialData.purchaseDate }
@@ -131,23 +266,95 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
         return prev;
       });
     }
-  }, [initialData?.purchaseOrderNumber, initialData?.purchaseDate, initialData?.entryDate, initialData?.deliveryDate, initialData?.type]);
+  }, [initialData?.purchaseOrderNumber, initialData?.purchaseEntryNo, initialData?.purchaseDate, initialData?.entryDate, initialData?.deliveryDate, initialData?.type]);
 
   /* ------- Input Config (for loop rendering) ------- */
   const invoiceFields = (entryMode || editEntryMode)
     ? [
         {
           name: "purchaseOrderNumber" as const,
-          label: "Purchase Order No.",
-          placeholder: "Enter Purchase Order Number",
+          label: "PO Number / Invoice No.",
+          placeholder: "Enter PO / Invoice Number",
           type: "text",
-          required: false,
+          required: true,
           ref: purchaseOrderNumberRef,
-          readOnly: true,
-          disabled: true,
+          readOnly: false,
+          disabled: false,
           className: "md:col-span-1",
           icon: (
             <RiNumbersFill
+              className="ml-0.5 dark:text-white/90 text-gray-800"
+              size={18}
+            />
+          ),
+          headerRight: (
+            <div className="flex items-center gap-1">
+              {poAvailability.checking && (
+                <span className="text-xs text-sky-600 dark:text-sky-400 font-medium flex items-center gap-1">
+                  <RiLoader4Line className="animate-spin" size={13} /> Checking...
+                </span>
+              )}
+              {!poAvailability.checking && poAvailability.available === true && (
+                <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                  <RiCheckLine size={14} /> Available
+                </span>
+              )}
+              {!poAvailability.checking && poAvailability.available === false && (
+                <span className="text-xs text-red-500 font-semibold flex items-center gap-1">
+                  <RiErrorWarningLine size={13} /> Already Exists
+                </span>
+              )}
+            </div>
+          ),
+        },
+        {
+          name: "purchaseEntryNo" as const,
+          label: "Purchase Entry No.",
+          placeholder: "Enter Entry Number",
+          type: "text",
+          required: true,
+          ref: purchaseEntryNoRef,
+          readOnly: false,
+          disabled: false,
+          className: "md:col-span-1",
+          icon: (
+            <RiNumbersFill
+              className="ml-0.5 dark:text-white/90 text-gray-800"
+              size={18}
+            />
+          ),
+          headerRight: (
+            <div className="flex items-center gap-1">
+              {entryAvailability.checking && (
+                <span className="text-xs text-sky-600 dark:text-sky-400 font-medium flex items-center gap-1">
+                  <RiLoader4Line className="animate-spin" size={13} /> Checking...
+                </span>
+              )}
+              {!entryAvailability.checking && entryAvailability.available === true && (
+                <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                  <RiCheckLine size={14} /> Available
+                </span>
+              )}
+              {!entryAvailability.checking && entryAvailability.available === false && (
+                <span className="text-xs text-red-500 font-semibold flex items-center gap-1">
+                  <RiErrorWarningLine size={13} /> Already Exists
+                </span>
+              )}
+            </div>
+          ),
+        },
+        {
+          name: "entryDate" as const,
+          label: "Entry Date",
+          placeholder: "Select Entry Date",
+          type: "date",
+          required: true,
+          ref: entryDateRef,
+          readOnly: false,
+          disabled: false,
+          className: "md:col-span-1",
+          icon: (
+            <MdCalendarToday
               className="ml-0.5 dark:text-white/90 text-gray-800"
               size={18}
             />
@@ -160,23 +367,6 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
           type: "date",
           required: false,
           ref: purchaseDateRef,
-          readOnly: true,
-          disabled: true,
-          className: "md:col-span-1",
-          icon: (
-            <MdCalendarToday
-              className="ml-0.5 dark:text-white/90 text-gray-800"
-              size={18}
-            />
-          ),
-        },
-        {
-          name: "entryDate" as const,
-          label: "Entry Date",
-          placeholder: "Select Entry Date",
-          type: "date",
-          required: true,
-          ref: entryDateRef,
           readOnly: false,
           disabled: false,
           className: "md:col-span-1",
@@ -211,16 +401,35 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
           label: "Purchase Order No.",
           placeholder: "Enter Purchase Order Number",
           type: "text",
-          required: false,
+          required: true,
           ref: purchaseOrderNumberRef,
-          readOnly: true,
-          disabled: editMode,
+          readOnly: false,
+          disabled: false,
           className: "md:col-span-1",
           icon: (
             <RiNumbersFill
               className="ml-0.5 dark:text-white/90 text-gray-800"
               size={18}
             />
+          ),
+          headerRight: (
+            <div className="flex items-center gap-1">
+              {poAvailability.checking && (
+                <span className="text-xs text-sky-600 dark:text-sky-400 font-medium flex items-center gap-1">
+                  <RiLoader4Line className="animate-spin" size={13} /> Checking...
+                </span>
+              )}
+              {!poAvailability.checking && poAvailability.available === true && (
+                <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                  <RiCheckLine size={14} /> Available
+                </span>
+              )}
+              {!poAvailability.checking && poAvailability.available === false && (
+                <span className="text-xs text-red-500 font-semibold flex items-center gap-1">
+                  <RiErrorWarningLine size={13} /> Already Exists
+                </span>
+              )}
+            </div>
           ),
         },
         {
@@ -263,8 +472,33 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
   const handleInvoiceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
 
+    if (name === "purchaseOrderNumber") {
+      setPoAvailability({ checking: false, available: null, message: "" });
+      onUserModifiedPONo?.();
+    }
+    if (name === "purchaseEntryNo") {
+      setEntryAvailability({ checking: false, available: null, message: "" });
+      onUserModifiedEntryNo?.();
+    }
+
     if (invoiceError[name as keyof InvoiceError]) {
       setInvoiceError((prev) => ({ ...prev, [name]: "" }));
+    }
+
+    if (name === "purchaseDate") {
+      const updatedPo = updatePoNoFY(invoice.purchaseOrderNumber, value);
+      const updated = { ...invoice, purchaseDate: value, purchaseOrderNumber: updatedPo };
+      setInvoice(updated);
+      onUpdate(updated);
+      return;
+    }
+
+    if (name === "entryDate") {
+      const updatedEntry = updateEntryNoFY(invoice.purchaseEntryNo || "", value);
+      const updated = { ...invoice, entryDate: value, purchaseEntryNo: updatedEntry };
+      setInvoice(updated);
+      onUpdate(updated);
+      return;
     }
 
     const updated = { ...invoice, [name]: value };
@@ -274,7 +508,27 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
 
   const handleInvoiceBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    validateField(name, value);
+    if (name === "purchaseOrderNumber") {
+      const formatted = normalizePurchasePoNo(value);
+      if (formatted !== value) {
+        const updated = { ...invoice, purchaseOrderNumber: formatted };
+        setInvoice(updated);
+        onUpdate(updated);
+      }
+      checkPOAvailability(formatted);
+    } else if (name === "purchaseEntryNo") {
+      const formatted = normalizePurchaseEntryNo(value);
+      if (formatted !== value) {
+        const updated = { ...invoice, purchaseEntryNo: formatted };
+        setInvoice(updated);
+        onUpdate(updated);
+      }
+      if (entryMode || editEntryMode) {
+        checkEntryAvailability(formatted);
+      }
+    } else {
+      validateField(name, value);
+    }
   };
 
   const validateField = (name: string, value: string) => {
@@ -282,7 +536,10 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
 
     switch (name) {
       case "purchaseOrderNumber":
-        if (!value.trim() && !entryMode && !editEntryMode) error = "Invoice number is required";
+        if (!value.trim()) error = "PO/Invoice number is required";
+        break;
+      case "purchaseEntryNo":
+        if ((entryMode || editEntryMode) && !value.trim()) error = "Entry number is required";
         break;
       case "type":
         if (!value.trim()) error = "Type is required";
@@ -306,8 +563,21 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
     validate: () => {
       let valid = true;
 
-      // Check all fields in order
+      // Validate PO availability
+      if (!validateField("purchaseOrderNumber", invoice.purchaseOrderNumber) || poAvailability.available === false) {
+        if (valid) purchaseOrderNumberRef.current?.focus();
+        valid = false;
+      }
+
+      // Validate Entry availability
+      if ((entryMode || editEntryMode) && (!validateField("purchaseEntryNo", invoice.purchaseEntryNo || "") || entryAvailability.available === false)) {
+        if (valid) purchaseEntryNoRef.current?.focus();
+        valid = false;
+      }
+
+      // Check all remaining fields in order
       for (const field of invoiceFields) {
+        if (field.name === "purchaseOrderNumber" || field.name === "purchaseEntryNo") continue;
         const name = field.name;
         const value = invoice[name];
         const isValid = validateField(name, value === undefined ? "" : String(value));
@@ -326,7 +596,7 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
   /* ------- Render ------- */
   return (
     <div className="p-3">
-      <div className={`w-full grid grid-cols-1 ${entryMode || editEntryMode ? "sm:grid-cols-2 md:grid-cols-4" : "md:grid-cols-3"} gap-4`}>
+      <div className={`w-full grid grid-cols-1 ${entryMode || editEntryMode ? "sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5" : "md:grid-cols-3"} gap-4`}>
         {invoiceFields.map((field) => {
           const isReadOnly = field.readOnly;
           const isDisabled = field.disabled;
@@ -346,12 +616,21 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
             }
           }
 
+          const isPo = field.name === "purchaseOrderNumber";
+          const isEntry = field.name === "purchaseEntryNo";
+          const isAvailError = (isPo && poAvailability.available === false) || (isEntry && entryAvailability.available === false);
+          const isAvailSuccess = (isPo && poAvailability.available === true) || (isEntry && entryAvailability.available === true);
+          const customHint = invoiceError[field.name] || (isPo && poAvailability.available === false ? poAvailability.message : "") || (isEntry && entryAvailability.available === false ? entryAvailability.message : "");
+
           return (
             <div key={field.name} className={field.className}>
-              <Label required={field.required || false}>
-                {field.icon}
-                {field.label}
-              </Label>
+              <div className="flex items-center justify-between">
+                <Label required={field.required || false}>
+                  {field.icon}
+                  {field.label}
+                </Label>
+                {(field as any).headerRight}
+              </div>
               <Input
                 ref={field.ref}
                 type={field.type}
@@ -366,12 +645,14 @@ const PurchaseInvoiceData = React.forwardRef<PurchaseInvoiceDataRef, Props>(({ o
                     ? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed text-black"
                     : "bg-white dark:bg-gray-950"
                 } ${
-                  invoiceError[field.name]
+                  invoiceError[field.name] || isAvailError
                     ? "border-red-500 focus:ring-red-500"
-                    : "border-slate-200 dark:border-neutral-700 focus:ring-brand-500 focus:border-brand-500 dark:focus:border-brand-500"
+                    : isAvailSuccess
+                    ? "border-emerald-500 focus:ring-emerald-500 dark:border-emerald-600"
+                    : "border-slate-200 dark:border-neutral-700 focus:ring-emerald-500 focus:border-emerald-500 dark:focus:border-emerald-500"
                 }`}
-                hint={invoiceError[field.name]}
-                error={Boolean(invoiceError[field.name])}
+                hint={customHint}
+                error={Boolean(invoiceError[field.name] || isAvailError)}
                 readOnly={isReadOnly}
                 disabled={isDisabled}
                 min={

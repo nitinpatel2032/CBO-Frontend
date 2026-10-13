@@ -347,12 +347,158 @@ export const formatExpiryInMMYY = (
   return typeof expiry === "string" ? expiry : "";
 };
 
+export const getFiscalYearString = (dateVal: string | Date | undefined | null): string => {
+  let month: number | undefined;
+  let year: number | undefined;
+
+  if (typeof dateVal === "string") {
+    const clean = dateVal.trim().split("T")[0];
+    const parts = clean.split(/[-/]/);
+    if (parts.length === 3) {
+      if (parts[0].length === 4) {
+        // YYYY-MM-DD
+        year = parseInt(parts[0], 10);
+        month = parseInt(parts[1], 10) - 1;
+      } else if (parts[2].length === 4) {
+        // DD-MM-YYYY
+        year = parseInt(parts[2], 10);
+        month = parseInt(parts[1], 10) - 1;
+      }
+    }
+  }
+
+  if (year === undefined || isNaN(year) || month === undefined || isNaN(month)) {
+    const d = dateVal ? new Date(dateVal) : new Date();
+    if (!isNaN(d.getTime())) {
+      month = d.getMonth();
+      year = d.getFullYear();
+    } else {
+      const now = new Date();
+      month = now.getMonth();
+      year = now.getFullYear();
+    }
+  }
+
+  const shortYear = year % 100;
+  const pad2 = (n: number) => String(n).padStart(2, "0");
+  if (month >= 3) {
+    return `${pad2(shortYear)}-${pad2(shortYear + 1)}`;
+  } else {
+    return `${pad2(shortYear - 1)}-${pad2(shortYear)}`;
+  }
+};
+
+export const isValidDateString = (val: any): boolean => {
+  if (!val) return false;
+  if (val instanceof Date) return !isNaN(val.getTime());
+  if (typeof val !== "string") return false;
+  const clean = val.trim().split("T")[0];
+  const parts = clean.split(/[-/]/);
+  if (parts.length !== 3) return false;
+  let y = 0, m = 0, d = 0;
+  if (parts[0].length === 4) {
+    y = parseInt(parts[0], 10);
+    m = parseInt(parts[1], 10);
+    d = parseInt(parts[2], 10);
+  } else if (parts[2].length === 4) {
+    y = parseInt(parts[2], 10);
+    m = parseInt(parts[1], 10);
+    d = parseInt(parts[0], 10);
+  } else {
+    return false;
+  }
+  return !isNaN(y) && y >= 2000 && y <= 2100 && !isNaN(m) && m >= 1 && m <= 12 && !isNaN(d) && d >= 1 && d <= 31;
+};
+
+export const normalizeSellInvoiceNo = (val: string): string => {
+  if (!val || typeof val !== "string") return val;
+  const trimmed = val.trim();
+  const parts = trimmed.split("/");
+  if (parts.length >= 3) {
+    const prefixParts = parts.slice(0, parts.length - 1).map((p) => p.toUpperCase());
+    const seq = parts[parts.length - 1].trim();
+    const num = parseInt(seq, 10);
+    if (!isNaN(num)) {
+      const paddedSeq = num.toString().padStart(Math.max(2, seq.length), "0");
+      return `${prefixParts.join("/")}/${paddedSeq}`;
+    }
+  }
+  return trimmed;
+};
+
+export const normalizePurchasePoNo = (val: string): string => {
+  if (!val || typeof val !== "string") return val;
+  const trimmed = val.trim();
+  const parts = trimmed.split("/");
+  if (parts.length >= 3) {
+    const prefixParts = parts.slice(0, parts.length - 1).map((p) => p.toUpperCase());
+    const seq = parts[parts.length - 1].trim();
+    const num = parseInt(seq, 10);
+    if (!isNaN(num)) {
+      const paddedSeq = num.toString().padStart(Math.max(3, seq.length), "0");
+      return `${prefixParts.join("/")}/${paddedSeq}`;
+    }
+  }
+  return trimmed;
+};
+
+export const normalizePurchaseEntryNo = (val: string): string => {
+  if (!val || typeof val !== "string") return val;
+  const trimmed = val.trim();
+  const parts = trimmed.split("/");
+  if (parts.length >= 3) {
+    const prefixParts = parts.slice(0, parts.length - 1).map((p) => p.toUpperCase());
+    const seq = parts[parts.length - 1].trim();
+    const num = parseInt(seq, 10);
+    if (!isNaN(num)) {
+      const paddedSeq = num.toString().padStart(Math.max(3, seq.length), "0");
+      return `${prefixParts.join("/")}/${paddedSeq}`;
+    }
+  }
+  return trimmed;
+};
+
+export const updateInvoiceNoFY = (invoiceNo: string, newDate: string | Date | null | undefined): string => {
+  if (!invoiceNo || !newDate) return invoiceNo;
+  const newFY = getFiscalYearString(newDate);
+  if (!newFY) return invoiceNo;
+  const parts = invoiceNo.trim().split("/");
+  if (parts.length >= 3) {
+    const fyIdx = parts.findIndex((p) => /^\d{2}-\d{2}$/.test(p.trim()));
+    if (fyIdx !== -1) {
+      if (parts[fyIdx].trim() !== newFY) {
+        parts[fyIdx] = newFY;
+        return parts.join("/");
+      }
+      return invoiceNo;
+    }
+    // Fallback: 2nd segment if 3 parts, or 2nd from right if 4+ parts
+    const targetIdx = parts.length === 3 ? 1 : parts.length - 2;
+    if (parts[targetIdx] !== newFY) {
+      parts[targetIdx] = newFY;
+      return parts.join("/");
+    }
+  }
+  return invoiceNo;
+};
+
+export const updatePoNoFY = updateInvoiceNoFY;
+export const updateEntryNoFY = updateInvoiceNoFY;
+
 export default {
   formatMonthYear,
   parseMonthYear,
   isValidMonthYear,
   autoFormatMonthYear,
   getFiscalYearBounds,
+  getFiscalYearString,
+  isValidDateString,
+  normalizeSellInvoiceNo,
+  normalizePurchasePoNo,
+  normalizePurchaseEntryNo,
+  updateInvoiceNoFY,
+  updatePoNoFY,
+  updateEntryNoFY,
   formatDate,
   formatDateTime,
   extractShelfLifeMonths,
