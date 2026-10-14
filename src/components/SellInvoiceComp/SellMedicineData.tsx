@@ -537,11 +537,22 @@ const SellMedicine = React.forwardRef(
 
       let value: MedicineInfo[K] = rawValue;
       if (
-        ["mrp", "sellPrice", "gstRate", "quantity", "freeQuantity"].includes(
-          field as string,
-        )
+        ["mrp", "sellPrice", "gstRate"].includes(field as string)
       ) {
-        // Allow empty string, otherwise convert to number
+        if (rawValue === "" || rawValue === null || rawValue === undefined) {
+          value = "" as MedicineInfo[K];
+        } else if (typeof rawValue === "string") {
+          if (/^\d*\.?\d*$/.test(rawValue)) {
+            value = rawValue as MedicineInfo[K];
+          } else {
+            return;
+          }
+        } else {
+          value = rawValue;
+        }
+      } else if (
+        ["quantity", "freeQuantity"].includes(field as string)
+      ) {
         if (rawValue === "" || rawValue === null || rawValue === undefined) {
           value = "" as MedicineInfo[K];
         } else {
@@ -582,9 +593,20 @@ const SellMedicine = React.forwardRef(
       field: K,
       rawValue: MedicineInfo[K],
     ) => {
+      if (["mrp", "sellPrice", "gstRate"].includes(field as string)) {
+        if (typeof rawValue === "string" && rawValue.trim() !== "") {
+          const num = Number(rawValue);
+          if (!isNaN(num)) {
+            const updated = [...medicines];
+            updated[index] = { ...updated[index], [field]: num };
+            setMedicines(updated);
+          }
+        }
+      }
+
       const value = (
         ["mrp", "sellPrice", "gstRate"].includes(field as string)
-          ? Number(rawValue)
+          ? (rawValue === "" || rawValue === null || rawValue === undefined ? "" : Number(rawValue))
           : rawValue
       ) as MedicineInfo[K];
       const errorMsg = validateField(field, value);
@@ -1115,6 +1137,7 @@ const SellMedicine = React.forwardRef(
                               )
                             }
                             readOnly={(field as any).readOnly}
+                            step={field.type === "number" ? "any" : undefined}
                             className={`px-3 py-1.5 text-sm rounded-md dark:text-slate-300 bg-white dark:bg-gray-950 focus:ring-1 transition-all duration-200 ${
                               medicineErrors[index]?.[field.name]
                                 ? "border-red-500 focus:ring-red-500"

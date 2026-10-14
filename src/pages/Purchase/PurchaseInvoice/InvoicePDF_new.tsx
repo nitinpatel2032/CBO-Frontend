@@ -409,10 +409,10 @@ const InvoicePDF = ({ data }: { data: PurchasePayload }) => {
                   {item.packSize}
                 </Text>
                 <Text style={[styles.tableCell, { width: colWidths[5] }]}>
-                  {Number(item.mrp) || 0}
+                  {Number(item.mrp || 0).toFixed(2)}
                 </Text>
                 <Text style={[styles.tableCell, { width: colWidths[6] }]}>
-                  {Number(item.purchasePrice) || 0}
+                  {Number(item.purchasePrice || 0).toFixed(2)}
                 </Text>
                 <Text style={[styles.tableCell, { width: colWidths[7] }]}>
                   {Number(item.quantity) || 0}

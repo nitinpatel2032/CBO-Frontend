@@ -518,12 +518,19 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
         }
       }
 
-      if (
-        ["mrp", "purchasePrice", "gstRate", "quantity", "caseLot"].includes(
-          field as string,
-        )
-      ) {
-        // Allow empty string, otherwise convert to number
+      if (["mrp", "purchasePrice", "gstRate"].includes(field as string)) {
+        if (rawValue === "" || rawValue === null || rawValue === undefined) {
+          value = "" as MedicineInfo[K];
+        } else if (typeof rawValue === "string") {
+          if (/^\d*\.?\d*$/.test(rawValue)) {
+            value = rawValue as MedicineInfo[K];
+          } else {
+            return;
+          }
+        } else {
+          value = rawValue;
+        }
+      } else if (["quantity", "caseLot"].includes(field as string)) {
         if (rawValue === "" || rawValue === null || rawValue === undefined) {
           value = "" as MedicineInfo[K];
         } else {
@@ -590,9 +597,20 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
         }
       }
 
+      if (["mrp", "purchasePrice", "gstRate"].includes(field as string)) {
+        if (typeof finalRawValue === "string" && finalRawValue.trim() !== "") {
+          const num = Number(finalRawValue);
+          if (!isNaN(num)) {
+            const updated = [...medicines];
+            updated[index] = { ...updated[index], [field]: num };
+            setMedicines(updated);
+          }
+        }
+      }
+
       const value = (
         ["mrp", "purchasePrice", "gstRate"].includes(field as string)
-          ? Number(finalRawValue)
+          ? (finalRawValue === "" || finalRawValue === null || finalRawValue === undefined ? "" : Number(finalRawValue))
           : finalRawValue
       ) as MedicineInfo[K];
       const errorMsg = validateField(field, value);
@@ -1406,11 +1424,10 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                               }
                               step={
                                 field.name === "mrp" ||
-                                field.name === "purchasePrice"
-                                  ? 0.01
-                                  : field.name === "gstRate"
-                                    ? 0.01
-                                    : undefined
+                                field.name === "purchasePrice" ||
+                                field.name === "gstRate"
+                                  ? "any"
+                                  : undefined
                               }
                               readOnly={
                                 (entryMode &&
@@ -1739,8 +1756,8 @@ const PurchaseMedicine = React.forwardRef<{ validate: () => boolean }, Props>(
                 <div className="mb-3 text-sm font-bold uppercase text-slate-700 dark:text-slate-200">Cylinder Charges</div>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                   <div><Label>HSN Code</Label><Input placeholder="Enter HSN Code" value={cylinderCharges.hsnCode} onChange={(e) => { cylinderChargesTouchedRef.current = true; setCylinderCharges((v) => ({ ...v, hsnCode: e.target.value })); }} /></div>
-                  <div><Label>Rate</Label><Input type="number" min="0" placeholder="Enter Rate" value={cylinderCharges.rate} onChange={(e) => { cylinderChargesTouchedRef.current = true; setCylinderCharges((v) => ({ ...v, rate: e.target.value === "" ? "" : Math.max(0, Number(e.target.value)) })); }} /></div>
-                  <div><Label>GST (%)</Label><Input type="number" min="0" max="100" placeholder="Enter GST" value={cylinderCharges.gstRate} onChange={(e) => { cylinderChargesTouchedRef.current = true; setCylinderCharges((v) => ({ ...v, gstRate: e.target.value === "" ? "" : Math.min(100, Math.max(0, Number(e.target.value))) })); }} /></div>
+                  <div><Label>Rate</Label><Input type="number" min="0" step="any" placeholder="Enter Rate" value={cylinderCharges.rate} onChange={(e) => { cylinderChargesTouchedRef.current = true; setCylinderCharges((v) => ({ ...v, rate: e.target.value })); }} onBlur={() => { if (cylinderCharges.rate !== "" && !isNaN(Number(cylinderCharges.rate))) setCylinderCharges((v) => ({ ...v, rate: Number(v.rate) })); }} /></div>
+                  <div><Label>GST (%)</Label><Input type="number" min="0" max="100" step="any" placeholder="Enter GST" value={cylinderCharges.gstRate} onChange={(e) => { cylinderChargesTouchedRef.current = true; setCylinderCharges((v) => ({ ...v, gstRate: e.target.value })); }} onBlur={() => { if (cylinderCharges.gstRate !== "" && !isNaN(Number(cylinderCharges.gstRate))) setCylinderCharges((v) => ({ ...v, gstRate: Number(v.gstRate) })); }} /></div>
                 </div>
               </div>}
             </div>

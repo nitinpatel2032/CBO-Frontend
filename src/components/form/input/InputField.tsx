@@ -13,7 +13,7 @@ interface InputProps {
   className?: string;
   min?: string;
   max?: string;
-  step?: number;
+  step?: number | string;
   maxLength?: number;
   pattern?: string;
   title?: string;
@@ -56,6 +56,46 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     },
     ref
   ) => {
+    const resolvedStep = step !== undefined ? step : (type === "number" ? "any" : undefined);
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (type === "number") {
+        // Disallow non-numeric characters/symbols for number inputs
+        if (
+          e.key.length === 1 &&
+          !e.ctrlKey &&
+          !e.metaKey &&
+          !e.altKey
+        ) {
+          if (!/[0-9.]/.test(e.key)) {
+            e.preventDefault();
+            return;
+          }
+          if (e.key === ".") {
+            const val = String(e.currentTarget.value);
+            const selStart = e.currentTarget.selectionStart ?? 0;
+            const selEnd = e.currentTarget.selectionEnd ?? 0;
+            const selectedText = val.substring(selStart, selEnd);
+            // If value already has a dot and the dot is not part of the selected text being replaced
+            if (val.includes(".") && !selectedText.includes(".")) {
+              e.preventDefault();
+              return;
+            }
+          }
+        }
+      }
+      onKeyDown?.(e);
+    };
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      // If browser reported badInput (e.g. invalid character or symbol entered into number input),
+      // avoid vacating the field by ignoring the event.
+      if (type === "number" && e.target.validity?.badInput) {
+        return;
+      }
+      onChange?.(e);
+    };
+
     return (
       <div className="relative w-full">
         <div className="relative flex items-center w-full">
@@ -67,12 +107,12 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             list={list}
             placeholder={placeholder}
             value={value}
-            onChange={onChange}
+            onChange={handleChange}
             onBlur={onBlur}
-            onKeyDown={onKeyDown}
+            onKeyDown={handleKeyDown}
             min={min}
             max={max}
-            step={step}
+            step={resolvedStep}
             maxLength={maxLength}
             pattern={pattern}
             title={title}

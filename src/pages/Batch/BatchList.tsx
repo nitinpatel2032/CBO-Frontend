@@ -236,7 +236,7 @@ const BatchList = () => {
             key: "mrp",
             header: "MRP",
             className: "text-right font-medium",
-            render: (batch: Batch) => `₹${batch.mrp}`
+            render: (batch: Batch) => `₹${Number(batch.mrp || 0).toFixed(2)}`
         },
         {
             key: "status",
